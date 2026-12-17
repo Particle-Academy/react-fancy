@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The build script `scripts/add-intent-colors.cjs` now escapes the braces in its object-entry pattern properly (CodeQL js/useless-regexp-escape, alerts 11 and 12). The generated colour maps are byte-identical, and the script is not part of the published package.
+
 ## [6.33.0] - 2026-12-17
 
 ### Added

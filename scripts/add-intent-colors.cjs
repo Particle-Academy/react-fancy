@@ -56,7 +56,7 @@ for (const file of walk(path.join(__dirname, "..", "src", "components"))) {
   const out = src.replace(/(Record<Color,\s*\w+>\s*=\s*\{)([\s\S]*?)\n\};/g, (whole, head, body) => {
     const lines = [];
     for (const [intent, hue] of INTENTS) {
-      const m = body.match(new RegExp(`\\b${hue}:\\s*("[^"]*"|'[^']*'|\{[^}\n]*\})`));
+      const m = body.match(new RegExp(`\\b${hue}:\\s*("[^"]*"|'[^']*'|\\{[^}\n]*\\})`));
       if (!m) throw new Error(`${path.basename(file)}: no ${hue} entry to derive ${intent} from`);
       lines.push(`  ${intent}: ${tokenise(m[1])},`);
     }
