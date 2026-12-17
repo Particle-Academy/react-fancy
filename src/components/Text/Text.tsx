@@ -19,9 +19,9 @@ const weightClasses: Record<NonNullable<TextProps["weight"]>, string> = {
 const colorClasses: Record<NonNullable<TextProps["color"]>, string> = {
   default: "text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
   muted: "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
-  accent: "text-blue-600 dark:text-blue-400",
-  danger: "text-red-600 dark:text-red-400",
-  success: "text-emerald-600 dark:text-emerald-400",
+  accent: "text-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
+  danger: "text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]",
+  success: "text-[color:var(--fancy-p-success-600,var(--color-emerald-600))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
 };
 
 export const Text = forwardRef<HTMLElement, TextProps>(

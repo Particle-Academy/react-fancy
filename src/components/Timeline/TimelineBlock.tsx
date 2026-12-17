@@ -12,7 +12,7 @@ export const TimelineBlock = forwardRef<HTMLDivElement, TimelineBlockProps>(
           data-react-fancy-timeline-block=""
           className={cn(
             "rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-4 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
-            active && "ring-2 ring-blue-500/20 dark:ring-blue-400/20",
+            active && "ring-2 ring-[color:var(--fancy-p-info-500,var(--color-blue-500))]/20 dark:ring-[color:var(--fancy-p-info-400,var(--color-blue-400))]/20",
             className,
           )}
         >

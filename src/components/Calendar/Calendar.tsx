@@ -251,9 +251,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                     !inRange &&
                     "text-[color:var(--fancy-text-soft,var(--color-zinc-700))] hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
                   inRange &&
-                    "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+                    "bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))] dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]",
                   selected &&
-                    "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900",
+                    "bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] text-white dark:bg-white dark:text-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]",
                   isToday && !selected && "font-bold",
                   disabled && "cursor-not-allowed opacity-30",
                   dayClassName?.(ctx),

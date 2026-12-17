@@ -72,7 +72,7 @@ export function AccordionPanelTrigger({
             ? "w-3 self-stretch"
             : "h-3 self-stretch",
           "before:absolute before:bg-[color:var(--fancy-border,var(--color-zinc-200))] dark:before:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
-          "before:transition-colors group-hover:before:bg-zinc-400 dark:group-hover:before:bg-zinc-500",
+          "before:transition-colors group-hover:before:bg-[color:var(--fancy-p-neutral-400,var(--color-zinc-400))] dark:group-hover:before:bg-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))]",
           orientation === "horizontal"
             ? "before:top-0 before:bottom-0 before:w-px before:left-1/2 before:-translate-x-1/2"
             : "before:left-0 before:right-0 before:h-px before:top-1/2 before:-translate-y-1/2",

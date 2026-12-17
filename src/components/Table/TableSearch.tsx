@@ -16,7 +16,7 @@ export function TableSearch({
       onChange={(e) => setSearchQuery(e.target.value)}
       placeholder={placeholder}
       className={cn(
-        "rounded-lg border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800",
+        "rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] px-3 py-2 text-sm dark:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
         className,
       )}
     />

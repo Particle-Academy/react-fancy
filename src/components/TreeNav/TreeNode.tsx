@@ -279,7 +279,7 @@ function TreeNodeImpl({ node, depth }: TreeNodeProps) {
       {isDropTarget && dropPosition === "before" && (
         <div
           data-react-fancy-tree-drop-indicator="before"
-          className="pointer-events-none h-0.5 rounded-full bg-blue-500"
+          className="pointer-events-none h-0.5 rounded-full bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]"
           style={{ marginInlineStart: paddingLeft }}
         />
       )}
@@ -295,7 +295,7 @@ function TreeNodeImpl({ node, depth }: TreeNodeProps) {
         className={cn(
           "flex w-full items-center gap-1 rounded-md py-0.5 text-start text-[13px] transition-colors",
           isSelected
-            ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
+            ? "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/15 text-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]"
             : "text-[color:var(--fancy-text-soft,var(--color-zinc-700))] hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
           node.disabled && "pointer-events-none opacity-40",
           isDragging && "opacity-50",
@@ -306,7 +306,7 @@ function TreeNodeImpl({ node, depth }: TreeNodeProps) {
           // back into the always-on grab cursor for whole-row drag handles (#14).
           canDrag &&
             (dragCursor === "grab" ? "cursor-grab active:cursor-grabbing" : "active:cursor-grabbing"),
-          isDropTarget && dropPosition === "inside" && "bg-blue-500/10 ring-1 ring-blue-500/30 ring-inset",
+          isDropTarget && dropPosition === "inside" && "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/10 ring-1 ring-[color:var(--fancy-p-info-500,var(--color-blue-500))]/30 ring-inset",
         )}
         style={{ paddingInlineStart: paddingLeft }}
       >
@@ -324,7 +324,7 @@ function TreeNodeImpl({ node, depth }: TreeNodeProps) {
       {isDropTarget && dropPosition === "after" && (
         <div
           data-react-fancy-tree-drop-indicator="after"
-          className="pointer-events-none h-0.5 rounded-full bg-blue-500"
+          className="pointer-events-none h-0.5 rounded-full bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]"
           style={{ marginInlineStart: paddingLeft }}
         />
       )}

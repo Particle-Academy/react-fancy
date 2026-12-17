@@ -22,7 +22,7 @@ export function TablePagination({
           type="button"
           disabled={page === 0}
           onClick={() => setPage(page - 1)}
-          className="rounded border px-2 py-1 disabled:opacity-50 dark:border-zinc-600"
+          className="rounded border px-2 py-1 disabled:opacity-50 dark:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]"
         >
           Prev
         </button>
@@ -30,7 +30,7 @@ export function TablePagination({
           type="button"
           disabled={page >= totalPages - 1}
           onClick={() => setPage(page + 1)}
-          className="rounded border px-2 py-1 disabled:opacity-50 dark:border-zinc-600"
+          className="rounded border px-2 py-1 disabled:opacity-50 dark:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]"
         >
           Next
         </button>

@@ -11,7 +11,7 @@ import type { FileBrowserPathBarProps } from "./FileBrowser.types";
 // its own always-visible, click-to-navigate trail).
 const SEGMENT_CLASS =
   "shrink-0 rounded text-[13px] text-[color:var(--fancy-text-muted,var(--color-zinc-500))] transition-colors hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]";
-const ACTIVE_SEGMENT_CLASS = "shrink-0 truncate text-[13px] font-medium text-zinc-900 dark:text-white";
+const ACTIVE_SEGMENT_CLASS = "shrink-0 truncate text-[13px] font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white";
 
 /**
  * Breadcrumb trail over the current directory plus an editable path input —
@@ -69,7 +69,7 @@ export function FileBrowserPathBar({
           spellCheck={false}
           placeholder={placeholder}
           aria-label="Path"
-          className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-transparent px-2 py-0.5 font-mono text-xs text-[color:var(--fancy-text-soft,var(--color-zinc-700))] outline-none placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] focus:border-blue-400 dark:border-zinc-600 dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]"
+          className="min-w-0 flex-1 rounded-md border border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] bg-transparent px-2 py-0.5 font-mono text-xs text-[color:var(--fancy-text-soft,var(--color-zinc-700))] outline-none placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] focus:border-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]"
         />
       ) : (
         <nav

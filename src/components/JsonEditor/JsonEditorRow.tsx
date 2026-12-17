@@ -52,9 +52,9 @@ export function JsonEditorRow({ node }: JsonEditorRowProps) {
       aria-level={depth + 1}
       aria-expanded={expanded}
       className={cn(
-        "border-b border-zinc-100 py-1 last:border-b-0 dark:border-zinc-800",
-        conflict && "bg-red-50/60 dark:bg-red-950/20",
-        pending.length > 0 && "bg-violet-50/60 dark:bg-violet-950/20",
+        "border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] py-1 last:border-b-0 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
+        conflict && "bg-[color:var(--fancy-p-danger-50,var(--color-red-50))]/60 dark:bg-[color:var(--fancy-p-danger-950,var(--color-red-950))]/20",
+        pending.length > 0 && "bg-[color:var(--fancy-p-accent-50,var(--color-violet-50))]/60 dark:bg-[color:var(--fancy-p-accent-950,var(--color-violet-950))]/20",
       )}
     >
       <div className="flex items-start gap-2 px-2" style={{ paddingInlineStart: depth * INDENT + 8 }}>
@@ -276,7 +276,7 @@ export function JsonEditorAddForm({ path, kind, depth, suggestedType }: JsonEdit
     <div
       data-react-fancy-json-editor-add-form=""
       data-path={path}
-      className="flex items-center gap-2 border-b border-zinc-100 px-2 py-1.5 dark:border-zinc-800"
+      className="flex items-center gap-2 border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] px-2 py-1.5 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]"
       style={{ paddingInlineStart: depth * INDENT + 32 }}
     >
       {kind === "object" && (

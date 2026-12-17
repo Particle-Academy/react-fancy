@@ -48,7 +48,7 @@ export function ChartAxis({
   if (orientation === "x") {
     return (
       <g>
-        <line x1={x} y1={y} x2={x + length} y2={y} stroke="currentColor" className="text-zinc-200 dark:text-zinc-700" />
+        <line x1={x} y1={y} x2={x + length} y2={y} stroke="currentColor" className="text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:text-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]" />
         {ticks.map((tick) => {
           const tx = scale(tick);
           return (
@@ -71,7 +71,7 @@ export function ChartAxis({
 
   return (
     <g>
-      <line x1={x} y1={y} x2={x} y2={y + length} stroke="currentColor" className="text-zinc-200 dark:text-zinc-700" />
+      <line x1={x} y1={y} x2={x} y2={y + length} stroke="currentColor" className="text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:text-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]" />
       {ticks.map((tick) => {
         const ty = scale(tick);
         return (

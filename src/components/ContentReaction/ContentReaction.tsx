@@ -332,7 +332,7 @@ export function ContentReaction({
             className={cn(
               "fixed z-50 flex items-center gap-1 rounded-full border p-1 shadow-lg",
               "border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))]",
-              "dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-zinc-950/50",
+              "dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50",
               // Transparent rather than `invisible` until measured: a hidden
               // element cannot take focus, and keyboard opening focuses an item
               // in the same frame.

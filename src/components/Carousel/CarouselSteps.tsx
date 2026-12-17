@@ -26,7 +26,7 @@ export const CarouselSteps = forwardRef<HTMLDivElement, CarouselStepsProps>(
                 onClick={() => goTo(i)}
                 className={cn(
                   "flex items-center gap-1.5 text-sm font-medium transition-colors",
-                  isActive && "text-blue-600 dark:text-blue-400",
+                  isActive && "text-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
                   isCompleted && "text-green-600 dark:text-green-400",
                   !isActive && !isCompleted && "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
                 )}
@@ -36,7 +36,7 @@ export const CarouselSteps = forwardRef<HTMLDivElement, CarouselStepsProps>(
                 <span
                   className={cn(
                     "flex h-6 w-6 items-center justify-center rounded-full text-xs",
-                    isActive && "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
+                    isActive && "bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-900,var(--color-blue-900))] dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]",
                     isCompleted && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
                     !isActive && !isCompleted && "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]",
                   )}
@@ -61,7 +61,7 @@ export const CarouselSteps = forwardRef<HTMLDivElement, CarouselStepsProps>(
             onClick={() => goTo(i)}
             className={cn(
               "h-2 w-2 rounded-full transition-colors",
-              i === activeIndex ? "bg-zinc-800 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-600",
+              i === activeIndex ? "bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-white" : "bg-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] dark:bg-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]",
             )}
             aria-label={`Go to slide ${i + 1}`}
           />

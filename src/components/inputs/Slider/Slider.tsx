@@ -118,7 +118,7 @@ const SingleSlider = forwardRef<HTMLInputElement, SliderProps & { range?: false 
             }}
             onChange={(e) => setValue(Number(e.target.value))}
             className={cn(
-              "w-full cursor-pointer accent-blue-600 disabled:cursor-not-allowed disabled:opacity-50",
+              "w-full cursor-pointer accent-[color:var(--fancy-p-info-600,var(--color-blue-600))] disabled:cursor-not-allowed disabled:opacity-50",
               dirtyRingClasses(dirty),
               {
                 xs: "h-1",
@@ -220,7 +220,7 @@ const RangeSlider = forwardRef<HTMLInputElement, SliderProps & { range: true }>(
           <div className="relative w-full">
             <div className="pointer-events-none absolute top-1/2 h-1.5 w-full -translate-y-1/2 rounded-full bg-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:bg-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))]" />
             <div
-              className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-blue-500"
+              className="pointer-events-none absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]"
               // A native range runs right-to-left in RTL, so the fill is
               // placed from the inline start to match it.
               style={{ insetInlineStart: `${leftPercent}%`, width: `${rightPercent - leftPercent}%` }}
@@ -236,7 +236,7 @@ const RangeSlider = forwardRef<HTMLInputElement, SliderProps & { range: true }>(
               autoFocus={interactive}
               onChange={(e) => handleMin(Number(e.target.value))}
               className={cn(
-                "pointer-events-none absolute w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600 [&::-webkit-slider-thumb]:shadow",
+                "pointer-events-none absolute w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[color:var(--fancy-p-info-600,var(--color-blue-600))] [&::-webkit-slider-thumb]:shadow",
                 dirtyRingClasses(dirty),
               )}
             />
@@ -248,7 +248,7 @@ const RangeSlider = forwardRef<HTMLInputElement, SliderProps & { range: true }>(
               value={value[1]}
               disabled={disabled}
               onChange={(e) => handleMax(Number(e.target.value))}
-              className="pointer-events-none absolute w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-blue-600 [&::-webkit-slider-thumb]:shadow"
+              className="pointer-events-none absolute w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[color:var(--fancy-p-info-600,var(--color-blue-600))] [&::-webkit-slider-thumb]:shadow"
             />
             <div className="h-6" />
           </div>

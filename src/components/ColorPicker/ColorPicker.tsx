@@ -80,7 +80,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           className={cn(
             "inline-flex items-center gap-2",
             interactive &&
-              "cursor-pointer rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-blue-500/40",
+              "cursor-pointer rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40",
             className,
           )}
         >
@@ -88,7 +88,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             className={cn(
               "shrink-0 rounded-full",
               SWATCH_SIZES[size],
-              variant === "outline" && "ring-1 ring-zinc-300 dark:ring-zinc-600",
+              variant === "outline" && "ring-1 ring-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] dark:ring-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]",
             )}
             style={{ backgroundColor: color }}
             role="img"
@@ -136,7 +136,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
               "ring-1 ring-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:ring-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))]",
             disabled
               ? "cursor-not-allowed opacity-50"
-              : "cursor-pointer hover:ring-2 hover:ring-zinc-600 dark:hover:ring-zinc-400",
+              : "cursor-pointer hover:ring-2 hover:ring-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:hover:ring-[color:var(--fancy-p-neutral-400,var(--color-zinc-400))]",
             // The input is invisible, so its focus shows on the swatch.
             "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-[color:var(--fancy-focus,var(--color-blue-500))] dark:has-[:focus-visible]:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]",
           )}

@@ -304,8 +304,8 @@ function Wand({
       className={`${fixed ? "fixed z-50" : "absolute z-20"} -translate-x-1/2 -translate-y-full`}
       style={{ left: pos.x, top: pos.y - 6 }}
     >
-      <div className="flex items-center gap-1 rounded-full border border-violet-300 bg-[color:var(--fancy-surface,var(--color-white))] px-1.5 py-1 shadow-lg ring-1 ring-violet-200 dark:border-violet-700 dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:ring-violet-900">
-        <span className="ms-1 me-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-violet-700 dark:text-violet-300">
+      <div className="flex items-center gap-1 rounded-full border border-[color:var(--fancy-p-accent-300,var(--color-violet-300))] bg-[color:var(--fancy-surface,var(--color-white))] px-1.5 py-1 shadow-lg ring-1 ring-[color:var(--fancy-p-accent-200,var(--color-violet-200))] dark:border-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:ring-[color:var(--fancy-p-accent-900,var(--color-violet-900))]">
+        <span className="ms-1 me-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:text-[color:var(--fancy-p-accent-300,var(--color-violet-300))]">
           <span aria-hidden>✦</span>
           {appearance === "floating" && (
             <Badge color="violet">{selectionLength} chars</Badge>
@@ -331,7 +331,7 @@ function Wand({
         ))}
       </div>
       <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-px">
-        <div className="h-2 w-2 rotate-45 border-b border-r border-violet-300 bg-[color:var(--fancy-surface,var(--color-white))] dark:border-violet-700 dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]" />
+        <div className="h-2 w-2 rotate-45 border-b border-r border-[color:var(--fancy-p-accent-300,var(--color-violet-300))] bg-[color:var(--fancy-surface,var(--color-white))] dark:border-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]" />
       </div>
     </div>
   );

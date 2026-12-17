@@ -117,9 +117,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
                 : undefined
             }
             className={cn(
-              "text-sm font-medium text-zinc-700 dark:text-zinc-200",
+              "text-sm font-medium text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]",
               interactive &&
-                "cursor-pointer rounded-md outline-none transition-colors hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-blue-500/40 dark:hover:text-white",
+                "cursor-pointer rounded-md outline-none transition-colors hover:text-[color:var(--fancy-text,var(--color-zinc-900))] focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40 dark:hover:text-white",
             )}
           >
             {checked ? "On" : "Off"}
@@ -150,7 +150,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
               ? (color ? switchTrack[color] : SWITCH_ACCENT_TRACK)
               : "bg-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:bg-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))]",
             dirtyRingClasses(dirty),
-            error && "ring-2 ring-red-500/50",
+            error && "ring-2 ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]/50",
           )}
         >
           <span
@@ -171,7 +171,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
               <label
                 htmlFor={switchId}
                 className={cn(
-                  "cursor-pointer text-sm text-zinc-700 dark:text-zinc-100",
+                  "cursor-pointer text-sm text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
                   disabled && "cursor-not-allowed opacity-50",
                   // Not drawn, still the accessible name (it labels the button).
                   labelHidden && "sr-only",

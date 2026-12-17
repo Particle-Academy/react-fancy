@@ -66,7 +66,7 @@ export function TableRow({
         {trayTriggerPosition === "end" && triggerCell}
       </tr>
       {hasTray && expanded && (
-        <tr className="bg-zinc-50/50 dark:bg-zinc-800/30">
+        <tr className="bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]/50 dark:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/30">
           <td colSpan={999}>
             {tray}
           </td>

@@ -32,7 +32,7 @@ function file(name: string, type = "text/plain", size = 2048) {
 function bareTextColours(host: HTMLElement): string[] {
   const out: string[] = [];
   for (const el of host.querySelectorAll<Element>("*")) {
-    const cls = (el.getAttribute("class") ?? "").replace(/var\(--fancy-[a-z-]+,[^)\]]*\)?\)/g, "");
+    const cls = (el.getAttribute("class") ?? "").replace(/var\(--fancy-[a-z0-9-]+,[^)\]]*\)?\)/g, "");
     for (const m of cls.matchAll(/(?:^|\s)((?:[a-z-]+:)*text-(?:zinc|gray|slate|neutral|stone)-\d{2,3})(?=\s|$)/g)) {
       out.push(`${el.tagName.toLowerCase()}: ${m[1]}`);
     }

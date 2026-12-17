@@ -160,8 +160,8 @@ export function MultiSwitch<V = string>({
       className={cn(
         "relative inline-flex rounded-lg border bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
         colorClasses ? colorClasses.border : BORDER_DEFAULT,
-        dirty && "ring-2 ring-amber-400/50",
-        error && "ring-2 ring-red-500/50",
+        dirty && "ring-2 ring-[color:var(--fancy-p-warning-400,var(--color-amber-400))]/50",
+        error && "ring-2 ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]/50",
         disabled && "opacity-50 cursor-not-allowed",
         className,
       )}

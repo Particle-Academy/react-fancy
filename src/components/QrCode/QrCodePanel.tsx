@@ -339,7 +339,7 @@ export const QrCodePanel = forwardRef<HTMLDivElement, QrCodePanelProps>(
         {showValue && (
           <p
             data-react-fancy-qr-code-panel-value=""
-            className="m-0 max-w-full select-all break-all text-center font-mono text-sm text-zinc-900 dark:text-zinc-100"
+            className="m-0 max-w-full select-all break-all text-center font-mono text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
           >
             {value}
           </p>

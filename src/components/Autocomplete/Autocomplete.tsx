@@ -136,7 +136,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
             "text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
             !value && "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
             interactive &&
-              "cursor-pointer rounded-md outline-none transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] focus-visible:ring-2 focus-visible:ring-blue-500/40 dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
+              "cursor-pointer rounded-md outline-none transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40 dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
             className,
           )}
         >
@@ -192,7 +192,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
               // Keep focus in the field while an option is pressed, so the
               // input does not blur mid-selection.
               onMouseDown={(e) => e.preventDefault()}
-              className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-zinc-950/50 fancy-scale-in"
+              className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50 fancy-scale-in"
               style={{
                 left: position.x,
                 top: position.y,
@@ -216,7 +216,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                     disabled={option.disabled}
                     onClick={() => select(option.value)}
                     className={cn(
-                      "flex w-full items-center rounded-lg px-3 py-2 text-start text-sm text-zinc-700 transition-colors dark:text-zinc-200",
+                      "flex w-full items-center rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-text-soft,var(--color-zinc-700))] transition-colors dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]",
                       i === activeIndex
                         ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                         : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-hover-dark,color-mix(in_oklab,var(--color-zinc-800)_50%,transparent))]",
@@ -244,7 +244,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, idx)}
-      <span className="font-semibold text-zinc-900 dark:text-white">
+      <span className="font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">
         {text.slice(idx, idx + query.length)}
       </span>
       {text.slice(idx + query.length)}

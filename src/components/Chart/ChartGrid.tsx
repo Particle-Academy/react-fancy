@@ -21,7 +21,7 @@ export function ChartGrid({ x, y, width, height, horizontal, vertical }: ChartGr
             y2={ty}
             stroke="currentColor"
             strokeDasharray="4 4"
-            className="text-zinc-100 dark:text-zinc-800"
+            className="text-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] dark:text-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]"
           />
         );
       })}
@@ -36,7 +36,7 @@ export function ChartGrid({ x, y, width, height, horizontal, vertical }: ChartGr
             y2={y + height}
             stroke="currentColor"
             strokeDasharray="4 4"
-            className="text-zinc-100 dark:text-zinc-800"
+            className="text-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] dark:text-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]"
           />
         );
       })}

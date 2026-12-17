@@ -26,7 +26,7 @@ export const PullQuote = forwardRef<HTMLQuoteElement, PullQuoteProps>(
         data-react-fancy-pull-quote=""
         className={cn(
           "m-0 text-2xl font-medium leading-snug tracking-tight text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
-          rule && "border-y border-zinc-200 py-6 dark:border-zinc-800",
+          rule && "border-y border-[color:var(--fancy-border,var(--color-zinc-200))] py-6 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
           className,
         )}
         {...props}

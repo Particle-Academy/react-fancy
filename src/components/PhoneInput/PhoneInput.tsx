@@ -298,11 +298,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       <label
         id={labelId}
         htmlFor={inputId}
-        className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
+        className="text-sm font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
       >
         {label}
         {required && (
-          <span aria-hidden="true" className="ms-0.5 text-red-800 dark:text-red-300">
+          <span aria-hidden="true" className="ms-0.5 text-[color:var(--fancy-p-danger-800,var(--color-red-800))] dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]">
             *
           </span>
         )}
@@ -395,7 +395,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       </div>
 
       {description && (
-        <p id={descriptionId} className="text-xs text-zinc-700 dark:text-zinc-300">
+        <p id={descriptionId} className="text-xs text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]">
           {description}
         </p>
       )}
@@ -405,7 +405,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
           data-react-fancy-phone-input-error=""
           data-reason={error ? "" : (reason ?? "")}
           aria-live="polite"
-          className="text-xs font-medium text-red-800 dark:text-red-300"
+          className="text-xs font-medium text-[color:var(--fancy-p-danger-800,var(--color-red-800))] dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]"
         >
           {shown}
         </p>
@@ -426,7 +426,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
             role="dialog"
             aria-label={msg.chooseCountry}
             data-react-fancy-phone-input-popup=""
-            className="fixed z-50 flex min-w-[16rem] flex-col gap-1 rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-zinc-950/50 fancy-scale-in"
+            className="fixed z-50 flex min-w-[16rem] flex-col gap-1 rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50 fancy-scale-in"
             style={{ left: position.x, top: position.y, width: rowRef.current?.offsetWidth }}
           >
             <input
@@ -469,7 +469,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pick(c.code)}
                   className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-start text-sm text-zinc-900 dark:text-zinc-100",
+                    "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-start text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
                     i === activeIndex
                       ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                       : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-hover-dark,color-mix(in_oklab,var(--color-zinc-800)_50%,transparent))]",
@@ -480,14 +480,14 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                     {flagOf(c.code)}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  <span dir="ltr" className="shrink-0 tabular-nums text-zinc-700 dark:text-zinc-300">
+                  <span dir="ltr" className="shrink-0 tabular-nums text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]">
                     {`+${c.dialCode}`}
                   </span>
                 </li>
               ))}
             </ul>
             {filtered.length === 0 && (
-              <p role="status" className="px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300">
+              <p role="status" className="px-3 py-2 text-sm text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]">
                 {msg.noResults}
               </p>
             )}

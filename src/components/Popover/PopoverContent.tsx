@@ -69,7 +69,7 @@ export function PopoverContent({
         }}
         data-react-fancy-popover=""
         className={cn(
-          "fixed z-50 rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-4 text-zinc-700 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-zinc-200 dark:shadow-zinc-950/50",
+          "fixed z-50 rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-4 text-[color:var(--fancy-text-soft,var(--color-zinc-700))] shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50",
           positioned ? "fancy-scale-in" : "invisible",
           className,
         )}

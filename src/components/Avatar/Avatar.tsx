@@ -37,9 +37,9 @@ const statusSizeClasses: Record<AvatarSize, string> = {
 
 const statusColorClasses: Record<AvatarStatus, string> = {
   online: "bg-green-500",
-  offline: "bg-zinc-400",
-  busy: "bg-red-500",
-  away: "bg-amber-500",
+  offline: "bg-[color:var(--fancy-p-neutral-400,var(--color-zinc-400))]",
+  busy: "bg-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
+  away: "bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))]",
 };
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(

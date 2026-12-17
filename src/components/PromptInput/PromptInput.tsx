@@ -1306,7 +1306,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       className={cn(
         "relative rounded-md border bg-[color:var(--fancy-surface,var(--color-white))] transition dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
         dragOver
-          ? "border-violet-400 bg-violet-50/50 dark:border-violet-600 dark:bg-violet-950/30"
+          ? "border-[color:var(--fancy-p-accent-400,var(--color-violet-400))] bg-[color:var(--fancy-p-accent-50,var(--color-violet-50))]/50 dark:border-[color:var(--fancy-p-accent-600,var(--color-violet-600))] dark:bg-[color:var(--fancy-p-accent-950,var(--color-violet-950))]/30"
           : // The container is the text field's only boundary, so it is a
             // control outline (6.15.0, WCAG 1.4.11). Was zinc-200 / zinc-800.
             "border-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))]",
@@ -1315,12 +1315,12 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       )}
     >
       {aboveInput && (
-        <div className="border-b border-zinc-200 dark:border-zinc-800">
+        <div className="border-b border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
           {aboveInput}
         </div>
       )}
       {attachments.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
+        <div className="flex flex-wrap gap-1.5 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-3 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
           {attachments.map((a) => (
             <span
               key={a.id}
@@ -1418,7 +1418,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             data-react-fancy-prompt-input-menu={picker.kind}
             data-react-fancy-prompt-input-trigger={picker.kind === "trigger" ? picker.char : undefined}
             className="absolute bottom-full start-2 z-10 mb-1 w-72 overflow-hidden rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]">
-            <div className="border-b border-zinc-100 bg-zinc-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
               {picker.kind === "cmd" ? "Commands" : picker.kind === "trigger" ? (activeTrigger?.label ?? picker.char) : "Mention"} · {items.length}
             </div>
             {/* Row text breaks or truncates long tokens rather than widening the
@@ -1451,11 +1451,11 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                       onMouseEnter={hoverTo}
                       className={`cursor-pointer px-2 py-1.5 text-[12px] ${
                         active
-                          ? "bg-violet-100 dark:bg-violet-900/30"
-                          : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                          ? "bg-[color:var(--fancy-p-accent-100,var(--color-violet-100))] dark:bg-[color:var(--fancy-p-accent-900,var(--color-violet-900))]/30"
+                          : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                       }`}
                     >
-                      <div className="font-mono font-medium text-violet-700 [overflow-wrap:anywhere] dark:text-violet-300">
+                      <div className="font-mono font-medium text-[color:var(--fancy-p-accent-700,var(--color-violet-700))] [overflow-wrap:anywhere] dark:text-[color:var(--fancy-p-accent-300,var(--color-violet-300))]">
                         {c.name}
                       </div>
                       <div className="text-[11px] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))] [overflow-wrap:anywhere]">{c.hint}</div>
@@ -1477,8 +1477,8 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                       onMouseEnter={hoverTo}
                       className={`cursor-pointer px-2 py-1.5 text-[12px] ${
                         active
-                          ? "bg-violet-100 dark:bg-violet-900/30"
-                          : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                          ? "bg-[color:var(--fancy-p-accent-100,var(--color-violet-100))] dark:bg-[color:var(--fancy-p-accent-900,var(--color-violet-900))]/30"
+                          : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                       }`}
                     >
                       <div className="truncate font-medium" title={t.label}>
@@ -1504,8 +1504,8 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                     onMouseEnter={hoverTo}
                     className={`flex cursor-pointer items-center gap-2 px-2 py-1.5 text-[12px] ${
                       active
-                        ? "bg-violet-100 dark:bg-violet-900/30"
-                        : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                        ? "bg-[color:var(--fancy-p-accent-100,var(--color-violet-100))] dark:bg-[color:var(--fancy-p-accent-900,var(--color-violet-900))]/30"
+                        : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                     }`}
                   >
                     <span
@@ -1531,7 +1531,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-zinc-200 bg-zinc-50/60 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div className="flex items-center gap-2 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]/60 px-3 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/40">
         {attachmentsEnabled && (
           <Tooltip content={attachButton === "icon" ? "Attach files — or drop them here" : "Drop files here, or click"}>
             <Button
@@ -1617,7 +1617,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
               {hintCaps.map((cap, i) => (
                 <Fragment key={i}>
                   {i > 0 && " + "}
-                  <kbd className="rounded border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-zinc-50 px-1 py-0.5 font-mono text-[9px] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-zinc-800 dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]">
+                  <kbd className="rounded border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-1 py-0.5 font-mono text-[9px] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]">
                     {cap}
                   </kbd>
                 </Fragment>

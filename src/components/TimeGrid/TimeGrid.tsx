@@ -15,7 +15,7 @@ const TONE_CLASSES: Record<TimeGridTone, string> = {
 };
 
 const OFF_CLASSES =
-  "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:bg-zinc-200 dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:hover:bg-zinc-700";
+  "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]";
 
 const NO_VALUE: boolean[][] = [];
 const noop = () => {};

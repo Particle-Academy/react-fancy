@@ -23,7 +23,7 @@ export function dirtyClasses(dirty?: boolean): string {
 }
 
 export function dirtyRingClasses(dirty?: boolean): string {
-  return dirty ? "ring-2 ring-amber-400/50" : "";
+  return dirty ? "ring-2 ring-[color:var(--fancy-p-warning-400,var(--color-amber-400))]/50" : "";
 }
 
 /**
@@ -37,7 +37,7 @@ export const ERROR_TEXT =
   "text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]";
 
 export function errorClasses(error?: string): string {
-  return error ? "border-red-500 focus:ring-red-500" : "";
+  return error ? "border-[color:var(--fancy-p-danger-500,var(--color-red-500))] focus:ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]" : "";
 }
 
 /**

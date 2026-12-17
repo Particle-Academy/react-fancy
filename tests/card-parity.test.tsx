@@ -190,7 +190,7 @@ describe("sections", () => {
     );
 
     const header = classesOf(host, "data-react-fancy-card-header");
-    expect(header).toContain("bg-zinc-50");
+    expect(header).toContain("bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]");
     expect(header).not.toContain("border-b");
     unmount();
   });
@@ -260,7 +260,7 @@ describe("variant tint ramp", () => {
     u1();
 
     const { host: s, unmount: u2 } = mount(<Card variant="soft">b</Card>);
-    expect(classesOf(s, "data-react-fancy-card")).toContain("bg-zinc-50/70");
+    expect(classesOf(s, "data-react-fancy-card")).toContain("bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]/70");
     u2();
   });
 

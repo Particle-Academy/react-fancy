@@ -75,7 +75,7 @@ function restingOutline(el: Element | null | undefined, utility: Utility = "bord
   const read = (prefix: "" | "dark:") => {
     for (const token of c.split(/\s+/)) {
       if (!token.startsWith(prefix + utility + "-[color:var(")) continue;
-      const m = token.slice(prefix.length).match(/^[a-z]+-\[color:var\((--fancy-[a-z-]+),(.+)\)\]$/);
+      const m = token.slice(prefix.length).match(/^[a-z]+-\[color:var\((--fancy-[a-z0-9-]+),(.+)\)\]$/);
       if (m) return { variable: m[1], fallback: m[2] };
     }
     return null;

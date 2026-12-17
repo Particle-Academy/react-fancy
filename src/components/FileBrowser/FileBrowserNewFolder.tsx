@@ -151,7 +151,7 @@ export function FileBrowserNewFolder({ className }: { className?: string }) {
           className={cn(
             "w-32 min-w-0 rounded-md border px-1.5 py-0.5 text-xs outline-none",
             "bg-transparent text-[color:var(--fancy-text-soft,var(--color-zinc-700))] placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
-            shown ? "border-red-400 dark:border-red-500" : "border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
+            shown ? "border-[color:var(--fancy-p-danger-400,var(--color-red-400))] dark:border-[color:var(--fancy-p-danger-500,var(--color-red-500))]" : "border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
           )}
         />
         <button
@@ -159,7 +159,7 @@ export function FileBrowserNewFolder({ className }: { className?: string }) {
           data-react-fancy-file-browser-new-folder-submit=""
           disabled={!canSubmit}
           onClick={() => void submit()}
-          className="rounded-md px-1.5 py-0.5 text-xs font-medium text-violet-600 transition-colors hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-violet-400 dark:hover:bg-violet-500/10"
+          className="rounded-md px-1.5 py-0.5 text-xs font-medium text-[color:var(--fancy-p-accent-600,var(--color-violet-600))] transition-colors hover:bg-[color:var(--fancy-p-accent-50,var(--color-violet-50))] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[color:var(--fancy-p-accent-400,var(--color-violet-400))] dark:hover:bg-[color:var(--fancy-p-accent-500,var(--color-violet-500))]/10"
         >
           {busy ? "Creating…" : "Create"}
         </button>
@@ -176,7 +176,7 @@ export function FileBrowserNewFolder({ className }: { className?: string }) {
         <p
           data-react-fancy-file-browser-new-folder-error=""
           role="alert"
-          className="ps-4 text-[11px] text-red-600 dark:text-red-400"
+          className="ps-4 text-[11px] text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]"
         >
           {shown}
         </p>

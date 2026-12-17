@@ -70,7 +70,7 @@ export function textPillLabel(raw: unknown): string | null {
 const PILL_BASE =
   "inline-flex select-none items-center rounded-md px-2 py-0.5 text-xs leading-5 transition-colors";
 const TEXT_PILL =
-  "cursor-pointer bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-zinc-700 hover:bg-zinc-200 dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-zinc-200 dark:hover:bg-zinc-700";
+  "cursor-pointer bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] hover:bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]";
 /** Merged onto the Popover panel's own defaults: tighter padding for a preview. */
 const PREVIEW_BASE = "max-w-xs whitespace-pre-wrap break-all p-2 text-xs";
 

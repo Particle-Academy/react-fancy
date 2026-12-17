@@ -97,7 +97,7 @@ describe("the audited form controls read tokens", () => {
       }
       // The raw literal the audit flagged must be gone from the DOM, except as
       // the token's own fallback.
-      expect(cls.replace(/var\(--fancy-[a-z-]+,[^)\]]+\)/g, ""), name).not.toMatch(/#1e1e24/i);
+      expect(cls.replace(/var\(--fancy-[a-z0-9-]+,[^)\]]+\)/g, ""), name).not.toMatch(/#1e1e24/i);
       unmount();
     });
   }
@@ -183,7 +183,7 @@ describe("no literal colour outside the data-encoding allowlist", () => {
     for (const rel of componentFiles()) {
       const src = stripComments(readFileSync(path.join(root, rel), "utf8"))
         // A token's fallback is overridable by definition.
-        .replace(/var\(--fancy-[a-z-]+,\s*[^)\]]*\)?\)/g, "");
+        .replace(/var\(--fancy-[a-z0-9-]+,\s*[^)\]]*\)?\)/g, "");
       const allowed = new Set((DATA_LITERALS[rel]?.values ?? []).map((v) => v.toLowerCase().replace(/\s/g, "")));
       for (const m of src.matchAll(LITERAL)) {
         const v = m[0].toLowerCase().replace(/\s/g, "");

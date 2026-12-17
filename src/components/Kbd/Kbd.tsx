@@ -9,9 +9,9 @@ const sizeClasses: Record<NonNullable<KbdProps["size"]>, string> = {
 };
 
 const capClasses =
-  "inline-grid place-items-center rounded border border-zinc-300 bg-zinc-50 " +
-  "font-mono leading-none text-zinc-700 " +
-  "dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+  "inline-grid place-items-center rounded border border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] " +
+  "font-mono leading-none text-[color:var(--fancy-text-soft,var(--color-zinc-700))] " +
+  "dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]";
 
 /**
  * A keyboard key cap — `<Kbd>K</Kbd>`, or a chord via `<Kbd keys={["Cmd","K"]} />`.

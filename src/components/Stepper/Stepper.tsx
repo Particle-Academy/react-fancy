@@ -47,21 +47,21 @@ function stepsFromChildren(children: ReactNode): StepperStepData[] {
 
 const indicatorClass: Record<StepperStepState, string> = {
   complete:
-    "border-transparent bg-zinc-900 text-white dark:bg-white dark:text-zinc-900",
+    "border-transparent bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] text-white dark:bg-white dark:text-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]",
   current:
-    "border-2 border-zinc-900 bg-[color:var(--fancy-surface,var(--color-white))] text-zinc-900 ring-4 ring-zinc-900/10 dark:border-white dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-white dark:ring-white/15",
+    "border-2 border-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] bg-[color:var(--fancy-surface,var(--color-white))] text-[color:var(--fancy-text,var(--color-zinc-900))] ring-4 ring-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/10 dark:border-white dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-white dark:ring-white/15",
   upcoming:
     "border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
   // red-600 in both modes: white on red-500 is 3.81:1.
-  error: "border-transparent bg-red-600 text-white",
+  error: "border-transparent bg-[color:var(--fancy-p-danger-600,var(--color-red-600))] text-white",
 };
 
 const titleClass: Record<StepperStepState, string> = {
-  complete: "font-medium text-zinc-900 dark:text-white",
-  current: "font-semibold text-zinc-900 dark:text-white",
+  complete: "font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white",
+  current: "font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white",
   upcoming:
     "font-medium text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
-  error: "font-semibold text-red-700 dark:text-red-400",
+  error: "font-semibold text-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]",
 };
 
 /** The glyph differs per state, so state reads without colour: number, tick, "!". */
@@ -217,7 +217,7 @@ const StepperRoot = forwardRef<HTMLOListElement, StepperProps>(
                       ? "top-4 start-[calc(50%+1.5rem)] h-px w-[calc(100%-3rem)]"
                       : "top-10 bottom-2 start-4 w-px -translate-x-1/2 rtl:translate-x-1/2",
                     index < current
-                      ? "bg-zinc-900 dark:bg-white"
+                      ? "bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] dark:bg-white"
                       : "bg-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
                   )}
                 />

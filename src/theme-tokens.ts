@@ -207,3 +207,37 @@ export const SHAPE_TOKENS = {
 } as const;
 
 export type ShapeTokenRole = keyof typeof SHAPE_TOKENS;
+
+/**
+ * Tier-1 primitive palette: one variable per scale step, `--fancy-p-<scale>-<shade>`,
+ * defaulting to the Tailwind palette colour it stands for. A theme pack sets
+ * these to repaint every place the kit uses that step, including the places no
+ * semantic role above fits yet.
+ *
+ *   text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]
+ *
+ * Same rule as the roles: the fallback is the colour the component painted
+ * before, so set nothing and nothing changes. A step has ONE variable for both
+ * modes, because the component's own `dark:` class already picks the step.
+ *
+ * Only these six scales are tokens. Any other hue in component source is the
+ * host's choice (`color="rose"`) or encodes data, and stays literal.
+ */
+export const PRIMITIVE_SCALES = {
+  neutral: { hue: "zinc", description: "Greys: text, surfaces, borders and dividers." },
+  accent: { hue: "violet", description: "The kit's accent hue: selection tints, proposals, highlights." },
+  info: { hue: "blue", description: "Informational and interactive blue: links, focus, active states." },
+  success: { hue: "emerald", description: "Positive states: live, accepted, added." },
+  warning: { hue: "amber", description: "Caution states: unseen, pending, warnings." },
+  danger: { hue: "red", description: "Destructive and error states." },
+} as const;
+
+export type PrimitiveScale = keyof typeof PRIMITIVE_SCALES;
+
+/** The scale steps a primitive variable exists for (Tailwind's). */
+export const PRIMITIVE_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+
+/** `--fancy-p-<scale>-<shade>`. */
+export function primitiveVariable(scale: PrimitiveScale, shade: (typeof PRIMITIVE_SHADES)[number]): string {
+  return `--fancy-p-${scale}-${shade}`;
+}

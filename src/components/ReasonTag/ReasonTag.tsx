@@ -145,7 +145,7 @@ export function ReasonTag({
               </span>
             )}
           </div>
-          <p className="text-[13px] leading-snug text-zinc-700 dark:text-zinc-200">
+          <p className="text-[13px] leading-snug text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]">
             {reason}
           </p>
           {sources.length > 0 && (
@@ -157,7 +157,7 @@ export function ReasonTag({
                 {sources.map((s, i) => (
                   <li key={i}>
                     {s.href ? (
-                      <a className="text-violet-600 hover:underline" href={s.href}>
+                      <a className="text-[color:var(--fancy-p-accent-600,var(--color-violet-600))] hover:underline" href={s.href}>
                         {s.label}
                       </a>
                     ) : (

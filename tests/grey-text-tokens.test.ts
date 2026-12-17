@@ -69,7 +69,7 @@ function offenders(): string[] {
     const lines = readFileSync(path.join(ROOT, rel), "utf8").split(/\r?\n/);
     lines.forEach((raw, i) => {
       // A token's own fallback is a default the host can override.
-      const line = raw.replace(/var\(--fancy-[a-z-]+,[^)\]]*\)?\)/g, "");
+      const line = raw.replace(/var\(--fancy-[a-z0-9-]+,[^)\]]*\)?\)/g, "");
       const hits = [...line.matchAll(BARE)].map((m) => m[1]);
       if (!hits.length) return;
       if (NAMED_PALETTE.some((a) => a.file === rel && a.line.test(raw))) return;

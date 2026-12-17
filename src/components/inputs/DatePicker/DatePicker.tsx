@@ -72,7 +72,7 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       DATE_FOCUS_WITHIN,
       dirtyClasses(dirty),
       errorClasses(error),
-      error && "focus-within:border-red-500 focus-within:ring-red-500",
+      error && "focus-within:border-[color:var(--fancy-p-danger-500,var(--color-red-500))] focus-within:ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
       "w-full",
     );
 

@@ -7,20 +7,20 @@ const VARIANT_STYLES = {
   default:
     "border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
   success:
-    "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950",
+    "border-[color:var(--fancy-p-success-200,var(--color-emerald-200))] bg-[color:var(--fancy-p-success-50,var(--color-emerald-50))] dark:border-[color:var(--fancy-p-success-800,var(--color-emerald-800))] dark:bg-[color:var(--fancy-p-success-950,var(--color-emerald-950))]",
   error:
-    "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950",
+    "border-[color:var(--fancy-p-danger-200,var(--color-red-200))] bg-[color:var(--fancy-p-danger-50,var(--color-red-50))] dark:border-[color:var(--fancy-p-danger-800,var(--color-red-800))] dark:bg-[color:var(--fancy-p-danger-950,var(--color-red-950))]",
   warning:
-    "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950",
-  info: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950",
+    "border-[color:var(--fancy-p-warning-200,var(--color-amber-200))] bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] dark:border-[color:var(--fancy-p-warning-800,var(--color-amber-800))] dark:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]",
+  info: "border-[color:var(--fancy-p-info-200,var(--color-blue-200))] bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:border-[color:var(--fancy-p-info-800,var(--color-blue-800))] dark:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]",
 } as const;
 
 const VARIANT_ICON_COLORS = {
   default: "text-[color:var(--fancy-text-faint,var(--color-zinc-400))] dark:text-[color:var(--fancy-text-faint-dark,var(--color-zinc-500))]",
-  success: "text-emerald-500",
-  error: "text-red-500",
-  warning: "text-amber-500",
-  info: "text-blue-500",
+  success: "text-[color:var(--fancy-p-success-500,var(--color-emerald-500))]",
+  error: "text-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
+  warning: "text-[color:var(--fancy-p-warning-500,var(--color-amber-500))]",
+  info: "text-[color:var(--fancy-p-info-500,var(--color-blue-500))]",
 } as const;
 
 export function ToastItem({ data, onDismiss }: ToastItemProps) {
@@ -72,7 +72,7 @@ export function ToastItem({ data, onDismiss }: ToastItemProps) {
               // already-undone action.
               onDismiss(id);
             }}
-            className="shrink-0 self-center rounded-md px-2 py-1 text-xs font-medium text-zinc-700 underline-offset-2 transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:underline dark:text-zinc-200 dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
+            className="shrink-0 self-center rounded-md px-2 py-1 text-xs font-medium text-[color:var(--fancy-text-soft,var(--color-zinc-700))] underline-offset-2 transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:underline dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
           >
             {action.label}
           </button>

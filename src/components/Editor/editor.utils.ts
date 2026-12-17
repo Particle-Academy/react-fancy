@@ -11,12 +11,12 @@ export const proseClasses = [
   "[&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-3 [&_h2]:mb-2",
   "[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1",
   "[&_p]:mb-2",
-  "[&_a]:text-blue-500 [&_a]:underline",
+  "[&_a]:text-[color:var(--fancy-p-info-500,var(--color-blue-500))] [&_a]:underline",
   "[&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5",
   "[&_li]:mb-1",
-  "[&_blockquote]:border-s-4 [&_blockquote]:border-zinc-300 [&_blockquote]:ps-4 [&_blockquote]:italic [&_blockquote]:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:[&_blockquote]:border-zinc-600 dark:[&_blockquote]:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]",
+  "[&_blockquote]:border-s-4 [&_blockquote]:border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] [&_blockquote]:ps-4 [&_blockquote]:italic [&_blockquote]:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:[&_blockquote]:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:[&_blockquote]:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]",
   "[&_code]:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] [&_code]:px-1 [&_code]:rounded [&_code]:text-sm dark:[&_code]:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
-  "[&_pre]:bg-zinc-950 [&_pre]:text-zinc-100 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto",
+  "[&_pre]:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))] [&_pre]:text-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto",
   // Code reads left-to-right in an RTL document too. Isolating it also keeps
   // the bidi algorithm from moving its trailing punctuation (`f()`, `a;`) to
   // the wrong end when it sits inside right-to-left prose.
@@ -835,12 +835,12 @@ export function extensionEditorClasses(extensions: RenderExtension[]): string {
         `[&_${tag}]:rounded-lg`,
         `[&_${tag}]:border`,
         `[&_${tag}]:border-dashed`,
-        `[&_${tag}]:border-zinc-300`,
-        `[&_${tag}]:bg-zinc-50`,
+        `[&_${tag}]:border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))]`,
+        `[&_${tag}]:bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]`,
         `[&_${tag}]:p-3`,
         `[&_${tag}]:text-xs`,
-        `dark:[&_${tag}]:border-zinc-600`,
-        `dark:[&_${tag}]:bg-zinc-800/50`,
+        `dark:[&_${tag}]:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]`,
+        `dark:[&_${tag}]:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/50`,
       ].join(" ");
     })
     .join(" ");

@@ -114,26 +114,26 @@ export function EmojiSelect({ value, defaultValue, onChange, placeholder = "Sear
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-80 rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white p-2 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-zinc-800 fancy-fade-in">
+        <div className="absolute z-50 mt-1 w-80 rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white p-2 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] fancy-fade-in">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
-            className="mb-2 w-full rounded-md border border-[color:var(--fancy-border-strong,var(--color-zinc-500))] px-2 py-1 text-sm transition-[border-color,box-shadow] duration-150 dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))] dark:bg-[color:var(--fancy-input-dark,#1e1e24)] dark:text-zinc-100"
+            className="mb-2 w-full rounded-md border border-[color:var(--fancy-border-strong,var(--color-zinc-500))] px-2 py-1 text-sm transition-[border-color,box-shadow] duration-150 dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))] dark:bg-[color:var(--fancy-input-dark,#1e1e24)] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"
             autoFocus
           />
 
           {!query && (
-            <div className="mb-2 flex gap-1 overflow-x-auto border-b border-zinc-100 pb-2 dark:border-zinc-700">
+            <div className="mb-2 flex gap-1 overflow-x-auto border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] pb-2 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
               {EMOJI_CATEGORY_ORDER.map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setActiveCategory(key)}
                   className={cn(
-                    "shrink-0 rounded p-1 text-lg hover:bg-zinc-100 dark:hover:bg-zinc-700",
-                    activeCategory === key && "bg-zinc-100 dark:bg-zinc-700",
+                    "shrink-0 rounded p-1 text-lg hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]",
+                    activeCategory === key && "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]",
                   )}
                   aria-label={EMOJI_DATA[key].label}
                 >
@@ -289,13 +289,13 @@ function EmojiCell({ emoji, tone, openPicker, scheduleClose, cancelClose, onPick
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className="relative rounded p-1 text-xl hover:bg-zinc-100 dark:hover:bg-zinc-700"
+      className="relative rounded p-1 text-xl hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]"
       aria-label={emoji.name}
       title={emoji.name}
     >
       {displayChar}
       {tonable && (
-        <span className="absolute end-0.5 bottom-0.5 h-1 w-1 rounded-full bg-amber-400" aria-hidden />
+        <span className="absolute end-0.5 bottom-0.5 h-1 w-1 rounded-full bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))]" aria-hidden />
       )}
     </button>
   );
@@ -333,14 +333,14 @@ function TonePopover({ target, onPickBase, onPickTone, onMouseEnter, onMouseLeav
         aria-label={`${emoji.name} skin tones`}
         data-react-fancy-emoji-select-tones=""
         style={{ ...style, zIndex: 9999 }}
-        className="flex gap-0.5 rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-zinc-800"
+        className="flex gap-0.5 rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-white p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
         <button
           type="button"
           onClick={onPickBase}
-          className="rounded p-1 text-lg hover:bg-zinc-100 dark:hover:bg-zinc-700"
+          className="rounded p-1 text-lg hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]"
           aria-label={`${emoji.name} (no tone)`}
         >
           {emoji.char}
@@ -350,7 +350,7 @@ function TonePopover({ target, onPickBase, onPickTone, onMouseEnter, onMouseLeav
             key={t}
             type="button"
             onClick={() => onPickTone(t)}
-            className="rounded p-1 text-lg hover:bg-zinc-100 dark:hover:bg-zinc-700"
+            className="rounded p-1 text-lg hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]"
             aria-label={`${emoji.name} ${t} skin tone`}
           >
             {emoji.skinTones![i]}

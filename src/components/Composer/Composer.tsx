@@ -248,7 +248,7 @@ export const Composer = forwardRef<HTMLDivElement, ComposerProps>(
                   // over this button's right edge. With a smaller right padding the
                   // × lands on top of the label.
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-zinc-50 py-1 ps-2.5 pe-7 text-xs text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700",
+                    "inline-flex items-center gap-1.5 rounded-full border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] py-1 ps-2.5 pe-7 text-xs text-[color:var(--fancy-text-soft,var(--color-zinc-700))] transition-colors hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]",
                     classNames?.pill,
                     classNames?.textPill,
                   )}
@@ -277,7 +277,7 @@ export const Composer = forwardRef<HTMLDivElement, ComposerProps>(
                   data-react-fancy-composer-paste-pill-preview={paste.id}
                   role="tooltip"
                   className={cn(
-                    "pointer-events-none absolute bottom-full start-0 z-10 mb-1 hidden max-w-xs whitespace-pre-wrap break-all rounded-md bg-zinc-900 px-2 py-1 text-xs text-white group-hover:block dark:bg-zinc-100 dark:text-zinc-900",
+                    "pointer-events-none absolute bottom-full start-0 z-10 mb-1 hidden max-w-xs whitespace-pre-wrap break-all rounded-md bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] px-2 py-1 text-xs text-white group-hover:block dark:bg-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] dark:text-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]",
                     classNames?.preview,
                   )}
                 >
@@ -334,7 +334,7 @@ export const Composer = forwardRef<HTMLDivElement, ComposerProps>(
             )}
           />
         )}
-        <div className="relative flex items-center justify-between border-t border-zinc-100 px-3 py-2 dark:border-zinc-800">
+        <div className="relative flex items-center justify-between border-t border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] px-3 py-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
           <div className="flex items-center gap-1">{actions}</div>
           {ack.status === "error" && (
             // Mounted with its text, as `role="alert"` is announced on insertion.
@@ -354,7 +354,7 @@ export const Composer = forwardRef<HTMLDivElement, ComposerProps>(
             disabled={disabled || sendDisabled || submitting || !hasContent}
             aria-busy={submitting || undefined}
             aria-label={labels?.sendAriaLabel}
-            className="rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+            className="rounded-lg bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] disabled:opacity-50 dark:bg-white dark:text-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] dark:hover:bg-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))]"
           >
             {submitting ? (labels?.sending ?? sendText) : sendText}
           </button>

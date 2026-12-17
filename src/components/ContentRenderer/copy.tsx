@@ -239,7 +239,7 @@ function CopyButton({
       onClick={onClick}
       className={
         kind === "code"
-          ? "text-zinc-300 hover:bg-zinc-800 hover:text-white opacity-70 group-hover:opacity-100 focus-visible:opacity-100"
+          ? "text-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] hover:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] hover:text-white opacity-70 group-hover:opacity-100 focus-visible:opacity-100"
           : "opacity-70 group-hover:opacity-100 focus-visible:opacity-100"
       }
     />

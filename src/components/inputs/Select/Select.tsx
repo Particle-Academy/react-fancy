@@ -518,7 +518,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
           role="listbox"
           aria-multiselectable={multiple || undefined}
           dir={position.dir}
-          className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-zinc-950/50 fancy-scale-in"
+          className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50 fancy-scale-in"
           style={{
             left: position.x,
             top: position.y,
@@ -546,7 +546,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
             <button
               type="button"
               onClick={handleCreate}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:hover:bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/10"
             >
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 3a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 0110 3z" clipRule="evenodd" />
@@ -585,7 +585,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                       className={cn(
                         "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors",
                         selected
-                          ? "border-blue-500 bg-blue-500 text-white dark:border-blue-400 dark:bg-blue-400"
+                          ? "border-[color:var(--fancy-p-info-500,var(--color-blue-500))] bg-[color:var(--fancy-p-info-500,var(--color-blue-500))] text-white dark:border-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:bg-[color:var(--fancy-p-info-400,var(--color-blue-400))]"
                           : "border-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))]",
                       )}
                     >
@@ -598,7 +598,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                   ) : (
                     <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                       {selected && (
-                        <svg className="h-4 w-4 text-blue-500 dark:text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                        <svg className="h-4 w-4 text-[color:var(--fancy-p-info-500,var(--color-blue-500))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                         </svg>
                       )}

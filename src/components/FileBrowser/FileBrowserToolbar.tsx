@@ -75,7 +75,7 @@ export function FileBrowserToolbar({ filterPlaceholder = "Filter", className }: 
               className={cn(
                 "flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs transition-colors",
                 active
-                  ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] font-medium text-zinc-900 dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-white"
+                  ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-white"
                   : "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
               )}
             >

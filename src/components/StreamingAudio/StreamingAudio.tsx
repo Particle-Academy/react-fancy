@@ -490,7 +490,7 @@ export const StreamingAudio = forwardRef<HTMLDivElement, StreamingAudioProps>(fu
           </span>
         )}
         {failureText && (
-          <span data-streaming-error="" className="text-xs text-red-600 dark:text-red-400">
+          <span data-streaming-error="" className="text-xs text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]">
             {failureText}
           </span>
         )}

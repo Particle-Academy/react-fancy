@@ -131,7 +131,7 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
               data-react-fancy-tooltip=""
               role="tooltip"
               className={cn(
-                "fancy-fade-in pointer-events-none fixed z-50 max-w-xs rounded-lg bg-zinc-900 px-3 py-1.5 text-sm text-white shadow-lg dark:bg-zinc-700 dark:text-zinc-100",
+                "fancy-fade-in pointer-events-none fixed z-50 max-w-xs rounded-lg bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] px-3 py-1.5 text-sm text-white shadow-lg dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
                 className,
               )}
               dir={position.dir}

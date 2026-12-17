@@ -116,8 +116,8 @@ export const StickyNote = forwardRef<HTMLDivElement, StickyNoteProps>(
         data-react-fancy-sticky=""
         className={cn(
           "rounded-sm p-3.5 text-sm leading-relaxed shadow-[0_2px_8px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.08)]",
-          preset ? colorClasses[color] : "text-zinc-900",
-          selected && "ring-2 ring-blue-500 ring-offset-1",
+          preset ? colorClasses[color] : "text-[color:var(--fancy-text,var(--color-zinc-900))]",
+          selected && "ring-2 ring-[color:var(--fancy-p-info-500,var(--color-blue-500))] ring-offset-1",
           className,
         )}
         style={{

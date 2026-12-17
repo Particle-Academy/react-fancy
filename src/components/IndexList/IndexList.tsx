@@ -31,7 +31,7 @@ export const IndexList = forwardRef<HTMLOListElement, IndexListProps>(
           <li
             key={item.id ?? i}
             data-react-fancy-index-row=""
-            className="relative flex items-baseline gap-4 border-b border-zinc-200 py-3 last:border-b-0 dark:border-zinc-800"
+            className="relative flex items-baseline gap-4 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] py-3 last:border-b-0 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]"
           >
             {item.num != null && (
               <span data-react-fancy-index-num="" className="shrink-0 font-mono text-xs tabular-nums text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">

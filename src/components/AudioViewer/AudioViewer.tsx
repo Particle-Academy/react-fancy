@@ -38,7 +38,7 @@ export const AudioViewer = forwardRef<HTMLDivElement, AudioViewerProps>(
         style={style}
       >
         {title && (
-          <div className="truncate text-sm font-medium text-zinc-700 dark:text-zinc-200">
+          <div className="truncate text-sm font-medium text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]">
             {title}
           </div>
         )}

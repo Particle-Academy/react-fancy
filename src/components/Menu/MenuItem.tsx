@@ -36,7 +36,7 @@ export function MenuItem({
       aria-disabled={disabled || undefined}
       className={cn(
         "flex items-center gap-2 rounded-md text-sm font-medium transition-colors",
-        "outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+        "outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]",
         isVertical ? "w-full px-3 py-2" : "px-3 py-2",
         active
           ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text,var(--color-zinc-900))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"

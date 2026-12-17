@@ -104,7 +104,7 @@ describe("a portalled popup carries its own role, with no role-less wrapper", ()
     act(() => root!.render(<EmojiSelect onChange={() => {}} />));
     act(() => host.querySelector<HTMLButtonElement>("[data-react-fancy-emoji-select] button")!.click());
     // A cell for a tonable emoji carries the amber dot; walk the categories to one that has it.
-    const tonable = () => [...host.querySelectorAll("button")].find((b) => b.querySelector("span.bg-amber-400"));
+    const tonable = () => [...host.querySelectorAll("button")].find((b) => [...b.querySelectorAll("span")].some((s) => s.className.includes("--fancy-p-warning-400")));
     const categories = [...host.querySelectorAll<HTMLButtonElement>("button[aria-label]")].filter((b) => b.classList.contains("shrink-0"));
     for (const c of categories) {
       if (tonable()) break;

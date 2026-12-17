@@ -24,7 +24,7 @@ export const Section = forwardRef<HTMLElement, SectionProps>(
         data-space={space}
         className={cn(
           SPACE[space],
-          divider && "border-t border-zinc-200 dark:border-zinc-800",
+          divider && "border-t border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
           className,
         )}
       >

@@ -71,8 +71,8 @@ describe("DatePicker keeps its focus ring while an inner control has focus", () 
   it("an errored DatePicker rings red there too, like its :focus ring", () => {
     const { host } = mount(<DatePicker id="de" error="Required" />);
     const cls = host.querySelector("#de")!.className.split(/\s+/);
-    expect(cls).toContain("focus:ring-red-500");
-    expect(cls).toContain("focus-within:ring-red-500");
+    expect(cls).toContain("focus:ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]");
+    expect(cls).toContain("focus-within:ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]");
   });
 });
 

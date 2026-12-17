@@ -24,7 +24,7 @@ export const Eyebrow = forwardRef<HTMLDivElement, EyebrowProps>(
         data-react-fancy-eyebrow=""
         className={cn(
           "flex items-baseline gap-3 font-mono text-[11.5px] uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
-          rule && "border-b border-zinc-200 pb-2 dark:border-zinc-800",
+          rule && "border-b border-[color:var(--fancy-border,var(--color-zinc-200))] pb-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
           className,
         )}
         {...props}

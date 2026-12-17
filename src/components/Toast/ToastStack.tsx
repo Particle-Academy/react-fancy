@@ -203,7 +203,7 @@ export function ToastStack<T>({
         }
       }}
       className={cn(
-        "pointer-events-auto relative w-80 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2",
+        "pointer-events-auto relative w-80 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-p-accent-500,var(--color-violet-500))] focus-visible:ring-offset-2",
         className,
       )}
       style={{ paddingTop: visibleBehind * offset }}
@@ -235,7 +235,7 @@ export function ToastStack<T>({
           size="sm"
           variant="soft"
           color="zinc"
-          className="absolute -top-2 end-2 z-20 shadow-sm ring-1 ring-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-zinc-800 dark:text-zinc-100 dark:ring-[color:var(--fancy-border-dark,var(--color-zinc-700))]"
+          className="absolute -top-2 end-2 z-20 shadow-sm ring-1 ring-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:ring-[color:var(--fancy-border-dark,var(--color-zinc-700))]"
         >
           +{hidden}
         </Badge>

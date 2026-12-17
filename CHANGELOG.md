@@ -11,6 +11,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Tier-1 primitive tokens, `--fancy-p-<scale>-<shade>`.** Six scales, each
+  standing for one Tailwind hue: `neutral` (zinc), `accent` (violet), `info`
+  (blue), `success` (emerald), `warning` (amber), `danger` (red), at every step
+  from 50 to 950. Exported as `PRIMITIVE_SCALES`, `PRIMITIVE_SHADES` and
+  `primitiveVariable()` beside `THEME_TOKENS`. A theme pack sets them to repaint
+  every place the kit uses that step, including places no semantic role fits
+  yet.
+
+### Changed
+
+- **513 palette colour classes across 96 component files now read a token.**
+  153 became the semantic role whose documented default they already were
+  (`text-zinc-700` → `--fancy-text-soft`, `dark:bg-zinc-800` →
+  `--fancy-surface-muted-dark`, `focus:ring-blue-500` → `--fancy-focus`, …), and
+  the other 360 read the matching primitive
+  (`dark:text-zinc-200` → `--fancy-p-neutral-200`). Every fallback is the exact
+  colour the class painted, and `tests/primitive-tokens.test.ts` compiles each
+  class and checks its rule is the old one with the colour wrapped in the token.
+  **Nothing to do:** with no token set, every component renders exactly as
+  before. Hue-keyed colour-prop maps (`color="violet"`), swatch rows and
+  data-encoding colours stay literal, because they are the host's choice or carry
+  meaning.
+
 ## [6.32.0] - 2026-11-28
 
 ### Fixed

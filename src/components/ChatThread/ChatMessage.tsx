@@ -271,7 +271,7 @@ export function ChatMessage({
         {labels.pending}
       </div>
     ) : status === "failed" ? (
-      <div data-chat-status-text="failed" className="mt-1 text-xs text-red-600 dark:text-red-400">
+      <div data-chat-status-text="failed" className="mt-1 text-xs text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]">
         {labels.failed}
       </div>
     ) : null;
@@ -315,13 +315,13 @@ export function ChatMessage({
     "rounded-2xl px-3.5 py-2.5 text-sm",
     TEXT,
     internal
-      ? "border border-dashed border-amber-400 bg-amber-50 dark:border-amber-500/60 dark:bg-amber-950/30"
+      ? "border border-dashed border-[color:var(--fancy-p-warning-400,var(--color-amber-400))] bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] dark:border-[color:var(--fancy-p-warning-500,var(--color-amber-500))]/60 dark:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]/30"
       : proposal
-        ? cn("border-2 border-violet-300 dark:border-violet-500/60", SURFACE)
+        ? cn("border-2 border-[color:var(--fancy-p-accent-300,var(--color-violet-300))] dark:border-[color:var(--fancy-p-accent-500,var(--color-violet-500))]/60", SURFACE)
         : own
           ? cn("border", BORDER, SURFACE)
           : SURFACE_MUTED,
-    status === "failed" && "ring-1 ring-red-400/70",
+    status === "failed" && "ring-1 ring-[color:var(--fancy-p-danger-400,var(--color-red-400))]/70",
     classNames?.bubble,
     proposal && classNames?.proposal,
   );

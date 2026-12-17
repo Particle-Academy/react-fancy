@@ -44,7 +44,7 @@ function ThumbnailItem({ file, index, onRemove }: { file: File; index: number; o
 
   return (
     <div className="group relative flex w-20 flex-col items-center gap-1">
-      <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-zinc-50 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-zinc-800">
+      <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]">
         {isImage && objectUrl ? (
           <img src={objectUrl} alt={file.name} className="h-full w-full object-cover" />
         ) : (

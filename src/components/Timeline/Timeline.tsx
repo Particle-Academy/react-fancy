@@ -31,7 +31,7 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineProps>(
     const items = events
       ? events.map((e, i) => (
           <TimelineItem key={i} date={e.date} emoji={e.emoji} icon={e.icon} color={e.color}>
-            {e.title && <h3 className="font-semibold text-zinc-900 dark:text-white">{e.title}</h3>}
+            {e.title && <h3 className="font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">{e.title}</h3>}
             {e.description && <div className="mt-1 text-sm leading-relaxed text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]">{e.description}</div>}
           </TimelineItem>
         ))
@@ -53,7 +53,7 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineProps>(
       <div ref={ref} data-react-fancy-timeline="" data-variant={variant} className={className}>
         {(heading || description) && (
           <div className="mb-8">
-            {heading && <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{heading}</h2>}
+            {heading && <h2 className="text-xl font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">{heading}</h2>}
             {description && <p className="mt-1 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">{description}</p>}
           </div>
         )}

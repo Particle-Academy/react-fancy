@@ -8,7 +8,7 @@ import type { KanbanColumnProps } from "./Kanban.types";
 // the flex default `flex-shrink: 1` squeezes `w-72` columns instead of letting
 // the row scroll. A default, so a consumer `className` (e.g. `shrink`) wins.
 const DEFAULT_COLUMN_CLASSES =
-  "min-h-[200px] w-72 shrink-0 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-800/50";
+  "min-h-[200px] w-72 shrink-0 rounded-xl bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] p-3 dark:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/50";
 
 /**
  * Deep-recurse through the children tree counting Kanban.Card descendants
@@ -198,7 +198,7 @@ export function KanbanColumn({
         className={cn(
           "flex flex-col",
           !unstyled && DEFAULT_COLUMN_CLASSES,
-          dragOver && "ring-2 ring-blue-400 ring-inset",
+          dragOver && "ring-2 ring-[color:var(--fancy-p-info-400,var(--color-blue-400))] ring-inset",
           className,
         )}
       >
@@ -209,7 +209,7 @@ export function KanbanColumn({
               className={cn(
                 "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                 overWip
-                  ? "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
+                  ? "bg-[color:var(--fancy-p-danger-100,var(--color-red-100))] text-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:bg-[color:var(--fancy-p-danger-900,var(--color-red-900))]/40 dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]"
                   : "bg-[color:var(--fancy-border,var(--color-zinc-200))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:bg-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
               )}
             >
@@ -230,7 +230,7 @@ export function KanbanColumn({
             <div
               data-react-fancy-kanban-drop-indicator=""
               style={{ top: dropY }}
-              className="pointer-events-none absolute left-0 right-0 h-0.5 -translate-y-1/2 rounded-full bg-blue-500/80 shadow-[0_0_0_3px_rgba(59,130,246,0.15)]"
+              className="pointer-events-none absolute left-0 right-0 h-0.5 -translate-y-1/2 rounded-full bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/80 shadow-[0_0_0_3px_rgba(59,130,246,0.15)]"
             />
           )}
         </div>

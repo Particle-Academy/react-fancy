@@ -435,7 +435,7 @@ export const JsonEditor = forwardRef<HTMLDivElement, JsonEditorProps>(function J
         </div>
 
         {orphanPending.length > 0 && (
-          <div data-react-fancy-json-editor-orphan-pending="" className="border-t border-zinc-100 p-2 dark:border-zinc-800">
+          <div data-react-fancy-json-editor-orphan-pending="" className="border-t border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] p-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
             {orphanPending.map((edit) => (
               <div key={edit.id} className="flex items-center gap-2 py-0.5">
                 <Text as="span" size="xs" color="muted" className="min-w-0 flex-1 truncate font-mono">
@@ -466,7 +466,7 @@ export const JsonEditor = forwardRef<HTMLDivElement, JsonEditorProps>(function J
         )}
 
         {rootIsContainer && allowAdd && !readOnly && (
-          <div className="border-t border-zinc-100 p-2 dark:border-zinc-800">
+          <div className="border-t border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] p-2 dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]">
             <Button
               variant="ghost"
               size="xs"

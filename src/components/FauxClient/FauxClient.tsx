@@ -137,7 +137,7 @@ export const FauxClient = forwardRef<HTMLDivElement, FauxClientProps>(
           "group-hover/faux-client:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
           isBrowser
             ? "-my-1 text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]"
-            : "rounded-full bg-zinc-900/60 px-1 py-0.5 text-white/80 shadow-sm backdrop-blur-sm",
+            : "rounded-full bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/60 px-1 py-0.5 text-white/80 shadow-sm backdrop-blur-sm",
         )}
       >
         {showZoom && (
@@ -200,9 +200,9 @@ export const FauxClient = forwardRef<HTMLDivElement, FauxClientProps>(
         data-fullscreen={showFullscreen ? String(fullscreen) : undefined}
         className={cn(
           "group/faux-client relative overflow-hidden bg-[color:var(--fancy-surface,var(--color-white))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
-          isBrowser && "rounded-2xl border border-zinc-200 shadow-xl dark:border-zinc-800",
-          isDevice && "rounded-[2rem] border-[10px] border-zinc-800 shadow-2xl dark:border-zinc-700",
-          variant === "bare" && "rounded-lg border border-zinc-200 dark:border-zinc-800",
+          isBrowser && "rounded-2xl border border-[color:var(--fancy-border,var(--color-zinc-200))] shadow-xl dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
+          isDevice && "rounded-[2rem] border-[10px] border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] shadow-2xl dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
+          variant === "bare" && "rounded-lg border border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
           // Fill (or full screen): the frame takes its parent's height and its
           // body takes whatever the chrome leaves.
           (fill || fullscreen) && "flex flex-col",
@@ -215,7 +215,7 @@ export const FauxClient = forwardRef<HTMLDivElement, FauxClientProps>(
         {isBrowser && (
           <div
             className={cn(
-              "flex items-center gap-2 border-b border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-[11.5px] text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-zinc-800 dark:bg-zinc-950 dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
+              "flex items-center gap-2 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-3.5 py-2.5 font-mono text-[11.5px] text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
               barClassName,
             )}
           >
@@ -293,9 +293,9 @@ FauxClient.displayName = "FauxClient";
 function controlButton(inBar: boolean): string {
   return cn(
     "flex h-6 w-6 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-30",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]/50",
     inBar
-      ? "hover:bg-zinc-900/5 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+      ? "hover:bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/5 hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:hover:bg-white/10 dark:hover:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]"
       : "hover:bg-white/15 hover:text-white",
   );
 }

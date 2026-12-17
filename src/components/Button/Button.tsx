@@ -42,7 +42,7 @@ const alertIconSizeMap: Record<Size, "xs" | "sm" | "md" | "lg" | "xl"> = {
 // translucent zinc-800, which would all but erase the hover on a zinc-800
 // button), so tokenising it would change every host that sets nothing.
 const defaultClasses =
-  "bg-[color:var(--fancy-surface,var(--color-white))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] border border-[color:var(--fancy-border,var(--color-zinc-200))] hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] hover:border-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:hover:bg-zinc-700";
+  "bg-[color:var(--fancy-surface,var(--color-white))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] border border-[color:var(--fancy-border,var(--color-zinc-200))] hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] hover:border-[color:var(--fancy-border-strong,var(--color-zinc-500))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]";
 
 // Active and checked follow the solid map's shades (scripts/solid-shades.cjs):
 // the lightest fill where white text clears 4.5:1, one step darker on hover.
@@ -55,22 +55,22 @@ const activeClasses =
   "bg-[color:var(--fancy-accent,var(--color-blue-600))] text-white border border-[color:var(--fancy-accent,var(--color-blue-700))] hover:bg-[color:var(--fancy-accent,var(--color-blue-700))] dark:bg-[color:var(--fancy-accent-dark,var(--color-blue-700))] dark:border-[color:var(--fancy-accent-dark,var(--color-blue-600))] dark:hover:bg-[color:var(--fancy-accent-dark,var(--color-blue-600))]";
 
 const checkedClasses =
-  "bg-emerald-700 text-white border border-emerald-800 hover:bg-emerald-800 dark:bg-emerald-800 dark:border-emerald-700 dark:hover:bg-emerald-700";
+  "bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))] text-white border border-[color:var(--fancy-p-success-800,var(--color-emerald-800))] hover:bg-[color:var(--fancy-p-success-800,var(--color-emerald-800))] dark:bg-[color:var(--fancy-p-success-800,var(--color-emerald-800))] dark:border-[color:var(--fancy-p-success-700,var(--color-emerald-700))] dark:hover:bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))]";
 
 const warnClasses =
-  "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700 dark:hover:bg-amber-900/50";
+  "bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] text-[color:var(--fancy-p-warning-700,var(--color-amber-700))] border border-[color:var(--fancy-p-warning-200,var(--color-amber-200))] hover:bg-[color:var(--fancy-p-warning-100,var(--color-amber-100))] dark:bg-[color:var(--fancy-p-warning-900,var(--color-amber-900))]/30 dark:text-[color:var(--fancy-p-warning-300,var(--color-amber-300))] dark:border-[color:var(--fancy-p-warning-700,var(--color-amber-700))] dark:hover:bg-[color:var(--fancy-p-warning-900,var(--color-amber-900))]/50";
 
 const ghostDefaultClasses =
   "bg-transparent text-[color:var(--fancy-text-soft,var(--color-zinc-700))] hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]";
 
 const ghostActiveClasses =
-  "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950";
+  "bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] hover:bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] dark:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]/50 dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))] dark:hover:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]";
 
 const ghostCheckedClasses =
-  "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950";
+  "bg-[color:var(--fancy-p-success-50,var(--color-emerald-50))] text-[color:var(--fancy-p-success-700,var(--color-emerald-700))] hover:bg-[color:var(--fancy-p-success-100,var(--color-emerald-100))] dark:bg-[color:var(--fancy-p-success-950,var(--color-emerald-950))]/50 dark:text-[color:var(--fancy-p-success-300,var(--color-emerald-300))] dark:hover:bg-[color:var(--fancy-p-success-950,var(--color-emerald-950))]";
 
 const ghostWarnClasses =
-  "bg-transparent text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/50";
+  "bg-transparent text-[color:var(--fancy-p-warning-700,var(--color-amber-700))] hover:bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] dark:text-[color:var(--fancy-p-warning-300,var(--color-amber-300))] dark:hover:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]/50";
 
 // ---------------------------------------------------------------------------
 // Size helpers
@@ -176,7 +176,7 @@ function getIconColorClasses(
   // says, including a host's per-mode `text-brand-contrast` and the dark labels on
   // amber / yellow / lime. Hard-coded white was invisible on any light fill.
   if (color || active || checked) return "text-current";
-  if (warn) return "text-amber-600 dark:text-amber-400";
+  if (warn) return "text-[color:var(--fancy-p-warning-600,var(--color-amber-600))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]";
   return "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]";
 }
 
@@ -192,8 +192,8 @@ function getBadgeClasses(
   }
   // Tinted with the label's own colour, for the same reason as the icon.
   if (isColored(color, active, checked)) return "bg-current/20 text-current";
-  if (warn) return "bg-amber-200 text-amber-800 dark:bg-amber-800 dark:text-amber-200";
-  return "bg-zinc-200 text-zinc-700 dark:bg-zinc-600 dark:text-zinc-200";
+  if (warn) return "bg-[color:var(--fancy-p-warning-200,var(--color-amber-200))] text-[color:var(--fancy-p-warning-800,var(--color-amber-800))] dark:bg-[color:var(--fancy-p-warning-800,var(--color-amber-800))] dark:text-[color:var(--fancy-p-warning-200,var(--color-amber-200))]";
+  return "bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:bg-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]";
 }
 
 // ---------------------------------------------------------------------------
@@ -376,10 +376,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           className="relative inline-flex flex-shrink-0"
           data-action-alert
         >
-          <span className="text-red-500 dark:text-red-400 animate-pulse">
+          <span className="text-[color:var(--fancy-p-danger-500,var(--color-red-500))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))] animate-pulse">
             {alertIconEl}
           </span>
-          <span className="absolute inset-0 flex items-center justify-center text-red-400 dark:text-red-300 animate-ping opacity-75">
+          <span className="absolute inset-0 flex items-center justify-center text-[color:var(--fancy-p-danger-400,var(--color-red-400))] dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))] animate-ping opacity-75">
             {alertIconEl}
           </span>
         </span>

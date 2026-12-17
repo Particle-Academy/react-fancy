@@ -261,14 +261,14 @@ export const PdfPages = forwardRef<HTMLDivElement, PdfPagesProps>(
         role="document"
         onKeyDown={onKeyDown}
         className={cn(
-          "relative flex h-full min-h-[20rem] w-full flex-col overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-900",
+          "relative flex h-full min-h-[20rem] w-full flex-col overflow-hidden rounded-md bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
           className,
         )}
         style={copy ? style : { ...style, userSelect: "none", WebkitUserSelect: "none" }}
       >
         <div
           data-react-fancy-pdf-viewer-toolbar=""
-          className="flex shrink-0 items-center gap-1 border-b border-zinc-200 bg-[color:var(--fancy-surface,var(--color-white))] px-2 py-1 text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-zinc-800 dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]"
+          className="flex shrink-0 items-center gap-1 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] px-2 py-1 text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]"
         >
           <ToolButton attr="prev" label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             <Chevron dir="up" />
@@ -279,7 +279,7 @@ export const PdfPages = forwardRef<HTMLDivElement, PdfPagesProps>(
           <ToolButton attr="next" label="Next page" disabled={page >= count} onClick={() => setPage(page + 1)}>
             <Chevron dir="down" />
           </ToolButton>
-          <span className="mx-1 h-4 w-px bg-zinc-200 dark:bg-zinc-700" aria-hidden="true" />
+          <span className="mx-1 h-4 w-px bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]" aria-hidden="true" />
           <ToolButton attr="zoom-out" label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => zoomTo(zoom / ZOOM_STEP)}>
             <span aria-hidden="true">−</span>
           </ToolButton>
@@ -433,7 +433,7 @@ function ToolButton({
       onClick={onClick}
       className={cn(
         "flex h-6 items-center justify-center rounded-full tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-30",
-        "hover:bg-zinc-900/5 hover:text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 dark:hover:bg-white/10 dark:hover:text-zinc-200",
+        "hover:bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/5 hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]/50 dark:hover:bg-white/10 dark:hover:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]",
         wide ? "min-w-[2.25rem] px-1.5" : "w-6",
       )}
     >

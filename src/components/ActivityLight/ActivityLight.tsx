@@ -90,10 +90,10 @@ ActivityLight.displayName = "ActivityLight";
  * that, because two levels that look alike make the ramp a lie.
  */
 const LEVEL_CLASS: Record<ActivityLevel, string> = {
-  live: "text-emerald-500 dark:text-emerald-400",
+  live: "text-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
   recent: "text-sky-500 dark:text-sky-400",
   quiet: "text-[color:var(--fancy-text-faint,var(--color-zinc-400))] dark:text-[color:var(--fancy-text-faint-dark,var(--color-zinc-500))]",
-  unseen: "text-amber-500 dark:text-amber-400",
+  unseen: "text-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
 };
 
 /**

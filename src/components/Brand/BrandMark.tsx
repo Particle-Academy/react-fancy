@@ -38,7 +38,7 @@ export const BrandMark = forwardRef<HTMLSpanElement, BrandMarkProps>(
           numeric ? "rounded-lg" : sizeClasses[size],
           // Overridable default: a mark with no `className` still reads as a
           // mark rather than as an invisible box.
-          "bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900",
+          "bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))] dark:bg-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] dark:text-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]",
           className,
         )}
         style={numeric ? { height: size, width: size, fontSize: Math.round(size * 0.5), ...style } : style}

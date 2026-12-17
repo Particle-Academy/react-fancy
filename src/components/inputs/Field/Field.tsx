@@ -28,7 +28,7 @@ export function Field({
           htmlFor={htmlFor}
           id={labelId}
           className={cn(
-            "font-medium text-zinc-700 dark:text-zinc-100",
+            "font-medium text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]",
             labelSizeClasses[size],
             // Out of the layout, still in the accessibility tree.
             labelHidden && "sr-only",

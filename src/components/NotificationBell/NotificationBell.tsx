@@ -75,7 +75,7 @@ export const NotificationBell = forwardRef<HTMLButtonElement, NotificationBellPr
           <span
             aria-hidden="true"
             data-react-fancy-notification-bell-count=""
-            className="pointer-events-none absolute -top-0.5 -end-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-800 px-1 text-[11px] font-semibold leading-none tabular-nums text-white dark:bg-red-800 dark:text-white"
+            className="pointer-events-none absolute -top-0.5 -end-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[color:var(--fancy-p-danger-800,var(--color-red-800))] px-1 text-[11px] font-semibold leading-none tabular-nums text-white dark:bg-[color:var(--fancy-p-danger-800,var(--color-red-800))] dark:text-white"
           >
             {shown}
           </span>

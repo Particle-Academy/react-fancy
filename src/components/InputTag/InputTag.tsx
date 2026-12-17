@@ -306,7 +306,7 @@ export function InputTag({
       style={{ ...popStyle, ...style }}
     >
       {(cfg.label || active.query) && (
-        <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="flex items-center justify-between border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
           <span>{cfg.label ?? labelForChar(active.char)}</span>
           {active.query && (
             <span className="font-mono text-[10px] normal-case tracking-normal text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
@@ -334,8 +334,8 @@ export function InputTag({
               className={[
                 "cursor-pointer px-2 py-1.5 text-[12px]",
                 active2
-                  ? "bg-violet-100 dark:bg-violet-900/30"
-                  : "hover:bg-zinc-50 dark:hover:bg-zinc-800",
+                  ? "bg-[color:var(--fancy-p-accent-100,var(--color-violet-100))] dark:bg-[color:var(--fancy-p-accent-900,var(--color-violet-900))]/30"
+                  : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
               ].join(" ")}
             >
               {renderer(item, active2)}

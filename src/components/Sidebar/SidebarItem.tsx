@@ -151,7 +151,7 @@ export function SidebarItem({
         // `min-w-0` on the label below can never engage, because the item is
         // never under width pressure in the first place.
         "flex w-full items-center rounded-md text-sm font-medium transition-colors",
-        "outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+        "outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--fancy-focus,var(--color-blue-500))]",
         collapsed ? "justify-center px-2 py-2" : "gap-2 px-3 py-2",
         active
           ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text,var(--color-zinc-900))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]"

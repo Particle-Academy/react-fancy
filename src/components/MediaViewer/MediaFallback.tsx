@@ -28,7 +28,7 @@ export function MediaFallback({ src, mime, label, className }: MediaFallbackProp
         className,
       )}
     >
-      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+      <span className="text-sm font-medium text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]">
         No preview available
       </span>
       {(name || mime) && (
@@ -41,7 +41,7 @@ export function MediaFallback({ src, mime, label, className }: MediaFallbackProp
       <a
         href={src}
         download={name ?? undefined}
-        className="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+        className="text-xs font-medium text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:underline dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]"
       >
         Download
       </a>

@@ -35,7 +35,7 @@ export function BreadcrumbsDropdown({ items, activeLabel }: BreadcrumbsDropdownP
         // with no menu roles or menu keyboard model.
         {...disclosureAria(open, menuId)}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-zinc-900 hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-white dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
+        className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] hover:bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:text-white dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
       >
         {activeLabel}
         <ChevronDown size={14} className={cn("transition-transform", open && "rotate-180")} />
@@ -49,8 +49,8 @@ export function BreadcrumbsDropdown({ items, activeLabel }: BreadcrumbsDropdownP
             const cls = cn(
               "block w-full px-3 py-1.5 text-start text-sm",
               item.active
-                ? "font-medium text-zinc-900 dark:text-white"
-                : "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] hover:bg-zinc-50 hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:bg-zinc-800 dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
+                ? "font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white"
+                : "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] hover:text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:hover:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:hover:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
             );
 
             // Mirrors BreadcrumbsItem: href / `as` wins, then onClick, and the

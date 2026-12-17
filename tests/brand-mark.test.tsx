@@ -38,7 +38,7 @@ describe("Brand.Mark", () => {
     // duplicated copies already pulled its gradient from a token class and
     // hand-rolled only the box, so the box is all this owns.
     const plain = markOf(<Brand.Mark glyph="F" />).className;
-    expect(plain).toContain("bg-zinc-900");
+    expect(plain).toContain("bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]");
 
     // …and the default loses to a caller's class, which is the whole point.
     const branded = markOf(<Brand.Mark glyph="F" className="brand-gradient" />).className;

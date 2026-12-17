@@ -11,15 +11,15 @@ import type { CardContextValue, CardProps } from "./Card.types";
 
 const variantClasses: Record<NonNullable<CardProps["variant"]>, string> = {
   outlined: "border border-[color:var(--fancy-border,var(--color-zinc-200))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
-  elevated: "shadow-md border border-zinc-100 dark:border-zinc-800",
-  flat: "bg-zinc-50 dark:bg-zinc-800/50",
+  elevated: "shadow-md border border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]",
+  flat: "bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/50",
   // Tint steps between "no tint" and `flat`. They work the same way `flat`
   // does: a later `bg-*` in the class string beats the base `bg-white`, because
   // `cn` is tailwind-merge and resolves conflicting utilities last-wins. Class
   // ORDER decides this, not CSS specificity — so these must stay after the base
   // background in the `cn(...)` call below.
   muted: "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]",
-  soft: "bg-zinc-50/70 dark:bg-zinc-800/40",
+  soft: "bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))]/70 dark:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/40",
 };
 
 /**
@@ -91,7 +91,7 @@ const CardRoot = forwardRef<HTMLDivElement, CardProps>(
             // clipping unconditionally would cut off popovers and dropdowns that
             // legitimately overflow a static card.
             interactive &&
-              "overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-600",
+              "overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg hover:border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] dark:hover:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))]",
             paddingClasses[resolvedPadding],
             className,
           )}

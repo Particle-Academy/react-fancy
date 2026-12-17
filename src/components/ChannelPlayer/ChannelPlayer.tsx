@@ -492,7 +492,7 @@ export const ChannelPlayer = forwardRef<HTMLDivElement, ChannelPlayerProps>(func
           </span>
         )}
         {failureText && (
-          <span data-channel-error="" className="text-xs text-red-600 dark:text-red-400">
+          <span data-channel-error="" className="text-xs text-[color:var(--fancy-error,var(--color-red-600))] dark:text-[color:var(--fancy-error-dark,var(--color-red-400))]">
             {failureText}
           </span>
         )}

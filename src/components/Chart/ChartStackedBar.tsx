@@ -150,7 +150,7 @@ export function ChartStackedBar({
                 </div>
               ))}
               <div className="mt-1 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] pt-1 text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
-                Total: <span className="font-medium text-zinc-900 dark:text-white">{stackTotals[hoverIdx]}</span>
+                Total: <span className="font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">{stackTotals[hoverIdx]}</span>
               </div>
             </div>
           }

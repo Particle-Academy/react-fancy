@@ -68,7 +68,7 @@ export const CardSection = forwardRef<HTMLDivElement, CardSectionInternalProps>(
         {...{ [handle]: "" }}
         className={cn(
           standalone && selfPadding[padding],
-          banded && "bg-zinc-50 dark:bg-zinc-800/50",
+          banded && "bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] dark:bg-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))]/50",
           ruled &&
             !dividerInset &&
             (edge === "bottom"

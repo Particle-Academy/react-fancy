@@ -85,7 +85,7 @@ export const PdfViewer = forwardRef<HTMLDivElement, PdfViewerProps>(
         ref={ref}
         data-react-fancy-pdf-viewer=""
         className={cn(
-          "relative h-full min-h-[20rem] w-full overflow-hidden rounded-md bg-zinc-100 dark:bg-zinc-900",
+          "relative h-full min-h-[20rem] w-full overflow-hidden rounded-md bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
           className,
         )}
         style={style}
@@ -105,7 +105,7 @@ export const PdfViewer = forwardRef<HTMLDivElement, PdfViewerProps>(
             <a
               href={src}
               download
-              className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+              className="font-medium text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:underline dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]"
             >
               Download PDF
             </a>
