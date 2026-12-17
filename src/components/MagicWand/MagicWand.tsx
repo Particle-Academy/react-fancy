@@ -308,7 +308,7 @@ function Wand({
         <span className="ms-1 me-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:text-[color:var(--fancy-p-accent-300,var(--color-violet-300))]">
           <span aria-hidden>✦</span>
           {appearance === "floating" && (
-            <Badge color="violet">{selectionLength} chars</Badge>
+            <Badge color="accent">{selectionLength} chars</Badge>
           )}
         </span>
         {actions.map((a) => (

@@ -153,7 +153,7 @@ function ProposalFooter({
         <Button
           type="button"
           size="sm"
-          color="emerald"
+          color="success"
           // The positive fill reads the success tokens (defaults: this emerald).
           className={SUCCESS_FILL}
           disabled={busy}
@@ -300,7 +300,7 @@ export function ChatMessage({
         className={cn("flex flex-col items-center px-4 py-1 text-center text-xs", TEXT_MUTED, className, classNames?.message)}
       >
         {internal && (
-          <Badge color="amber" variant="soft" size="sm" data-chat-internal-label="">
+          <Badge color="warning" variant="soft" size="sm" data-chat-internal-label="">
             {labels.internal}
           </Badge>
         )}
@@ -330,14 +330,14 @@ export function ChatMessage({
     <>
       {internal && (
         <div className="mb-1.5">
-          <Badge color="amber" variant="soft" size="sm" data-chat-internal-label="">
+          <Badge color="warning" variant="soft" size="sm" data-chat-internal-label="">
             {labels.internal}
           </Badge>
         </div>
       )}
       {proposal && (
         <div data-chat-proposal-header="" className="mb-1.5 flex flex-wrap items-center gap-2">
-          <Badge color="violet" variant="soft" size="sm">
+          <Badge color="accent" variant="soft" size="sm">
             {labels.proposal}
           </Badge>
           {proposal.title && <span className="font-medium">{proposal.title}</span>}

@@ -455,7 +455,7 @@ export const StreamingAudio = forwardRef<HTMLDivElement, StreamingAudioProps>(fu
             {station?.name ?? labels.choose}
           </span>
           {isLive && (
-            <Badge data-streaming-live-badge="" color="red" size="sm" dot={playing && status === "playing"}>
+            <Badge data-streaming-live-badge="" color="danger" size="sm" dot={playing && status === "playing"}>
               {labels.live}
             </Badge>
           )}

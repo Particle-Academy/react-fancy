@@ -184,7 +184,7 @@ export function JsonEditorRow({ node }: JsonEditorRowProps) {
             <Button
               variant="ghost"
               size="xs"
-              color="red"
+              color="danger"
               data-react-fancy-json-editor-remove=""
               data-path={dotted}
               aria-label={`Remove ${dotted}`}
@@ -218,7 +218,7 @@ export function JsonEditorRow({ node }: JsonEditorRowProps) {
           className="flex items-center gap-2 px-2 pb-1"
           style={{ paddingInlineStart: depth * INDENT + 40 }}
         >
-          <Badge size="sm" variant="soft" color="violet">
+          <Badge size="sm" variant="soft" color="accent">
             proposed
           </Badge>
           <Text as="span" size="xs" color="muted" className="min-w-0 truncate font-mono">
@@ -227,7 +227,7 @@ export function JsonEditorRow({ node }: JsonEditorRowProps) {
           </Text>
           <Button
             size="xs"
-            color="emerald"
+            color="success"
             className={SUCCESS_FILL}
             data-react-fancy-json-editor-accept=""
             data-id={edit.id}
@@ -302,7 +302,7 @@ export function JsonEditorAddForm({ path, kind, depth, suggestedType }: JsonEdit
       />
       <Button
         size="xs"
-        color="blue"
+        color="info"
         data-react-fancy-json-editor-add-confirm=""
         onClick={() => ctx.insertInto(path, kind === "object" ? key : undefined, type)}
       >

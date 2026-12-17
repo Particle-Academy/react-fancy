@@ -1654,7 +1654,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
           ) : sendButton === "icon" ? (
             <Tooltip content={sendTooltip}>
               <Button
-                color="violet"
+                color="accent"
                 size="sm"
                 icon="arrow-up"
                 className="shrink-0"
@@ -1669,7 +1669,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             </Tooltip>
           ) : (
             <Button
-              color="violet"
+              color="accent"
               size="sm"
               iconTrailing="arrow-right"
               // "Send" points forward, which is leftward in RTL.

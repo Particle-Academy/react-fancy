@@ -443,7 +443,7 @@ export const JsonEditor = forwardRef<HTMLDivElement, JsonEditorProps>(function J
                 </Text>
                 <Button
                   size="xs"
-                  color="emerald"
+                  color="success"
                   className={SUCCESS_FILL}
                   data-react-fancy-json-editor-accept=""
                   data-id={edit.id}
