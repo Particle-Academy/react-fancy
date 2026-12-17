@@ -34,19 +34,9 @@ import type {
   TimeGridStateDef,
   TimeGridTone,
 } from "./TimeGrid.types";
+import { TONE_FILL } from "./TypedTimeGrid.colors";
 
 /* Literal class strings so Tailwind's scanner finds them in dist. */
-const TONE_FILL: Record<TimeGridTone, string> = {
-  violet: "bg-violet-500",
-  emerald: "bg-emerald-500",
-  sky: "bg-sky-500",
-  rose: "bg-rose-500",
-  amber: "bg-amber-500",
-  indigo: "bg-indigo-500",
-  blue: "bg-blue-500",
-  zinc: "bg-zinc-500",
-};
-
 /** A state with no tone: the neutral well, from the theme tokens. */
 const NEUTRAL_FILL =
   "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]";

@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Hue-keyed colour-prop maps moved to `*.colors.ts`.** Timeline's dot and ring maps, TimeGrid's tone maps and StickyNote's preset colours now live in `Timeline.colors.ts`, `TimeGrid.colors.ts`, `TypedTimeGrid.colors.ts` and `StickyNote.colors.ts`, beside Badge's and Button's. They are the host choosing a hue (`color="violet"`), so they stay literal by design. **Nothing to do:** the classes are byte-identical.
 - **513 palette colour classes across 96 component files now read a token.**
   153 became the semantic role whose documented default they already were
   (`text-zinc-700` → `--fancy-text-soft`, `dark:bg-zinc-800` →

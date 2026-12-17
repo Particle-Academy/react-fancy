@@ -2,17 +2,7 @@ import { forwardRef, useState } from "react";
 import { cn } from "../../utils/cn";
 import type { TimeGridProps, TimeGridTone } from "./TimeGrid.types";
 import { TypedTimeGrid } from "./TypedTimeGrid";
-
-const TONE_CLASSES: Record<TimeGridTone, string> = {
-  violet: "bg-violet-500 hover:bg-violet-600",
-  emerald: "bg-emerald-500 hover:bg-emerald-600",
-  sky: "bg-sky-500 hover:bg-sky-600",
-  rose: "bg-rose-500 hover:bg-rose-600",
-  amber: "bg-amber-500 hover:bg-amber-600",
-  indigo: "bg-indigo-500 hover:bg-indigo-600",
-  blue: "bg-blue-500 hover:bg-blue-600",
-  zinc: "bg-zinc-500 hover:bg-zinc-600",
-};
+import { TONE_CLASSES } from "./TimeGrid.colors";
 
 const OFF_CLASSES =
   "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] hover:bg-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:hover:bg-[color:var(--fancy-p-neutral-700,var(--color-zinc-700))]";

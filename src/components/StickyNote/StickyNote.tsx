@@ -1,17 +1,10 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
 import type { StickyNoteColor, StickyNoteProps } from "./StickyNote.types";
+import { colorClasses } from "./StickyNote.colors";
 
 // Preset paper colors → bg + text classes. An arbitrary CSS color string
 // falls through to an inline `background` (text stays a dark ink tone).
-const colorClasses: Record<StickyNoteColor, string> = {
-  yellow: "bg-amber-100 text-amber-950 dark:bg-amber-200 dark:text-amber-950",
-  blue: "bg-sky-100 text-sky-950 dark:bg-sky-200 dark:text-sky-950",
-  green: "bg-emerald-100 text-emerald-950 dark:bg-emerald-200 dark:text-emerald-950",
-  pink: "bg-pink-100 text-pink-950 dark:bg-pink-200 dark:text-pink-950",
-  violet: "bg-violet-100 text-violet-950 dark:bg-violet-200 dark:text-violet-950",
-};
-
 const isPreset = (c: string): c is StickyNoteColor => c in colorClasses;
 
 /**
