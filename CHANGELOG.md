@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.33.0] - 2026-12-17
+
 ### Added
 
 - **Intent tones: `color="accent" | "info" | "success" | "warning" | "danger"`.** Every component with a `color` prop (Badge, Button, Callout, Progress, Switch, MultiSwitch, Timeline, …) accepts them. Each paints exactly what its hue paints (accent = violet, info = blue, success = emerald, warning = amber, danger = red), with every class reading that hue's `--fancy-p-*` primitive. So `color="danger"` follows a theme, and `color="red"` stays red. `scripts/add-intent-colors.cjs` derives them from the hue entries and runs after every colour generator; `tests/intent-colors.test.ts` pins each intent to its hue. **Nothing to do** unless you keep your own exhaustive `Record<Color, …>`: `Color` gained five members, so such a map needs five more entries.
