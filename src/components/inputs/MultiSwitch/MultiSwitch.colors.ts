@@ -41,4 +41,11 @@ export const multiSwitchColorClasses: Record<Color, MultiSwitchColorClasses> = {
   fuchsia: { thumb: "bg-fuchsia-600", text: "text-white", border: "border-fuchsia-500 dark:border-fuchsia-400" },
   pink: { thumb: "bg-pink-600", text: "text-white", border: "border-pink-500 dark:border-pink-400" },
   rose: { thumb: "bg-rose-600", text: "text-white", border: "border-rose-500 dark:border-rose-400" },
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: { thumb: "bg-[color:var(--fancy-p-accent-600,var(--color-violet-600))]", text: "text-white", border: "border-[color:var(--fancy-p-accent-500,var(--color-violet-500))] dark:border-[color:var(--fancy-p-accent-400,var(--color-violet-400))]" },
+  info: { thumb: "bg-[color:var(--fancy-p-info-600,var(--color-blue-600))]", text: "text-white", border: "border-[color:var(--fancy-p-info-500,var(--color-blue-500))] dark:border-[color:var(--fancy-p-info-400,var(--color-blue-400))]" },
+  success: { thumb: "bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))]", text: "text-white", border: "border-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:border-[color:var(--fancy-p-success-400,var(--color-emerald-400))]" },
+  warning: { thumb: "bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))] dark:bg-[color:var(--fancy-p-warning-300,var(--color-amber-300))]", text: "text-[color:var(--fancy-p-warning-950,var(--color-amber-950))]", border: "border-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:border-[color:var(--fancy-p-warning-400,var(--color-amber-400))]" },
+  danger: { thumb: "bg-[color:var(--fancy-p-danger-600,var(--color-red-600))]", text: "text-white", border: "border-[color:var(--fancy-p-danger-500,var(--color-red-500))] dark:border-[color:var(--fancy-p-danger-400,var(--color-red-400))]" },
+  // intents:end
 };

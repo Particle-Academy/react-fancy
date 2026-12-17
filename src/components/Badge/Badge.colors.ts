@@ -30,6 +30,13 @@ export const badgeSolid: Record<Color, string> = {
   fuchsia: "bg-fuchsia-600 text-white",
   pink: "bg-pink-600 text-white",
   rose: "bg-rose-600 text-white",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-600,var(--color-violet-600))] text-white",
+  info: "bg-[color:var(--fancy-p-info-600,var(--color-blue-600))] text-white",
+  success: "bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))] text-white",
+  warning: "bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))] text-[color:var(--fancy-p-warning-950,var(--color-amber-950))] dark:bg-[color:var(--fancy-p-warning-300,var(--color-amber-300))] dark:text-[color:var(--fancy-p-warning-950,var(--color-amber-950))]",
+  danger: "bg-[color:var(--fancy-p-danger-600,var(--color-red-600))] text-white",
+  // intents:end
 };
 
 export const badgeOutline: Record<Color, string> = {
@@ -58,6 +65,13 @@ export const badgeOutline: Record<Color, string> = {
   fuchsia: "border border-fuchsia-300 text-fuchsia-700 dark:border-fuchsia-600 dark:text-fuchsia-300",
   pink: "border border-pink-300 text-pink-700 dark:border-pink-600 dark:text-pink-300",
   rose: "border border-rose-300 text-rose-700 dark:border-rose-600 dark:text-rose-300",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "border border-[color:var(--fancy-p-accent-300,var(--color-violet-300))] text-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:border-[color:var(--fancy-p-accent-600,var(--color-violet-600))] dark:text-[color:var(--fancy-p-accent-300,var(--color-violet-300))]",
+  info: "border border-[color:var(--fancy-p-info-300,var(--color-blue-300))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:border-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]",
+  success: "border border-[color:var(--fancy-p-success-300,var(--color-emerald-300))] text-[color:var(--fancy-p-success-700,var(--color-emerald-700))] dark:border-[color:var(--fancy-p-success-600,var(--color-emerald-600))] dark:text-[color:var(--fancy-p-success-300,var(--color-emerald-300))]",
+  warning: "border border-[color:var(--fancy-p-warning-300,var(--color-amber-300))] text-[color:var(--fancy-p-warning-700,var(--color-amber-700))] dark:border-[color:var(--fancy-p-warning-600,var(--color-amber-600))] dark:text-[color:var(--fancy-p-warning-300,var(--color-amber-300))]",
+  danger: "border border-[color:var(--fancy-p-danger-300,var(--color-red-300))] text-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:border-[color:var(--fancy-p-danger-600,var(--color-red-600))] dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]",
+  // intents:end
 };
 
 export const badgeSoft: Record<Color, string> = {
@@ -86,6 +100,13 @@ export const badgeSoft: Record<Color, string> = {
   fuchsia: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/30 dark:text-fuchsia-300",
   pink: "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
   rose: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-100,var(--color-violet-100))] text-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:bg-[color:var(--fancy-p-accent-900,var(--color-violet-900))]/30 dark:text-[color:var(--fancy-p-accent-300,var(--color-violet-300))]",
+  info: "bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-900,var(--color-blue-900))]/30 dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]",
+  success: "bg-[color:var(--fancy-p-success-100,var(--color-emerald-100))] text-[color:var(--fancy-p-success-700,var(--color-emerald-700))] dark:bg-[color:var(--fancy-p-success-900,var(--color-emerald-900))]/30 dark:text-[color:var(--fancy-p-success-300,var(--color-emerald-300))]",
+  warning: "bg-[color:var(--fancy-p-warning-100,var(--color-amber-100))] text-[color:var(--fancy-p-warning-700,var(--color-amber-700))] dark:bg-[color:var(--fancy-p-warning-900,var(--color-amber-900))]/30 dark:text-[color:var(--fancy-p-warning-300,var(--color-amber-300))]",
+  danger: "bg-[color:var(--fancy-p-danger-100,var(--color-red-100))] text-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:bg-[color:var(--fancy-p-danger-900,var(--color-red-900))]/30 dark:text-[color:var(--fancy-p-danger-300,var(--color-red-300))]",
+  // intents:end
 };
 
 export const badgeDot: Record<Color, string> = {
@@ -114,4 +135,11 @@ export const badgeDot: Record<Color, string> = {
   fuchsia: "bg-fuchsia-500",
   pink: "bg-pink-500",
   rose: "bg-rose-500",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-500,var(--color-violet-500))]",
+  info: "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]",
+  success: "bg-[color:var(--fancy-p-success-500,var(--color-emerald-500))]",
+  warning: "bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))]",
+  danger: "bg-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
+  // intents:end
 };

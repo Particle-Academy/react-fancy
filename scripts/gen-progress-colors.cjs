@@ -25,3 +25,6 @@ export const progressText: Record<Color, string> = ${rec(text)};
 `;
 fs.writeFileSync(__dirname + "/../src/components/Progress/Progress.colors.ts", out);
 console.log("wrote Progress.colors.ts (" + COLORS.length + " colors × 3 maps)");
+
+// Intent tones (accent, info, success, warning, danger) are derived from the hues above.
+require("./add-intent-colors.cjs");

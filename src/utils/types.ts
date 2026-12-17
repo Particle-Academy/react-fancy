@@ -81,7 +81,15 @@ export type Color =
   | "purple"
   | "fuchsia"
   | "pink"
-  | "rose";
+  | "rose"
+  // intents: the hue they name, read through the --fancy-p-* primitive tokens
+  // (accent = violet, info = blue, success = emerald, warning = amber, danger = red),
+  // so a theme that sets the primitives repaints them. See theme-tokens.ts.
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "danger";
 
 /** Every value of {@link Color}, for building exhaustive class maps. */
 export const COLORS = [
@@ -89,6 +97,7 @@ export const COLORS = [
   "slate", "gray", "zinc", "neutral", "stone",
   "red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal",
   "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose",
+  "accent", "info", "success", "warning", "danger",
 ] as const satisfies readonly Color[];
 
 export type Variant = "solid" | "outline" | "ghost" | "soft";

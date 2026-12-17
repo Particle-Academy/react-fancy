@@ -43,3 +43,6 @@ export const buttonGhostClasses: Record<Color, string> = ${rec(ghost, BRAND.ghos
 `;
 fs.writeFileSync(__dirname + "/../src/components/Button/Button.colors.ts", out);
 console.log("wrote Button.colors.ts (brand + " + COLORS.length + " colors × 2 maps)");
+
+// Intent tones (accent, info, success, warning, danger) are derived from the hues above.
+require("./add-intent-colors.cjs");

@@ -30,4 +30,11 @@ export const switchTrack: Record<Color, string> = {
   fuchsia: "bg-fuchsia-500",
   pink: "bg-pink-500",
   rose: "bg-rose-500",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-500,var(--color-violet-500))]",
+  info: "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]",
+  success: "bg-[color:var(--fancy-p-success-500,var(--color-emerald-500))]",
+  warning: "bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))]",
+  danger: "bg-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
+  // intents:end
 };

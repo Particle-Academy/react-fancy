@@ -14,6 +14,13 @@ export const dotColorClasses: Record<Color, string> = {
   sky: "bg-sky-500", blue: "bg-blue-500", indigo: "bg-indigo-500",
   violet: "bg-violet-500", purple: "bg-purple-500", fuchsia: "bg-fuchsia-500",
   pink: "bg-pink-500", rose: "bg-rose-500",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-500,var(--color-violet-500))]",
+  info: "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]",
+  success: "bg-[color:var(--fancy-p-success-500,var(--color-emerald-500))]",
+  warning: "bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))]",
+  danger: "bg-[color:var(--fancy-p-danger-500,var(--color-red-500))]",
+  // intents:end
 };
 
 export const ringColorClasses: Record<Color, string> = {
@@ -29,4 +36,11 @@ export const ringColorClasses: Record<Color, string> = {
   sky: "ring-sky-500/30", blue: "ring-blue-500/30", indigo: "ring-indigo-500/30",
   violet: "ring-violet-500/30", purple: "ring-purple-500/30", fuchsia: "ring-fuchsia-500/30",
   pink: "ring-pink-500/30", rose: "ring-rose-500/30",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "ring-[color:var(--fancy-p-accent-500,var(--color-violet-500))]/30",
+  info: "ring-[color:var(--fancy-p-info-500,var(--color-blue-500))]/30",
+  success: "ring-[color:var(--fancy-p-success-500,var(--color-emerald-500))]/30",
+  warning: "ring-[color:var(--fancy-p-warning-500,var(--color-amber-500))]/30",
+  danger: "ring-[color:var(--fancy-p-danger-500,var(--color-red-500))]/30",
+  // intents:end
 };

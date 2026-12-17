@@ -22,3 +22,6 @@ export const calloutIcon: Record<Color, string> = ${rec(icon)};
 `;
 fs.writeFileSync(__dirname + "/../src/components/Callout/Callout.colors.ts", out);
 console.log("wrote Callout.colors.ts (" + COLORS.length + " colors × 2 maps)");
+
+// Intent tones (accent, info, success, warning, danger) are derived from the hues above.
+require("./add-intent-colors.cjs");

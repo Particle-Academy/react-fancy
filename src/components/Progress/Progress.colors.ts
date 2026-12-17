@@ -30,6 +30,13 @@ export const progressFill: Record<Color, string> = {
   fuchsia: "bg-fuchsia-500 dark:bg-fuchsia-400",
   pink: "bg-pink-500 dark:bg-pink-400",
   rose: "bg-rose-500 dark:bg-rose-400",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-500,var(--color-violet-500))] dark:bg-[color:var(--fancy-p-accent-400,var(--color-violet-400))]",
+  info: "bg-[color:var(--fancy-p-info-500,var(--color-blue-500))] dark:bg-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
+  success: "bg-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:bg-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
+  warning: "bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
+  danger: "bg-[color:var(--fancy-p-danger-500,var(--color-red-500))] dark:bg-[color:var(--fancy-p-danger-400,var(--color-red-400))]",
+  // intents:end
 };
 
 export const progressStroke: Record<Color, string> = {
@@ -58,6 +65,13 @@ export const progressStroke: Record<Color, string> = {
   fuchsia: "stroke-fuchsia-500 dark:stroke-fuchsia-400",
   pink: "stroke-pink-500 dark:stroke-pink-400",
   rose: "stroke-rose-500 dark:stroke-rose-400",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "stroke-[color:var(--fancy-p-accent-500,var(--color-violet-500))] dark:stroke-[color:var(--fancy-p-accent-400,var(--color-violet-400))]",
+  info: "stroke-[color:var(--fancy-p-info-500,var(--color-blue-500))] dark:stroke-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
+  success: "stroke-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:stroke-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
+  warning: "stroke-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:stroke-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
+  danger: "stroke-[color:var(--fancy-p-danger-500,var(--color-red-500))] dark:stroke-[color:var(--fancy-p-danger-400,var(--color-red-400))]",
+  // intents:end
 };
 
 export const progressText: Record<Color, string> = {
@@ -86,4 +100,11 @@ export const progressText: Record<Color, string> = {
   fuchsia: "text-fuchsia-600 dark:text-fuchsia-400",
   pink: "text-pink-600 dark:text-pink-400",
   rose: "text-rose-600 dark:text-rose-400",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "text-[color:var(--fancy-p-accent-600,var(--color-violet-600))] dark:text-[color:var(--fancy-p-accent-400,var(--color-violet-400))]",
+  info: "text-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
+  success: "text-[color:var(--fancy-p-success-600,var(--color-emerald-600))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
+  warning: "text-[color:var(--fancy-p-warning-600,var(--color-amber-600))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
+  danger: "text-[color:var(--fancy-p-danger-600,var(--color-red-600))] dark:text-[color:var(--fancy-p-danger-400,var(--color-red-400))]",
+  // intents:end
 };

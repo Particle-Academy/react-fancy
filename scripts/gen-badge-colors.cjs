@@ -48,3 +48,6 @@ export const badgeDot: Record<Color, string> = ${rec(dot, BRAND.dot)};
 `;
 fs.writeFileSync(__dirname + "/../src/components/Badge/Badge.colors.ts", out);
 console.log("wrote Badge.colors.ts (brand + " + COLORS.length + " colors × 4 maps)");
+
+// Intent tones (accent, info, success, warning, danger) are derived from the hues above.
+require("./add-intent-colors.cjs");

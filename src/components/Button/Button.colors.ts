@@ -30,6 +30,13 @@ export const buttonColorClasses: Record<Color, string> = {
   fuchsia: "bg-fuchsia-600 text-white border border-fuchsia-700 hover:bg-fuchsia-700 dark:bg-fuchsia-700 dark:border-fuchsia-600 dark:hover:bg-fuchsia-600",
   pink: "bg-pink-600 text-white border border-pink-700 hover:bg-pink-700 dark:bg-pink-700 dark:border-pink-600 dark:hover:bg-pink-600",
   rose: "bg-rose-600 text-white border border-rose-700 hover:bg-rose-700 dark:bg-rose-700 dark:border-rose-600 dark:hover:bg-rose-600",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-[color:var(--fancy-p-accent-600,var(--color-violet-600))] text-white border border-[color:var(--fancy-p-accent-700,var(--color-violet-700))] hover:bg-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:bg-[color:var(--fancy-p-accent-700,var(--color-violet-700))] dark:border-[color:var(--fancy-p-accent-600,var(--color-violet-600))] dark:hover:bg-[color:var(--fancy-p-accent-600,var(--color-violet-600))]",
+  info: "bg-[color:var(--fancy-p-info-600,var(--color-blue-600))] text-white border border-[color:var(--fancy-p-info-700,var(--color-blue-700))] hover:bg-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:border-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:hover:bg-[color:var(--fancy-p-info-600,var(--color-blue-600))]",
+  success: "bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))] text-white border border-[color:var(--fancy-p-success-800,var(--color-emerald-800))] hover:bg-[color:var(--fancy-p-success-800,var(--color-emerald-800))] dark:bg-[color:var(--fancy-p-success-800,var(--color-emerald-800))] dark:border-[color:var(--fancy-p-success-700,var(--color-emerald-700))] dark:hover:bg-[color:var(--fancy-p-success-700,var(--color-emerald-700))]",
+  warning: "bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))] text-[color:var(--fancy-p-warning-950,var(--color-amber-950))] border border-[color:var(--fancy-p-warning-500,var(--color-amber-500))] hover:bg-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:bg-[color:var(--fancy-p-warning-300,var(--color-amber-300))] dark:text-[color:var(--fancy-p-warning-950,var(--color-amber-950))] dark:border-[color:var(--fancy-p-warning-400,var(--color-amber-400))] dark:hover:bg-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
+  danger: "bg-[color:var(--fancy-p-danger-600,var(--color-red-600))] text-white border border-[color:var(--fancy-p-danger-700,var(--color-red-700))] hover:bg-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:bg-[color:var(--fancy-p-danger-700,var(--color-red-700))] dark:border-[color:var(--fancy-p-danger-600,var(--color-red-600))] dark:hover:bg-[color:var(--fancy-p-danger-600,var(--color-red-600))]",
+  // intents:end
 };
 
 export const buttonGhostClasses: Record<Color, string> = {
@@ -58,4 +65,11 @@ export const buttonGhostClasses: Record<Color, string> = {
   fuchsia: "bg-transparent text-fuchsia-600 hover:bg-fuchsia-50 dark:text-fuchsia-400 dark:hover:bg-fuchsia-950/50",
   pink: "bg-transparent text-pink-600 hover:bg-pink-50 dark:text-pink-400 dark:hover:bg-pink-950/50",
   rose: "bg-transparent text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "bg-transparent text-[color:var(--fancy-p-accent-600,var(--color-violet-600))] hover:bg-[color:var(--fancy-p-accent-50,var(--color-violet-50))] dark:text-[color:var(--fancy-p-accent-400,var(--color-violet-400))] dark:hover:bg-[color:var(--fancy-p-accent-950,var(--color-violet-950))]/50",
+  info: "bg-transparent text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:hover:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]/50",
+  success: "bg-transparent text-[color:var(--fancy-p-success-600,var(--color-emerald-600))] hover:bg-[color:var(--fancy-p-success-50,var(--color-emerald-50))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))] dark:hover:bg-[color:var(--fancy-p-success-950,var(--color-emerald-950))]/50",
+  warning: "bg-transparent text-[color:var(--fancy-p-warning-600,var(--color-amber-600))] hover:bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))] dark:hover:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]/50",
+  danger: "bg-transparent text-[color:var(--fancy-p-danger-600,var(--color-red-600))] hover:bg-[color:var(--fancy-p-danger-50,var(--color-red-50))] dark:text-[color:var(--fancy-p-danger-400,var(--color-red-400))] dark:hover:bg-[color:var(--fancy-p-danger-950,var(--color-red-950))]/50",
+  // intents:end
 };

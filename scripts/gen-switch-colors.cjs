@@ -18,3 +18,6 @@ export const switchTrack: Record<Color, string> = ${rec(track)};
 `;
 fs.writeFileSync(__dirname + "/../src/components/inputs/Switch/Switch.colors.ts", out);
 console.log("wrote Switch.colors.ts (" + COLORS.length + " colors)");
+
+// Intent tones (accent, info, success, warning, danger) are derived from the hues above.
+require("./add-intent-colors.cjs");

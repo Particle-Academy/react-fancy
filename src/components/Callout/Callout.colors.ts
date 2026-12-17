@@ -30,6 +30,13 @@ export const calloutContainer: Record<Color, string> = {
   fuchsia: "border-fuchsia-500 bg-fuchsia-50 text-fuchsia-900 dark:border-fuchsia-400 dark:bg-fuchsia-950/50 dark:text-fuchsia-100",
   pink: "border-pink-500 bg-pink-50 text-pink-900 dark:border-pink-400 dark:bg-pink-950/50 dark:text-pink-100",
   rose: "border-rose-500 bg-rose-50 text-rose-900 dark:border-rose-400 dark:bg-rose-950/50 dark:text-rose-100",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "border-[color:var(--fancy-p-accent-500,var(--color-violet-500))] bg-[color:var(--fancy-p-accent-50,var(--color-violet-50))] text-[color:var(--fancy-p-accent-900,var(--color-violet-900))] dark:border-[color:var(--fancy-p-accent-400,var(--color-violet-400))] dark:bg-[color:var(--fancy-p-accent-950,var(--color-violet-950))]/50 dark:text-[color:var(--fancy-p-accent-100,var(--color-violet-100))]",
+  info: "border-[color:var(--fancy-p-info-500,var(--color-blue-500))] bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] text-[color:var(--fancy-p-info-900,var(--color-blue-900))] dark:border-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:bg-[color:var(--fancy-p-info-950,var(--color-blue-950))]/50 dark:text-[color:var(--fancy-p-info-100,var(--color-blue-100))]",
+  success: "border-[color:var(--fancy-p-success-500,var(--color-emerald-500))] bg-[color:var(--fancy-p-success-50,var(--color-emerald-50))] text-[color:var(--fancy-p-success-900,var(--color-emerald-900))] dark:border-[color:var(--fancy-p-success-400,var(--color-emerald-400))] dark:bg-[color:var(--fancy-p-success-950,var(--color-emerald-950))]/50 dark:text-[color:var(--fancy-p-success-100,var(--color-emerald-100))]",
+  warning: "border-[color:var(--fancy-p-warning-500,var(--color-amber-500))] bg-[color:var(--fancy-p-warning-50,var(--color-amber-50))] text-[color:var(--fancy-p-warning-900,var(--color-amber-900))] dark:border-[color:var(--fancy-p-warning-400,var(--color-amber-400))] dark:bg-[color:var(--fancy-p-warning-950,var(--color-amber-950))]/50 dark:text-[color:var(--fancy-p-warning-100,var(--color-amber-100))]",
+  danger: "border-[color:var(--fancy-p-danger-500,var(--color-red-500))] bg-[color:var(--fancy-p-danger-50,var(--color-red-50))] text-[color:var(--fancy-p-danger-900,var(--color-red-900))] dark:border-[color:var(--fancy-p-danger-400,var(--color-red-400))] dark:bg-[color:var(--fancy-p-danger-950,var(--color-red-950))]/50 dark:text-[color:var(--fancy-p-danger-100,var(--color-red-100))]",
+  // intents:end
 };
 
 export const calloutIcon: Record<Color, string> = {
@@ -58,4 +65,11 @@ export const calloutIcon: Record<Color, string> = {
   fuchsia: "text-fuchsia-500 dark:text-fuchsia-400",
   pink: "text-pink-500 dark:text-pink-400",
   rose: "text-rose-500 dark:text-rose-400",
+  // intents:start (scripts/add-intent-colors.cjs)
+  accent: "text-[color:var(--fancy-p-accent-500,var(--color-violet-500))] dark:text-[color:var(--fancy-p-accent-400,var(--color-violet-400))]",
+  info: "text-[color:var(--fancy-p-info-500,var(--color-blue-500))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
+  success: "text-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
+  warning: "text-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
+  danger: "text-[color:var(--fancy-p-danger-500,var(--color-red-500))] dark:text-[color:var(--fancy-p-danger-400,var(--color-red-400))]",
+  // intents:end
 };
