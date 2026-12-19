@@ -11,11 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- The build script `scripts/add-intent-colors.cjs` now escapes the braces in its object-entry pattern properly (CodeQL js/useless-regexp-escape, alerts 11 and 12). The generated colour maps are byte-identical, and the script is not part of the published package.
-
-## [6.33.0] - 2026-12-17
+## [6.33.0] - 2026-12-18
 
 ### Added
 
@@ -44,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before. Hue-keyed colour-prop maps (`color="violet"`), swatch rows and
   data-encoding colours stay literal, because they are the host's choice or carry
   meaning.
+
+### Fixed
+
+- The build script `scripts/add-intent-colors.cjs` now escapes the braces in its object-entry pattern properly (CodeQL js/useless-regexp-escape, alerts 11 and 12). The generated colour maps are byte-identical, and the script is not part of the published package.
+- `tests/primitive-tokens.test.ts` now reads a rule whether Tailwind nests a child-combinator utility (4.3.1) or flattens it to `:where(.cls > ...)` (4.3.5). CI resolves the newest Tailwind, so `divide-*` read as missing there and failed while the local tree passed. Test only; the published package is unchanged.
 
 ## [6.32.0] - 2026-11-28
 

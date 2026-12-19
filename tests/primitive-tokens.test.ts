@@ -49,11 +49,25 @@ function toSelector(className: string): string {
   return `.${className.replace(/[^a-zA-Z0-9_-]/g, (ch) => `\\${ch}`)}`;
 }
 
+/**
+ * The body of the first rule whose selector names `className`.
+ *
+ * Tailwind 4.3.1 nests a child-combinator utility (`.divide-x { :where(& > …) {
+ * … } }`); 4.3.5 flattens it to `:where(.divide-x > …) { … }`. Matching only
+ * `.cls {` found neither rule under 4.3.5, so CI (which resolves the newest
+ * Tailwind) failed while the local 4.3.1 tree passed. This finds the class
+ * anywhere in a selector, bounded so `.x-1` never matches `.x-10`.
+ */
 function ruleBody(css: string, className: string): string | undefined {
-  const head = toSelector(className) + " {";
-  const at = css.indexOf(head);
-  if (at < 0) return undefined;
-  return css.slice(at + head.length, css.indexOf("}", at)).trim();
+  const sel = toSelector(className);
+  for (let at = css.indexOf(sel); at >= 0; at = css.indexOf(sel, at + 1)) {
+    const next = css[at + sel.length] ?? "";
+    if (/[A-Za-z0-9_\\-]/.test(next)) continue;
+    const open = css.indexOf("{", at);
+    if (open < 0) return undefined;
+    return css.slice(open + 1, css.indexOf("}", open)).trim();
+  }
+  return undefined;
 }
 
 const SRC = path.resolve(__dirname, "../src/components");
