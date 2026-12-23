@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`DatePicker` shows the right day in view mode.** A value such as `2026-12-23`
+  read as 22 December for anyone west of Greenwich, in single and range pickers.
+  Only the displayed text was wrong: the value and the editable input were not.
+
 ## [6.33.0] - 2026-12-18
 
 ### Added

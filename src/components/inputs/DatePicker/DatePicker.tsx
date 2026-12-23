@@ -21,7 +21,8 @@ const DATE_FOCUS_WITHIN =
 /** Locale-format an ISO date / datetime-local string; fall back to the raw value. */
 function formatDateValue(iso: string, includeTime?: boolean): string {
   if (!iso) return "";
-  const date = new Date(iso);
+  // A date with no time parses as midnight UTC: the day before, west of Greenwich.
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00` : iso);
   if (Number.isNaN(date.getTime())) return iso;
   return includeTime
     ? date.toLocaleString(undefined, {
