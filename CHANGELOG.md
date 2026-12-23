@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.33.1] - 2026-12-23
+
 ### Fixed
 
 - **`DatePicker` shows the right day in view mode.** A value such as `2026-12-23`
