@@ -170,9 +170,13 @@ already writes `streaming={!done}` changes one expression.
 
 Since v2.5.0, `ContentRenderer` sanitizes its rendered output by default:
 
-- Strips `<script>`, `<iframe>`, `<object>`, `<embed>`, `<style>`, `<link>`, `<meta>`, `<base>`, `<form>`.
+- Strips, with their content: `<script>`, `<style>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<meta>`, `<base>`, `<form>`, `<title>`, `<template>`, `<noscript>`, `<noembed>`, `<noframes>`, `<xmp>`, `<plaintext>`, `<frame>`, `<frameset>`, `<applet>`.
+- Removes `<animate>` and `<set>` when they animate a URL or an event handler.
 - Removes `on*` event-handler attributes (`onclick`, `onerror`, ...).
 - Filters `href`, `src`, `action`, `formaction` to a safe-protocol allow-list (`http`, `https`, `mailto`, `tel`, `sms`, `ftp`, fragment, relative). `javascript:`, `data:`, `vbscript:` are dropped.
+
+The same rules apply when the component is rendered on a server, from 6.33.2 on.
+Before that, a server-rendered page received the content unsanitised.
 
 Pass `unsafe` to opt out — only do this when the input is fully trusted (e.g. your own CMS):
 
