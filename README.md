@@ -43,7 +43,7 @@ yarn add @particle-academy/react-fancy
 
 **Peer dependencies:** `react >= 18`, `react-dom >= 18`, `tailwindcss >= 4`
 
-**Bundled dependencies:** `clsx`, `tailwind-merge`, `marked`
+**Bundled dependencies:** `tailwind-merge`, `marked`
 
 **External dependency:** `lucide-react` (default icon library)
 
@@ -205,7 +205,7 @@ Components for surfaces where humans and AI agents trade control fluidly. Each p
 | Export | Description | Docs |
 |--------|-------------|------|
 | Portal | `createPortal` wrapper with automatic dark mode propagation | [docs](docs/Portal.md) |
-| `cn()` | `clsx` + `tailwind-merge` for conditional class composition | [docs](docs/utilities.md) |
+| `cn()` | Conditional class composition with `tailwind-merge` | [docs](docs/utilities.md) |
 | `resolveMediaType()` | Resolve `image`/`video`/`audio`/`pdf`/`unknown` from a `mime` and/or `src` | [docs](docs/MediaViewer.md) |
 | Hooks | useControllableState, useFloatingPosition, useOutsideClick, useEscapeKey, useFocusTrap, useAnimation, useId, usePanZoom | [docs](docs/hooks.md) |
 
@@ -313,7 +313,7 @@ Purely visual primitives (labels, dividers, layout shells) only owe the first bu
 
 - **Tailwind v4** — CSS-first config. Use `@import "tailwindcss"` not `@tailwind` directives.
 - **Dark mode** — Every color variant must include `dark:` equivalents. Portal components get dark mode automatically via the Portal wrapper.
-- **No component library deps** — Only `clsx`, `tailwind-merge`, and `lucide-react`. Don't add Radix, Headless UI, or similar.
+- **No component library deps** — Only `tailwind-merge` and `lucide-react`. Don't add Radix, Headless UI, or similar.
 - Class maps should be `Record<Size, string>` (or similar) constants outside the component function, not inline.
 
 ### TypeScript

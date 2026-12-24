@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## 4.19.2 — 2026-12-24
+## 4.19.3 — 2026-12-24
+
+4.19.2 was never published.
 
 ### Security
 
@@ -34,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passed through, so an extension that puts `attributes` on an element or an iframe could be given a
   `data:` or `javascript:` URL. **What to do:** nothing, unless your extension
   relied on such an attribute: use `unsafe` for content you trust.
+
+### Removed
+
+- **`clsx` is no longer a dependency.** It is no longer maintained, so `cn()` now
+  uses about twenty lines of our own, the same code as in later versions. The same
+  tests pass before and after. Consumers do nothing, unless your app imports `clsx`
+  without listing it in its own `package.json`: add it there.
 
 ## 4.19.1 — 2026-08-02
 
