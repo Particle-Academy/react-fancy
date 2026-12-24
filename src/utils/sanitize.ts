@@ -1,3 +1,5 @@
+import { sanitizeHtmlString } from "./sanitize-string";
+
 /**
  * HTML and URL sanitization utilities.
  *
@@ -6,9 +8,8 @@
  * react-fancy component" — strips script tags, event handlers, and dangerous
  * URI schemes from `href`/`src` attributes.
  *
- * For server-side rendering (no `window`), `sanitizeHtml` returns the input
- * unchanged. Consumers SSR-rendering untrusted content should sanitize on the
- * server with their own pipeline.
+ * For server-side rendering (no `DOMParser`), `sanitizeHtml` applies the same
+ * rules with its own reader; see `sanitize-string.ts`.
  */
 
 const DANGEROUS_TAGS = new Set([
@@ -23,9 +24,27 @@ const DANGEROUS_TAGS = new Set([
   "form",
   // A <title> anywhere in the document retitles the host's tab.
   "title",
+  // Read as text in one parse and as markup in another (scripting on or off,
+  // a shadow root on the server), so they can carry markup past a sanitiser.
+  "noscript",
+  "noembed",
+  "noframes",
+  "xmp",
+  "plaintext",
+  "template",
+  // Obsolete ways to load another document.
+  "frame",
+  "frameset",
+  "applet",
 ]);
 
 const URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href"]);
+
+/** `<animate>` and `<set>` can write a `javascript:` URL after sanitising. */
+function isUnsafeAnimation(attributeName: string): boolean {
+  const target = attributeName.trim().toLowerCase();
+  return URL_ATTRS.has(target) || target.startsWith("on");
+}
 
 /*
  * The href allow-list. Anything not matched here is refused.
@@ -154,10 +173,17 @@ function stripDangerousAttrs(el: Element): void {
   }
 }
 
+function animatesUnsafeAttribute(el: Element, tag: string): boolean {
+  if (tag !== "animate" && tag !== "set") return false;
+  return Array.from(el.attributes).some(
+    (a) => a.name.toLowerCase() === "attributename" && isUnsafeAnimation(a.value),
+  );
+}
+
 function walk(el: Element, removeQueue: Element[]): void {
   const tag = el.tagName.toLowerCase();
 
-  if (DANGEROUS_TAGS.has(tag)) {
+  if (DANGEROUS_TAGS.has(tag) || animatesUnsafeAttribute(el, tag)) {
     removeQueue.push(el);
     return;
   }
@@ -218,15 +244,6 @@ export interface SanitizeHtmlOptions {
 /** Removed with their content in allowlist mode, whatever the options say. */
 const ALWAYS_REMOVED_TAGS = new Set([
   ...DANGEROUS_TAGS,
-  "frame",
-  "frameset",
-  "applet",
-  "template",
-  "noscript",
-  "noembed",
-  "noframes",
-  "xmp",
-  "plaintext",
   // Foreign content: namespace confusion is how mutation XSS gets past
   // sanitisers that re-serialise, as this one does.
   "svg",
@@ -374,15 +391,30 @@ function escapeText(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * Parse untrusted HTML into an inert `<body>`: nothing in it runs or loads.
+ *
+ * Content can shadow DOM properties. An element named `body` can answer for
+ * `document.body` (Safari), and a form's fields answer for `form.children`. So
+ * the body is taken while the document is still empty, and forms, which are
+ * never kept, are removed before anything reads a property of one.
+ */
+function parseInert(html: string): HTMLElement {
+  const root = new DOMParser().parseFromString("", "text/html").body;
+  root.innerHTML = html;
+  for (const form of Array.from(root.querySelectorAll("form"))) {
+    Element.prototype.remove.call(form);
+  }
+  return root;
+}
+
 function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
     // Fail closed: with no parser we cannot tell markup from text, so the
     // whole input is returned as escaped text rather than passed through.
     return escapeText(html);
   }
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return "";
+  const body = parseInert(html);
   cleanChildren(body, toPolicy(options));
   return body.innerHTML;
 }
@@ -393,8 +425,8 @@ function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
  * **With no options** (the default blocklist): removes dangerous tags (script,
  * iframe, etc.), event-handler attributes (`onclick`, `onerror`, ...), and
  * dangerous URI schemes in `href`/`src` attributes. Everything else is kept.
- * In non-browser environments returns the input unchanged — sanitize on the
- * server in those cases.
+ * On a server the same rules apply without a DOM: the result is safe to send,
+ * and a browser reads well-formed markup from it as the same document.
  *
  * **With options** (allowlist mode): keeps ONLY the listed tags, attributes and
  * URL schemes; see {@link SanitizeHtmlOptions}. The allowlist can only narrow:
@@ -402,20 +434,22 @@ function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
  * even when listed. In non-browser environments the input is returned as
  * escaped text (fail closed).
  *
- * Uses the browser's `DOMParser`.
+ * Uses the browser's `DOMParser` where there is one.
  */
 export function sanitizeHtml(html: string, options?: SanitizeHtmlOptions): string {
   if (options !== undefined && options !== null) {
     return sanitizeAllowlist(html, options);
   }
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    return html;
+    return sanitizeHtmlString(html, {
+      removedTags: DANGEROUS_TAGS,
+      urlAttributes: URL_ATTRS,
+      safeUrl: sanitizeHref,
+      unsafeAnimation: isUnsafeAnimation,
+    });
   }
 
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return html;
-
+  const body = parseInert(html);
   const removeQueue: Element[] = [];
   for (const child of Array.from(body.children)) {
     walk(child, removeQueue);

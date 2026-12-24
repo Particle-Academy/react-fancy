@@ -11,6 +11,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.72.1] - 2026-12-24
+
+### Security
+
+- **Content is now sanitised when it is rendered on a server.** `ContentRenderer`,
+  `Editor`, `renderMarkdown` and `sanitizeHtml` returned HTML unchanged where there
+  is no `DOMParser`. With server-side rendering, a script or an `onerror` in text
+  from a user or a model was sent in the page and ran in the visitor's browser.
+  The browser's rules now apply on the server too, with no new dependency.
+  **What to do:** upgrade and rebuild your server bundle if you render on a server.
+  If you cannot yet, sanitise content before passing it in. Apps that render only
+  in the browser were not affected by this one. `unsafe` still opts out.
+- **Three ways past the browser sanitiser are closed.** In Safari, content could
+  name an element `body` and hide a script from the sanitiser, in both modes of
+  `sanitizeHtml`. `<noscript>` and similar elements could carry markup that only
+  became active when put on the page. An SVG `<animate>` or `<set>` could write a
+  `javascript:` link afterwards. The elements used for this are removed now, with `<template>`, `<xmp>`, `<noembed>`, `<noframes>`,
+  `<plaintext>`, `<frame>`, `<frameset>` and `<applet>`. **What to do:** nothing,
+  unless you show trusted content that needs one of them: use `unsafe` there.
+- **Render extensions get clean attributes in HTML content too.** `on*`, `srcdoc`
+  and unsafe URLs were removed only from tags lifted out of markdown, so an
+  extension that puts `attributes` on an element or an iframe could be given a
+  `data:` or `javascript:` URL. **What to do:** nothing, unless your extension
+  relied on such an attribute: use `unsafe` for content you trust.
+- **Long runs of render-extension tags are read in linear time.** Content with
+  thousands of unclosed ones could hold up a server or a tab. Consumers do nothing.
+- **Streamed Markdown with a very long line no longer freezes the page.** With
+  `streaming` and registered tags, `ContentRenderer` took time proportional to
+  the square of a line's length when that line held one long tag-like run or many
+  unfinished tags, so text from a model or a user could hang the tab. Both are
+  linear now. What is held back while streaming is unchanged. Consumers do nothing.
+
+### Fixed
+
+- **A backslash before a pipe stays in its table cell.** The `Editor` saved such a
+  cell as Markdown that split into two columns and pushed the last one out of the
+  table. Consumers do nothing.
+
 ## [5.72.0] - 2026-11-01
 
 ### Added

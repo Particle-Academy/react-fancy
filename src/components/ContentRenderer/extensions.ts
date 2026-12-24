@@ -56,7 +56,8 @@ export function safeAttributes(attrs: Record<string, string>): Record<string, st
   const out: Record<string, string> = {};
   for (const [name, value] of Object.entries(attrs)) {
     const lower = name.toLowerCase();
-    if (lower.startsWith("on") || lower === "srcdoc") continue;
+    // Spread onto an element, the last one would make React throw.
+    if (lower.startsWith("on") || lower === "srcdoc" || lower === "dangerouslysetinnerhtml") continue;
     if (URL_ATTRS.has(lower)) {
       const safe = sanitizeHref(value);
       if (safe === undefined) continue;
@@ -131,47 +132,59 @@ function parseAttributes(attrString: string): Record<string, string> {
  * - `<tag>content</tag>`
  * - `<tag attr="val">content</tag>`
  * - Nested different-tags inside the content (preserved as raw HTML)
- * - Self-nesting of the same tag (greedy — matches outermost)
+ * - Self-nesting of the same tag (the first closing tag ends it)
+ *
+ * Attributes are cleaned like those of any element unless `unsafe`.
  */
 export function parseSegments(
   html: string,
   extensions: RenderExtension[],
+  unsafe = false,
 ): ContentSegment[] {
   if (extensions.length === 0) {
     return html ? [{ type: "html", content: html }] : [];
   }
 
-  const tagNames = extensions.map((e) => e.tag).join("|");
-  // Match opening tag with optional attributes, then content, then closing tag.
-  // Uses a non-greedy match for content — if same-tag nesting is needed the
-  // consumer should use distinct tag names.
-  const pattern = new RegExp(
-    `<(${tagNames})((?:\\s+[^>]*)?)>([\\s\\S]*?)<\\/\\1>`,
-    "gi",
-  );
+  const tagNames = extensions.map((e) => e.tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  // Only the opening tag is a pattern. Its end and the closing tag are looked
+  // up by index: one pattern for the whole element searches to the end of the
+  // content again for every opening tag that is never closed. If same-tag
+  // nesting is needed the consumer should use distinct tag names.
+  const opening = new RegExp(`<(${tagNames})(?=[\\s>])`, "gi");
+  const lowerHtml = html.replace(/[A-Z]+/g, (s) => s.toLowerCase()); // same length
+  const nextClose = new Map<string, number>();
 
   const segments: ContentSegment[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
-  while ((match = pattern.exec(html)) !== null) {
+  while ((match = opening.exec(html)) !== null) {
+    const tag = match[1].toLowerCase();
+    const attrsStart = match.index + match[0].length;
+    const attrsEnd = html.indexOf(">", attrsStart);
+    if (attrsEnd < 0) break;
+    const closing = `</${tag}>`;
+    let close = nextClose.get(tag) ?? -2;
+    if (close !== -1 && close <= attrsEnd) {
+      close = lowerHtml.indexOf(closing, attrsEnd + 1);
+      nextClose.set(tag, close);
+    }
+    if (close < 0) continue;
+
     // Push any HTML before this match
     if (match.index > lastIndex) {
       segments.push({ type: "html", content: html.slice(lastIndex, match.index) });
     }
 
-    const tag = match[1].toLowerCase();
-    const rawAttrs = match[2] ? match[2].trim() : "";
-    const innerContent = match[3];
-
     segments.push({
       type: "extension",
       tag,
-      content: innerContent,
-      attributes: rawAttrs ? parseAttributes(rawAttrs) : {},
+      content: html.slice(attrsEnd + 1, close),
+      attributes: tagAttributes(html.slice(attrsStart, attrsEnd).trim(), unsafe),
     });
 
-    lastIndex = match.index + match[0].length;
+    lastIndex = close + closing.length;
+    opening.lastIndex = lastIndex;
   }
 
   // Push any trailing HTML

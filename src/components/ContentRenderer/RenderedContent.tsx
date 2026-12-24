@@ -134,7 +134,7 @@ export function RenderedContent({
   depth,
   tail = false,
 }: RenderedContentProps) {
-  const segments = useMemo(() => parseSegments(html, extensions), [html, extensions]);
+  const segments = useMemo(() => parseSegments(html, extensions, unsafe), [html, extensions, unsafe]);
 
   const renderHtml = (content: string): string => (unsafe ? content : sanitizeHtml(content));
 

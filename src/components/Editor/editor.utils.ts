@@ -603,12 +603,26 @@ function tableCells(tr: Element): Element[] {
 function serializeTableCell(cell: Element): string {
   const children = Array.from(cell.childNodes);
   while (children.length > 0 && tagOf(children[children.length - 1]!) === "br") children.pop();
-  return children
+  const line = children
     .map((n) => (tagOf(n) === "br" ? "<br>" : serializeInlineNode(n)))
     .join("")
-    .replace(/\n/g, " ")
-    .replace(/\|/g, "\\|")
-    .trim();
+    .replace(/\n/g, " ");
+  return escapeCellPipes(line).trim();
+}
+
+/**
+ * Backslashes right before a pipe are doubled first: a lone `\` there would
+ * escape the added backslash instead, and the cell would split in two.
+ */
+function escapeCellPipes(line: string): string {
+  const parts = line.split("|");
+  const last = parts.pop()!;
+  const escaped = parts.map((part) => {
+    let run = 0;
+    while (run < part.length && part[part.length - 1 - run] === "\\") run++;
+    return `${part}${"\\".repeat(run + 1)}|`;
+  });
+  return escaped.join("") + last;
 }
 
 function serializeTableRow(tr: Element): string {
