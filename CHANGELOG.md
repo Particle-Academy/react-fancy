@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unfinished tags, so text from a model or a user could hang the tab. Both are
   linear now. What is held back while streaming is unchanged. Consumers do nothing.
 
+### Fixed
+
+- **A backslash before a pipe stays in its table cell.** The `Editor` saved such a
+  cell as Markdown that split into two columns and pushed the last one out of the
+  table. Consumers do nothing.
+
 ## [6.33.1] - 2026-12-23
 
 ### Fixed
