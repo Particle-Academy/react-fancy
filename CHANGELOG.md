@@ -23,12 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **What to do:** upgrade and rebuild your server bundle if you render on a server.
   If you cannot yet, sanitise content before passing it in. Apps that render only
   in the browser were not affected by this one. `unsafe` still opts out.
-- **Two ways past the browser sanitiser are closed.** `<noscript>` and similar
-  elements could carry markup that only became active when put on the page, and an
-  SVG `<animate>` or `<set>` could write a `javascript:` link afterwards. These are
-  removed now, with `<template>`, `<xmp>`, `<noembed>`, `<noframes>`,
+- **Three ways past the browser sanitiser are closed.** In Safari, content could
+  name an element `body` and hide a script from the sanitiser, in both modes of
+  `sanitizeHtml`. `<noscript>` and similar elements could carry markup that only
+  became active when put on the page. An SVG `<animate>` or `<set>` could write a
+  `javascript:` link afterwards. The elements used for this are removed now, with `<template>`, `<xmp>`, `<noembed>`, `<noframes>`,
   `<plaintext>`, `<frame>`, `<frameset>` and `<applet>`. **What to do:** nothing,
   unless you show trusted content that needs one of them: use `unsafe` there.
+- **Render extensions get clean attributes.** `on*`, `srcdoc` and unsafe URLs were
+  passed through, so an extension that puts `attributes` on an element or an iframe could be given a
+  `data:` or `javascript:` URL. **What to do:** nothing, unless your extension
+  relied on such an attribute: use `unsafe` for content you trust.
 
 ## 4.19.1 — 2026-08-02
 

@@ -103,6 +103,23 @@ function stripDangerousAttrs(el: Element): void {
   }
 }
 
+/**
+ * Parse untrusted HTML into an inert `<body>`: nothing in it runs or loads.
+ *
+ * Content can shadow DOM properties. An element named `body` can answer for
+ * `document.body` (Safari), and a form's fields answer for `form.children`. So
+ * the body is taken while the document is still empty, and forms, which are
+ * never kept, are removed before anything reads a property of one.
+ */
+function parseInert(html: string): HTMLElement {
+  const root = new DOMParser().parseFromString("", "text/html").body;
+  root.innerHTML = html;
+  for (const form of Array.from(root.querySelectorAll("form"))) {
+    Element.prototype.remove.call(form);
+  }
+  return root;
+}
+
 function walk(el: Element, removeQueue: Element[]): void {
   const tag = el.tagName.toLowerCase();
 
@@ -137,10 +154,7 @@ export function sanitizeHtml(html: string): string {
     });
   }
 
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return "";
-
+  const body = parseInert(html);
   const removeQueue: Element[] = [];
   for (const child of Array.from(body.children)) {
     walk(child, removeQueue);

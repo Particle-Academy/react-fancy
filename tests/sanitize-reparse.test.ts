@@ -25,6 +25,41 @@ describe("the default sanitiser in a browser", () => {
     }
   });
 
+  /**
+   * A form's fields and a document's named elements shadow DOM properties, so
+   * content could choose what the sanitiser walked. Safari resolves
+   * `document.body` to an element named "body"; jsdom and Chromium do not, so
+   * the parsed document is asked for here the way Safari answers.
+   */
+  it.each([
+    '<form name=body><input name=children><img src=x onerror="alert(1)"></form><p>keep</p>',
+    '<form name=body><input name=childNodes><img src=x onerror="alert(1)"></form><p>keep</p>',
+    "<img name=body><p>keep</p>",
+  ])("is not steered by an element named like a DOM property: %s", (html) => {
+    const original = Object.getOwnPropertyDescriptor(Document.prototype, "body")!;
+    Object.defineProperty(Document.prototype, "body", {
+      ...original,
+      get(this: Document) {
+        return this.querySelector('[name="body"]') ?? original.get!.call(this);
+      },
+    });
+    try {
+      const out = sanitizeHtml(html);
+      expect(out).toContain("<p>keep</p>");
+      expect(out).not.toContain("onerror");
+    } finally {
+      Object.defineProperty(Document.prototype, "body", original);
+    }
+  });
+
+  it.each(["children", "childNodes", "attributes", "tagName", "parentNode", "remove", "removeChild", "setAttribute", "firstChild"])(
+    "survives a form field named %s",
+    (name) => {
+      const html = `<p>keep</p><form><input name="${name}"><img src=x onerror="alert(1)"></form>`;
+      expect(sanitizeHtml(html)).toBe("<p>keep</p>");
+    },
+  );
+
   it("keeps an SVG animation of anything else", () => {
     const svg = '<svg><rect><animate attributeName="opacity" values="0;1"></animate></rect></svg>';
     expect(sanitizeHtml(svg)).toBe(svg);

@@ -30,8 +30,8 @@ export function RenderedContent({
   );
 
   const segments = useMemo(
-    () => parseSegments(html, extensions),
-    [html, extensions],
+    () => parseSegments(html, extensions, unsafe),
+    [html, extensions, unsafe],
   );
 
   const renderHtml = (content: string): string =>
