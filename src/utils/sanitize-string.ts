@@ -9,7 +9,9 @@
  * - every such tag has been through the attribute rules, and its attribute
  *   values cannot contain `<`, `>` or `"`.
  *
- * So wherever a browser finds a tag in the output, it is one of these.
+ * So wherever a browser finds a tag in the output, it is one of these. The
+ * nesting rules below (`OpenTags`) are not part of that: they keep content
+ * from closing, or staying open past, the element it is put in.
  */
 
 export interface StringSanitizerRules {
@@ -23,27 +25,52 @@ export interface StringSanitizerRules {
   unsafeAnimation: (attributeName: string) => boolean;
 }
 
-const VOID = new Set([
-  "area", "base", "br", "col", "embed", "frame", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
-]);
+const words = (list: string): ReadonlySet<string> => new Set(list.split(" "));
+
+const VOID = words(
+  "area base basefont bgsound br col embed frame hr image img input keygen link meta param source track wbr",
+);
 
 /** Their content is text, so it ends at the first matching end tag. */
-const RAW_TEXT = new Set(["script", "style", "iframe", "title", "noscript", "noembed", "noframes", "xmp", "textarea"]);
+const RAW_TEXT = words("script style iframe title noscript noembed noframes xmp textarea");
 
-/** An end tag for one of these leaves the others above it open. */
-const FORMATTING = new Set([
-  "a", "b", "big", "code", "em", "font", "i", "nobr", "s", "small", "strike", "strong", "tt", "u",
-]);
+/** In content, a browser applies these to the page's own element instead. */
+const DOCUMENT = words("html head body");
 
-/** A browser closes these by itself; an extra `</p>` would add an empty paragraph. */
-const IMPLIED_END = new Set([
-  "p", "li", "dd", "dt", "option", "optgroup", "rb", "rp", "rt", "rtc", "tr", "td", "th", "tbody", "thead", "tfoot",
-  "colgroup", "caption",
-]);
+const HEADINGS = words("h1 h2 h3 h4 h5 h6");
 
-const TABLE_PARTS = new Set(["td", "th", "tr", "tbody", "thead", "tfoot", "caption", "colgroup"]);
+/** An end tag for one of these leaves blocks opened inside it open. */
+const FORMATTING = words("a b big code em font i nobr s small strike strong tt u");
 
-/** Browsers stop nesting at about this depth too. Bounds the work per end tag. */
+/** An end tag for another inline element cannot reach past one of these. */
+const SPECIAL = words(
+  "address applet article aside blockquote button caption center colgroup dd details dir div dl dt fieldset " +
+    "figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup li listing main marquee menu nav object ol p pre " +
+    "search section select summary table tbody td template tfoot th thead tr ul " +
+    "mi mo mn ms mtext annotation-xml foreignobject desc",
+);
+
+/** Starting one of these ends an open paragraph. */
+const ENDS_PARAGRAPH = words(
+  "address article aside blockquote center dd details dialog dir div dl dt fieldset figcaption figure footer h1 h2 h3 " +
+    "h4 h5 h6 header hgroup hr li listing main menu nav ol p pre search section summary table ul",
+);
+
+/** End tags do not reach past one of these. */
+const SCOPE = words("applet caption table td th marquee object template mi mo mn ms mtext annotation-xml foreignobject desc");
+
+const TABLE_PARTS = words("td th tr tbody thead tfoot caption colgroup");
+
+/** HTML can be put inside these, although they are SVG or MathML. */
+const INTEGRATION = words("foreignobject desc mi mo mn ms mtext annotation-xml");
+
+/** Starting one of these inside SVG or MathML ends the SVG or MathML. */
+const BREAKS_OUT = words(
+  "b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing menu meta " +
+    "nobr ol p pre ruby s small span strong strike sub sup table tt u ul var",
+);
+
+/** Browsers stop nesting at about this depth too. Bounds the work per tag. */
 const MAX_DEPTH = 512;
 
 const TAG_NAME = /^[a-z][a-z0-9:._-]*$/i;
@@ -83,6 +110,8 @@ interface Tag {
   attributes: [name: string, value: string | null][];
   /** Index just past the tag's `>`. */
   end: number;
+  /** Written as `<name ... />`. Means something only in SVG and MathML. */
+  closesItself: boolean;
 }
 
 /** The start tag at `at` (its `<`), or null when the input ends inside it. */
@@ -90,13 +119,14 @@ function readStartTag(src: string, at: number): Tag | null {
   const n = src.length;
   let i = at + 1;
   while (i < n && !isSpace(src[i]) && src[i] !== "/" && src[i] !== ">") i++;
-  const tag: Tag = { name: src.slice(at + 1, i), attributes: [], end: n };
+  const tag: Tag = { name: src.slice(at + 1, i), attributes: [], end: n, closesItself: false };
 
   while (i < n) {
     while (i < n && (isSpace(src[i]) || src[i] === "/")) i++;
     if (i >= n) return null;
     if (src[i] === ">") {
       tag.end = i + 1;
+      tag.closesItself = src[i - 1] === "/";
       return tag;
     }
     const nameStart = i;
@@ -120,6 +150,11 @@ function readStartTag(src: string, at: number): Tag | null {
       const valueStart = i;
       while (i < n && !isSpace(src[i]) && src[i] !== ">") i++;
       tag.attributes.push([name, src.slice(valueStart, i)]);
+      if (src[i] === ">") {
+        // The "/" in `<a href=x/>` belongs to the value.
+        tag.end = i + 1;
+        return tag;
+      }
     }
   }
   return null;
@@ -135,6 +170,18 @@ function rawTextEnd(lower: string, from: number, name: string): number {
     if (after === ">" || after === "/" || isSpace(after)) return at;
     at += 2;
   }
+}
+
+/**
+ * `indexOf` for positions that only move forward. Remembering the last answer
+ * keeps many unfinished comments from each searching to the end of the input.
+ */
+function forwardSearch(src: string, needle: string): (from: number) => number {
+  let found = -2;
+  return (from) => {
+    if (found !== -1 && found < from) found = src.indexOf(needle, from);
+    return found;
+  };
 }
 
 function writeStartTag(tag: Tag, rules: StringSanitizerRules): string {
@@ -158,7 +205,10 @@ function isUnsafeAnimation(tag: Tag, lower: string, rules: StringSanitizerRules)
   return target.includes("&") || rules.unsafeAnimation(target);
 }
 
-/** Tags written and not yet closed. Keeps content from closing the element it is put in. */
+/**
+ * The elements a browser has open after reading what was written so far,
+ * closely enough that content ends where it should. Names are lower case.
+ */
 class OpenTags {
   private stack: string[] = [];
   private counts = new Map<string, number>();
@@ -167,9 +217,8 @@ class OpenTags {
     return this.stack.length >= MAX_DEPTH;
   }
 
-  open(name: string): void {
-    this.stack.push(name);
-    this.counts.set(name, (this.counts.get(name) ?? 0) + 1);
+  private has(name: string): boolean {
+    return (this.counts.get(name) ?? 0) > 0;
   }
 
   private removeAt(index: number): void {
@@ -177,31 +226,136 @@ class OpenTags {
     this.counts.set(name!, this.counts.get(name!)! - 1);
   }
 
-  /** Whether an end tag for `name` closes something; if so it is now closed. */
-  close(name: string): boolean {
-    if (!this.counts.get(name)) return false;
-    let k = this.stack.length - 1;
-    while (this.stack[k] !== name) {
-      // An end tag inside a table or a cell cannot close what is around it.
-      const boundary = this.stack[k]!;
-      if (boundary === "table" || (!TABLE_PARTS.has(name) && name !== "table" && /^(?:td|th|caption)$/.test(boundary))) {
-        return false;
-      }
-      k--;
+  /** The nearest open element that `wanted` accepts, not past one that `stop` does; or -1. */
+  private find(wanted: (name: string) => boolean, stop: (name: string) => boolean): number {
+    for (let k = this.stack.length - 1; k >= 0; k--) {
+      if (wanted(this.stack[k]!)) return k;
+      if (stop(this.stack[k]!)) return -1;
     }
-    if (!FORMATTING.has(name)) {
-      for (let above = this.stack.length - 1; above > k; above--) {
-        if (!FORMATTING.has(this.stack[above]!)) this.removeAt(above);
-      }
-    }
-    this.removeAt(k);
-    return true;
+    return -1;
   }
 
-  closeAll(): string {
+  /** Close the element at `index` and what is open inside it. Formatting carries on after a block ends. */
+  private closeAt(index: number, keepFormatting: boolean): void {
+    for (let k = this.stack.length - 1; k > index; k--) {
+      if (!keepFormatting || !FORMATTING.has(this.stack[k]!)) this.removeAt(k);
+    }
+    this.removeAt(index);
+  }
+
+  /** Outside a table a browser ignores the tags of rows and cells. */
+  ignoresStart(name: string): boolean {
+    return (TABLE_PARTS.has(name) || name === "col") && !this.has("table") && !this.foreign;
+  }
+
+  /** Inside SVG or MathML, where names and `/>` follow XML-like rules. */
+  get foreign(): boolean {
+    if (!this.has("svg") && !this.has("math")) return false;
+    const k = this.find((name) => name === "svg" || name === "math" || INTEGRATION.has(name), () => false);
+    return k >= 0 && !INTEGRATION.has(this.stack[k]!);
+  }
+
+  /** What a browser closes by itself before `name` starts. */
+  beforeStart(name: string): void {
+    if (BREAKS_OUT.has(name)) {
+      while (this.foreign) this.closeAt(this.find((open) => open === "svg" || open === "math", () => false), false);
+    }
+    if (this.foreign) return;
+    if (name === "li" && this.has("li")) {
+      this.endImplied(["li"], "ol ul");
+    } else if ((name === "dd" || name === "dt") && (this.has("dd") || this.has("dt"))) {
+      this.endImplied(["dd", "dt"], "dl");
+    }
+    if (ENDS_PARAGRAPH.has(name) && this.has("p")) {
+      const k = this.find((open) => open === "p", (open) => open === "button" || SCOPE.has(open));
+      if (k >= 0) this.closeAt(k, true);
+    }
+    if (HEADINGS.has(name) && HEADINGS.has(this.stack[this.stack.length - 1] ?? "")) this.closeAt(this.stack.length - 1, true);
+    if ((name === "option" || name === "optgroup") && this.stack[this.stack.length - 1] === "option") {
+      this.closeAt(this.stack.length - 1, true);
+    }
+    if (name === "optgroup" && this.stack[this.stack.length - 1] === "optgroup") this.closeAt(this.stack.length - 1, true);
+    if ((name === "a" || name === "button" || name === "nobr") && this.has(name)) this.end(name);
+    if (TABLE_PARTS.has(name) && this.has("table")) this.beforeTablePart(name);
+  }
+
+  /** A new list item ends the one before it, unless another block is in between. */
+  private endImplied(names: string[], lists: string): void {
+    const boundary = words(lists);
+    const k = this.find(
+      (open) => names.includes(open),
+      (open) => boundary.has(open) || (SPECIAL.has(open) && open !== "address" && open !== "div" && open !== "p"),
+    );
+    if (k >= 0) this.closeAt(k, true);
+  }
+
+  private beforeTablePart(name: string): void {
+    const ends =
+      name === "td" || name === "th" ? ["td", "th", "caption", "colgroup"]
+      : name === "tr" ? ["td", "th", "tr", "caption", "colgroup"]
+      : ["td", "th", "tr", "tbody", "thead", "tfoot", "caption", "colgroup"];
+    for (;;) {
+      const k = this.find((open) => TABLE_PARTS.has(open), (open) => open === "table");
+      if (k < 0 || !ends.includes(this.stack[k]!)) return;
+      this.closeAt(k, false);
+    }
+  }
+
+  start(name: string): void {
+    this.stack.push(name);
+    this.counts.set(name, (this.counts.get(name) ?? 0) + 1);
+  }
+
+  /** Whether an end tag for `name` closes something; if so it is now closed. */
+  end(name: string): boolean {
+    if (name === "table") {
+      const k = this.has(name) ? this.find((open) => open === name, () => false) : -1;
+      if (k >= 0) this.closeAt(k, false);
+      return k >= 0;
+    }
+    if (TABLE_PARTS.has(name)) {
+      const k = this.has(name) ? this.find((open) => open === name, (open) => open === "table") : -1;
+      if (k >= 0) this.closeAt(k, false);
+      return k >= 0;
+    }
+    if (HEADINGS.has(name)) {
+      const k = this.find((open) => HEADINGS.has(open), (open) => SCOPE.has(open));
+      if (k >= 0) this.closeAt(k, true);
+      return k >= 0;
+    }
+    if (!this.has(name)) return false;
+    if (this.foreign) {
+      const k = this.find((open) => open === name, (open) => INTEGRATION.has(open) && open !== name);
+      if (k >= 0) this.closeAt(k, false);
+      return k >= 0;
+    }
+    if (FORMATTING.has(name)) {
+      const k = this.find((open) => open === name, (open) => SCOPE.has(open));
+      if (k < 0) return false;
+      // A block opened inside stays open, and so does what is around it.
+      if (this.stack.slice(k + 1).some((open) => SPECIAL.has(open))) this.removeAt(k);
+      else this.closeAt(k, true);
+      return true;
+    }
+    if (SPECIAL.has(name)) {
+      const lists = name === "li" ? "ol ul" : "";
+      const k = this.find(
+        (open) => open === name,
+        (open) => SCOPE.has(open) || (name === "p" && open === "button") || (lists !== "" && (open === "ol" || open === "ul")),
+      );
+      if (k >= 0) this.closeAt(k, true);
+      return k >= 0;
+    }
+    const k = this.find((open) => open === name, (open) => SPECIAL.has(open));
+    if (k >= 0) this.closeAt(k, true);
+    return k >= 0;
+  }
+
+  /** End tags for what is still open. */
+  endAll(): string {
     let out = "";
     for (let k = this.stack.length - 1; k >= 0; k--) {
-      if (!IMPLIED_END.has(this.stack[k]!)) out += `</${this.stack[k]}>`;
+      out += `</${this.stack[k]}>`;
     }
     return out;
   }
@@ -213,6 +367,9 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
   // Same length as `src`: only ASCII letters change.
   const lowerSrc = src.replace(/[A-Z]+/g, (s) => s.toLowerCase());
   const open = new OpenTags();
+  const commentEnd = forwardSearch(src, "-->");
+  const commentBadEnd = forwardSearch(src, "--!>");
+  const cdataEnd = forwardSearch(src, "]]>");
   const n = src.length;
   let out = "";
   let i = 0;
@@ -238,19 +395,23 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
         break;
       }
       if (src.startsWith("<!--", lt)) {
-        const end = src.indexOf("-->", lt + 4);
-        const text = end < 0 ? "" : src.slice(lt + 4, end);
-        // Written only when nothing about it is special; otherwise read as a
-        // browser might, up to the first ">", so nothing after it is lost.
-        if (end >= 0 && /^[^<>&"!-]*$/.test(text)) {
-          write(`<!--${text}-->`);
+        const end = commentEnd(lt + 4);
+        const badEnd = commentBadEnd(lt + 4);
+        // Otherwise it is read as a browser might, up to the first ">", so
+        // nothing after it is lost.
+        if (end >= 0 && (badEnd < 0 || badEnd > end) && src[lt + 4] !== ">" && !src.startsWith("->", lt + 4)) {
+          const text = src.slice(lt + 4, end);
+          // Written only when nothing about it is special.
+          if (/^[^<>&"!-]*$/.test(text)) write(`<!--${text}-->`);
           i = end + 3;
           continue;
         }
-        if (end >= 0 && !text.startsWith(">") && !text.startsWith("->") && !text.includes("--!>")) {
-          i = end + 3;
-          continue;
-        }
+      } else if (src.startsWith("<![CDATA[", lt) && !removing && open.foreign) {
+        const end = cdataEnd(lt + 9);
+        const text = src.slice(lt + 9, end < 0 ? n : end);
+        write(text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+        i = end < 0 ? n : end + 3;
+        continue;
       }
       const gt = src.indexOf(">", lt);
       i = gt < 0 ? n : gt + 1;
@@ -264,10 +425,13 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       const name = written.toLowerCase();
       const gt = src.indexOf(">", e);
       i = gt < 0 ? n : gt + 1;
+      if (gt < 0) break; // the input ends inside a tag: a browser drops it
       if (removing) {
         if (name === removing.name && --removing.depth === 0) removing = null;
-      } else if (TAG_NAME.test(written) && open.close(name)) {
-        out += `</${written}>`;
+      } else if (TAG_NAME.test(written) && !DOCUMENT.has(name)) {
+        if (open.end(name)) out += `</${written}>`;
+        else if (name === "br") out += "<br>";
+        else if (name === "p") out += "<p></p>";
       }
       continue;
     }
@@ -282,6 +446,13 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
     if (!tag) break; // the input ends inside a tag: a browser drops it
     const name = tag.name.toLowerCase();
     i = tag.end;
+    const empty = tag.closesItself && !removing && open.foreign && !BREAKS_OUT.has(name);
+
+    if (empty) {
+      if (rules.removedTags.has(name) || !TAG_NAME.test(tag.name) || isUnsafeAnimation(tag, name, rules)) continue;
+      out += `${writeStartTag(tag, rules)}</${tag.name}>`;
+      continue;
+    }
 
     if (name === "plaintext") break; // everything after it is its content
 
@@ -304,30 +475,17 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       if (!VOID.has(name)) removing = { name, depth: 1 };
       continue;
     }
-    if (!TAG_NAME.test(tag.name) || isUnsafeAnimation(tag, name, rules)) continue;
-    if (VOID.has(name)) {
+    if (!TAG_NAME.test(tag.name) || DOCUMENT.has(name) || isUnsafeAnimation(tag, name, rules)) continue;
+    if (open.ignoresStart(name)) continue;
+    open.beforeStart(name);
+    if (VOID.has(name) && !open.foreign) {
       out += writeStartTag(tag, rules);
       continue;
     }
     if (open.full) continue; // its text is kept
-    open.open(name);
+    open.start(name);
     out += writeStartTag(tag, rules);
-    // `<path/>` closes itself in SVG, and an explicit end tag says the same.
-    if (src[tag.end - 2] === "/" && isForeign(name)) {
-      open.close(name);
-      out += `</${tag.name}>`;
-    }
   }
 
-  return out + open.closeAll();
-}
-
-const FOREIGN = new Set([
-  "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "use", "stop", "image", "animate", "set",
-  "animatetransform", "animatemotion", "mpath", "g", "defs", "text", "tspan",
-]);
-
-/** SVG elements commonly written self-closing. In HTML the slash means nothing. */
-function isForeign(name: string): boolean {
-  return FOREIGN.has(name) || name.startsWith("fe");
+  return out + open.endAll();
 }

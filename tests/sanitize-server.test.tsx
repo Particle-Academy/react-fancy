@@ -160,12 +160,68 @@ describe("sanitizeHtml on a server", () => {
     expect(parsed(sanitizeHtml(html))).toBe(parsed(html));
   });
 
+  /** What the wrapper holds once the page is parsed, and whether it closed where it should. */
+  function inPage(html: string): { inside: string; after: string | undefined } {
+    const { document } = new JSDOM(`<!doctype html><body><div id="w">${html}</div><p id="after">host</p>`).window;
+    const wrapper = document.getElementById("w")!;
+    return { inside: wrapper.innerHTML, after: wrapper.nextElementSibling?.id };
+  }
+
+  function fragment(html: string): string {
+    const div = new JSDOM("").window.document.createElement("div");
+    div.innerHTML = html;
+    return div.innerHTML;
+  }
+
+  it.each([
+    "<p>x".repeat(600),
+    `<table>${"<tr><td>x".repeat(600)}</table>`,
+    `<ul>${"<li>x".repeat(600)}</ul>`,
+    `<dl>${"<dt>a<dd>b".repeat(400)}</dl>`,
+    `<select>${"<option>x".repeat(600)}</select>`,
+    '<svg><defs><radialGradient id="a"/><linearGradient id="b"/></defs></svg>',
+    "<svg><symbol/><mask/><g/></svg>x",
+    "<math><mspace/><mi>x</mi></math>",
+    "<svg><![CDATA[a > b < c]]></svg>x",
+    "a</br>b",
+    "a</p>b",
+    "<h1>a</h2>b",
+    "<svg><div>x</svg>y",
+    "<math><div>x</math>y",
+    "<span><div>a</span>x</div>y",
+    "<div><table><tr><td>a</div>b</td></tr></table>c</div>d",
+    "<a href=/1>x<a href=/2>y</a>z",
+    "<ul><li><div>a<li>b</div></ul>x",
+    "<p>a<div>b</div>c</p>d",
+    "<li><div><li></div>x",
+    "<button>a<button>b</button>c",
+    "<div>a</section>b</div>c",
+    "<section><div>a</section>b</div>c",
+    "<custom-a>x<custom-b>y</custom-a>z",
+    "<i><p>x",
+    "<b><ul><li>x",
+  ])("puts the same thing in the page as a browser would: %s", (html) => {
+    const page = inPage(sanitizeHtml(html));
+    expect(page.after).toBe("after");
+    expect(page.inside).toBe(fragment(html));
+  });
+
+  it("drops a removed SVG element that closes itself, not what follows it", () => {
+    expect(sanitizeHtml('<svg><style/><rect width="1"/></svg>')).toBe('<svg><rect width="1"></rect></svg>');
+  });
+
+  it("does not merge attributes into the page's own html and body", () => {
+    const out = sanitizeHtml('<body class="x" style="display:none"><html class="dark" lang="zz">hi');
+    expect(out).toBe("hi");
+  });
+
   it("stays linear on long hostile input", () => {
     const start = performance.now();
-    for (const piece of ["<", "<a ", "<b>", "</b>", "<form>", "<!--", "<a href='", "&#", "<div><table>", "</div>", "<script>", "a=\""]) {
+    for (const piece of ["<", "<a ", "<b>", "</b>", "<form>", "<!--", "<a href='", "&#", "<div><table>", "</div>", "<script>", "a=\"", "<!--x>", "<!--a--!>", "<svg>", "<li>", "<p>", "<svg><g/>"]) {
       sanitizeHtml(piece.repeat(40_000));
       sanitizeHtml("<p " + piece.repeat(40_000));
     }
+    sanitizeHtml("<!--a--!>".repeat(40_000) + "-->");
     sanitizeHtml("<div><table>" + "<i>".repeat(40_000) + "</div>".repeat(40_000));
     expect(performance.now() - start).toBeLessThan(5_000);
   }, 120_000);
@@ -191,6 +247,30 @@ describe("components rendered on a server", () => {
     expect(html).toContain("hello");
     expect(problems(html)).toEqual([]);
   });
+
+  it.each(["html", "markdown"] as const)("cleans the attributes of a %s extension tag", (format) => {
+    const attributes = 'title="t" :src="data:text/html,x" onclick="alert(1)" srcdoc="x" href="java&#115;cript:alert(1)" dangerouslySetInnerHTML="x"';
+    let seen: Record<string, string> = {};
+    renderToString(
+      <ContentRenderer
+        value={`<card ${attributes}>a</card>`}
+        format={format}
+        extensions={[{ tag: "card", component: (props) => ((seen = props.attributes), null) }]}
+      />,
+    );
+    expect(Object.keys(seen)).toEqual(["title"]);
+  });
+
+  it("reads long runs of extension tags in linear time", () => {
+    const extensions = [{ tag: "result", markdown: true, component: () => null }];
+    const start = performance.now();
+    for (const piece of ["<result>\n", "<result ", "<result>x", "</result>\n", "<result>\n</result>\n<result>\n"]) {
+      for (const format of ["html", "markdown"] as const) {
+        renderToString(<ContentRenderer value={piece.repeat(40_000)} format={format} extensions={extensions} streaming="progressive" />);
+      }
+    }
+    expect(performance.now() - start).toBeLessThan(5_000);
+  }, 120_000);
 
   it("Editor and renderMarkdown sanitise too", () => {
     expect(problems(renderToString(<Editor defaultValue={bad}><Editor.Content /></Editor>))).toEqual([]);

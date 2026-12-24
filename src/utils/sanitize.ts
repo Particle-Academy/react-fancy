@@ -391,15 +391,30 @@ function escapeText(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/**
+ * Parse untrusted HTML into an inert `<body>`: nothing in it runs or loads.
+ *
+ * Content can shadow DOM properties. An element named `body` can answer for
+ * `document.body` (Safari), and a form's fields answer for `form.children`. So
+ * the body is taken while the document is still empty, and forms, which are
+ * never kept, are removed before anything reads a property of one.
+ */
+function parseInert(html: string): HTMLElement {
+  const root = new DOMParser().parseFromString("", "text/html").body;
+  root.innerHTML = html;
+  for (const form of Array.from(root.querySelectorAll("form"))) {
+    Element.prototype.remove.call(form);
+  }
+  return root;
+}
+
 function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
     // Fail closed: with no parser we cannot tell markup from text, so the
     // whole input is returned as escaped text rather than passed through.
     return escapeText(html);
   }
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return "";
+  const body = parseInert(html);
   cleanChildren(body, toPolicy(options));
   return body.innerHTML;
 }
@@ -434,10 +449,7 @@ export function sanitizeHtml(html: string, options?: SanitizeHtmlOptions): strin
     });
   }
 
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const body = doc.body;
-  if (!body) return "";
-
+  const body = parseInert(html);
   const removeQueue: Element[] = [];
   for (const child of Array.from(body.children)) {
     walk(child, removeQueue);

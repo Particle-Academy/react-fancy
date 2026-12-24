@@ -169,16 +169,40 @@ function partialTagAt(lastLine: string, names: string[], markdown: boolean): num
   return partial ? lt : -1;
 }
 
+/**
+ * For each opening tag, the index of the token that closes it, or -1. Closing
+ * tags pair with the nearest open tag of the same name.
+ */
+function pairTags(tokens: TagToken[]): Int32Array {
+  const closedBy = new Int32Array(tokens.length).fill(-1);
+  const open = new Map<string, number[]>();
+  tokens.forEach((t, i) => {
+    let waiting = open.get(t.name);
+    if (!waiting) open.set(t.name, (waiting = []));
+    if (t.kind === "open") {
+      waiting.push(i);
+      return;
+    }
+    const start = waiting.pop();
+    if (start !== undefined) closedBy[start] = i;
+  });
+  return closedBy;
+}
+
 /** Registered tags opened before `cut` and not yet closed, outermost first. */
 function openTagsBefore(tokens: TagToken[], cut: number): TagToken[] {
   const stack: TagToken[] = [];
+  const counts = new Map<string, number>();
   for (const t of tokens) {
     if (t.start >= cut) break;
     if (t.kind === "open") {
       stack.push(t);
+      counts.set(t.name, (counts.get(t.name) ?? 0) + 1);
       continue;
     }
+    if (!counts.get(t.name)) continue; // closes nothing
     for (let k = stack.length - 1; k >= 0; k--) {
+      counts.set(stack[k].name, counts.get(stack[k].name)! - 1);
       if (stack[k].name === t.name) {
         stack.length = k;
         break;
@@ -199,6 +223,7 @@ export function splitMarkdownBlocks(src: string, tags: string[]): MarkdownBlock[
   if (names.length === 0) return src ? [{ type: "markdown", source: src }] : [];
 
   const { tokens } = scan(src, names, true);
+  const closedBy = pairTags(tokens);
   const blocks: MarkdownBlock[] = [];
   let cursor = 0;
   let i = 0;
@@ -209,17 +234,7 @@ export function splitMarkdownBlocks(src: string, tags: string[]): MarkdownBlock[
       i++;
       continue;
     }
-    let depth = 0;
-    let closeIdx = -1;
-    for (let j = i; j < tokens.length; j++) {
-      const t = tokens[j];
-      if (t.name !== open.name) continue;
-      depth += t.kind === "open" ? 1 : -1;
-      if (depth === 0) {
-        closeIdx = j;
-        break;
-      }
-    }
+    const closeIdx = closedBy[i];
     if (closeIdx < 0) {
       i++;
       continue;
