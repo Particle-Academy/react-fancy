@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PopoverContext } from "./Popover.context";
 import { PopoverTrigger } from "./PopoverTrigger";
 import { PopoverContent } from "./PopoverContent";
@@ -43,6 +43,9 @@ function PopoverRoot({
     clearTimeout(hoverTimeoutRef.current);
     hoverTimeoutRef.current = setTimeout(() => setOpen(false), hoverCloseDelay);
   }, [hover, hoverCloseDelay, setOpen]);
+
+  // Without this, unmounting mid-hover still reports an open to the host.
+  useEffect(() => () => clearTimeout(hoverTimeoutRef.current), []);
 
   // The content's id: generated, unless Popover.Content was given its own.
   const autoContentId = useId();

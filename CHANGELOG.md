@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.33.3] - 2026-12-24
+
+### Fixed
+
+- **`Tooltip` no longer stays up after a quick press.** Hovering and then pressing a
+  button started two timers, and leaving cleared only the second. If the mouse and
+  the focus both left within `delay`, the tooltip opened anyway and nothing closed it.
+  Nothing to do.
+- `Tooltip` and a hover `Popover` cancel a running timer when they unmount. Such a
+  `Popover` could call `onOpenChange(true)` after it was gone. Nothing to do.
+
 ## [6.33.2] - 2026-12-24
 
 ### Security

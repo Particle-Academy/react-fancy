@@ -2,6 +2,7 @@ import {
   cloneElement,
   forwardRef,
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -44,7 +45,10 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
       enabled: open,
     });
 
+    // Hover and focus both show it, and a press does both. The running timer has
+    // to go first: `hide` can only clear the one the ref still names.
     const show = useCallback(() => {
+      clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => setOpen(true), delay);
     }, [delay]);
 
@@ -52,6 +56,8 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
       clearTimeout(timeoutRef.current);
       setOpen(false);
     }, []);
+
+    useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
     // A visible tooltip is a layer: Escape dismisses it (WCAG 1.4.13) before
     // anything under it, such as the full-screen surface it was opened in.
