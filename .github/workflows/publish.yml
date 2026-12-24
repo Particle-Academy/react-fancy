@@ -50,4 +50,4 @@ jobs:
       # (the current latest) ships a broken --provenance path that fails with
       # "Cannot find module 'sigstore'". 11.18.0 is the last stable 11.x.
       - name: Publish
-        run: npx -y npm@11.18.0 publish --provenance --access public
+        run: npx -y npm@11.18.0 publish --provenance --access public --tag 0.4-maintenance

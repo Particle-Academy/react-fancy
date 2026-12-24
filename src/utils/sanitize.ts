@@ -1,3 +1,5 @@
+import { sanitizeHtmlString } from "./sanitize-string";
+
 /**
  * HTML and URL sanitization utilities.
  *
@@ -21,9 +23,36 @@ const DANGEROUS_TAGS = new Set([
   "meta",
   "base",
   "form",
+  // A <title> anywhere in the document retitles the host's tab.
+  "title",
+  // Read as text in one parse and as markup in another (scripting on or off,
+  // a shadow root on the server), so they can carry markup past a sanitiser.
+  "noscript",
+  "noembed",
+  "noframes",
+  "xmp",
+  "plaintext",
+  "template",
+  // Obsolete ways to load another document.
+  "frame",
+  "frameset",
+  "applet",
 ]);
 
 const URL_ATTRS = new Set(["href", "src", "action", "formaction", "xlink:href"]);
+
+/** `<animate>` and `<set>` can write a `javascript:` URL after sanitising. */
+function isUnsafeAnimation(attributeName: string): boolean {
+  const target = attributeName.trim().toLowerCase();
+  return URL_ATTRS.has(target) || target.startsWith("on");
+}
+
+function animatesUnsafeAttribute(el: Element, tag: string): boolean {
+  if (tag !== "animate" && tag !== "set") return false;
+  return Array.from(el.attributes).some(
+    (a) => a.name.toLowerCase() === "attributename" && isUnsafeAnimation(a.value),
+  );
+}
 
 const SAFE_PROTOCOL = /^(?:https?:|mailto:|tel:|sms:|ftp:|#|\/|\.\/|\.\.\/|[^:]*$)/i;
 
@@ -77,7 +106,7 @@ function stripDangerousAttrs(el: Element): void {
 function walk(el: Element, removeQueue: Element[]): void {
   const tag = el.tagName.toLowerCase();
 
-  if (DANGEROUS_TAGS.has(tag)) {
+  if (DANGEROUS_TAGS.has(tag) || animatesUnsafeAttribute(el, tag)) {
     removeQueue.push(el);
     return;
   }
@@ -95,17 +124,22 @@ function walk(el: Element, removeQueue: Element[]): void {
  * event-handler attributes (`onclick`, `onerror`, ...), and dangerous URI
  * schemes in `href`/`src` attributes.
  *
- * Uses the browser's `DOMParser`. In non-browser environments returns the
- * input unchanged — sanitize on the server in those cases.
+ * Uses the browser's `DOMParser` where there is one, and the same rules with
+ * `sanitize-string.ts` on a server.
  */
 export function sanitizeHtml(html: string): string {
   if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    return html;
+    return sanitizeHtmlString(html, {
+      removedTags: DANGEROUS_TAGS,
+      urlAttributes: URL_ATTRS,
+      safeUrl: sanitizeHref,
+      unsafeAnimation: isUnsafeAnimation,
+    });
   }
 
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   const body = doc.body;
-  if (!body) return html;
+  if (!body) return "";
 
   const removeQueue: Element[] = [];
   for (const child of Array.from(body.children)) {
