@@ -115,8 +115,11 @@ function scan(src: string, names: string[], trackFences: boolean): ScanResult {
     }
 
     if (tagRe) {
-      const masked = trackFences ? maskInlineCode(line) : line;
-      const indent = /^ {0,3}/.exec(masked)![0].length;
+      const text = trackFences ? maskInlineCode(line) : line;
+      const indent = /^ {0,3}/.exec(text)![0].length;
+      // No tag ends after the last ">", and looking for one from every "<" past
+      // it costs the square of the line's length.
+      const masked = text.slice(0, text.lastIndexOf(">") + 1);
       tagRe.lastIndex = 0;
       let t: RegExpExecArray | null;
       while ((t = tagRe.exec(masked)) !== null) {
@@ -152,6 +155,9 @@ function partialTagAt(lastLine: string, names: string[], markdown: boolean): num
   const masked = markdown ? maskInlineCode(lastLine) : lastLine;
   const lt = masked.lastIndexOf("<");
   if (lt < 0) return -1;
+  // A finished tag is not partial. Checked first because the pattern below
+  // backtracks over the whole run for each character when a ">" is there.
+  if (masked.indexOf(">", lt) >= 0) return -1;
   const m = /^<(\/?)([A-Za-z][\w-]*)?([^>]*)$/.exec(masked.slice(lt));
   if (!m) return -1;
   const name = (m[2] ?? "").toLowerCase();

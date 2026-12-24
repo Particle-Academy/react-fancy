@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.33.2] - 2026-12-24
+
+### Security
+
+- **Streamed Markdown with a very long line no longer freezes the page.** With
+  `streaming` and registered tags, `ContentRenderer` took time proportional to
+  the square of a line's length when that line held one long tag-like run or many
+  unfinished tags, so text from a model or a user could hang the tab. Both are
+  linear now. What is held back while streaming is unchanged. Consumers do nothing.
+
 ## [6.33.1] - 2026-12-23
 
 ### Fixed
