@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.34.0] - 2026-12-26
+
 ### Changed
 
 - **The last fixed interface colours read `--fancy-p-*` tokens.** Each falls back
