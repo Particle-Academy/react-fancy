@@ -127,17 +127,17 @@ const DATA_LITERALS: Record<string, { reason: string; values: string[] }> = {
     values: ["#a855f7", "#22c55e", "#f59e0b"],
   },
   "FileBrowser/FileBrowserNode.tsx": {
-    reason: "file-type marks (TypeScript blue, JS yellow, …) and the folder glyph",
-    values: ["#3178c6", "#f7df1e", "#777bb4", "#e34c26", "#264de4", "#a1a1aa", "#71717a", "#cb171e", "#fbbf24"],
+    reason: "file-type marks (TypeScript blue, JS yellow, …)",
+    values: ["#3178c6", "#f7df1e", "#777bb4", "#e34c26", "#264de4", "#a1a1aa", "#71717a", "#cb171e"],
   },
   "TreeNav/TreeNode.tsx": {
-    reason: "file-type marks and the folder glyph, same table as FileBrowser",
-    values: ["#3178c6", "#f7df1e", "#777bb4", "#e34c26", "#264de4", "#a1a1aa", "#71717a", "#cb171e", "#fbbf24"],
+    reason: "file-type marks, same table as FileBrowser",
+    values: ["#3178c6", "#f7df1e", "#777bb4", "#e34c26", "#264de4", "#a1a1aa", "#71717a", "#cb171e"],
   },
   "MoodMeter/MoodMeter.tsx": { reason: "mood-scale series colours (prop defaults)", values: ["#0ea5e9", "#a855f7"] },
   "PromptInput/PromptInput.tsx": {
-    reason: "mention-kind marks (agent / file / person) and the confidence scale",
-    values: ["#a855f7", "#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#a1a1aa", "#71717a"],
+    reason: "mention-kind marks (agent / file / person)",
+    values: ["#a855f7", "#10b981", "#3b82f6"],
   },
   "ReasonTag/ReasonTag.tsx": { reason: "confidence scale high / medium / low", values: ["#10b981", "#f59e0b", "#ef4444"] },
   "CodeView/code-palette.ts": {

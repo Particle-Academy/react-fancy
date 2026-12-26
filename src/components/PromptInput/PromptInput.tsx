@@ -889,12 +889,12 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
             : "warn";
   const meterColor =
     meterLevel === "ok"
-      ? "#10b981"
+      ? "var(--fancy-p-success-500,#10b981)"
       : meterLevel === "caution"
-        ? "#f59e0b"
+        ? "var(--fancy-p-warning-500,#f59e0b)"
         : meterLevel === "warn"
-          ? "#ef4444"
-          : "#a1a1aa";
+          ? "var(--fancy-p-danger-500,#ef4444)"
+          : "var(--fancy-p-neutral-400,#a1a1aa)";
 
   const filteredCmds = useMemo(
     () =>
@@ -1510,7 +1510,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                   >
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: colors[m.kind] ?? "#71717a" }}
+                      style={{ backgroundColor: colors[m.kind] ?? "var(--fancy-p-neutral-500,#71717a)" }}
                     />
                     {/* Truncated, so `title` carries the whole name for a hover;
                         the text itself is still whole for a screen reader. */}
@@ -1641,10 +1641,11 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
               <Tooltip content={stopLabel}>
                 <Button
                   type="button"
+                  // No intent tone is neutral, so the zinc fill reads its tokens here.
                   color="zinc"
                   size="sm"
                   icon="square"
-                  className="shrink-0"
+                  className="shrink-0 bg-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))] border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] hover:bg-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:bg-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:border-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))] dark:hover:bg-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))]"
                   data-react-fancy-prompt-input-stop=""
                   aria-label={stopLabel}
                   onClick={() => onStop?.()}

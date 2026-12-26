@@ -10,6 +10,7 @@ import type { FileBrowserNodeProps } from "./FileBrowser.types";
 // public API).
 // ---------------------------------------------------------------------------
 
+/** A file type's own mark: data, so these stay literal whatever the theme. */
 const EXT_COLORS: Record<string, string> = {
   ts: "#3178c6",
   tsx: "#3178c6",
@@ -25,8 +26,12 @@ const EXT_COLORS: Record<string, string> = {
   yml: "#cb171e",
 };
 
+/** Icons that name no file type follow the theme; unset, each is the hex it always was. */
+const PLAIN_FILE_COLOR = "var(--fancy-p-neutral-500,#71717a)";
+const FOLDER_COLOR = "var(--fancy-p-warning-400,#fbbf24)";
+
 function FileIcon({ ext }: { ext?: string }) {
-  const color = (ext && EXT_COLORS[ext.toLowerCase()]) || "#71717a";
+  const color = (ext && EXT_COLORS[ext.toLowerCase()]) || PLAIN_FILE_COLOR;
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
       <path d="M4 1h5.5L13 4.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z" stroke={color} strokeWidth="1.2" />
@@ -39,14 +44,14 @@ function FolderIcon({ open }: { open: boolean }) {
   if (open) {
     return (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-        <path d="M1.5 3.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V5H2.5V3.5z" fill="#fbbf24" />
-        <path d="M1 6h13l-1.5 7.5H2.5L1 6z" fill="#fbbf24" opacity="0.7" />
+        <path d="M1.5 3.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1V5H2.5V3.5z" fill={FOLDER_COLOR} />
+        <path d="M1 6h13l-1.5 7.5H2.5L1 6z" fill={FOLDER_COLOR} opacity="0.7" />
       </svg>
     );
   }
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
-      <path d="M1.5 3a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1v8a1 1 0 01-1 1H2.5a1 1 0 01-1-1V3z" fill="#fbbf24" />
+      <path d="M1.5 3a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1v8a1 1 0 01-1 1H2.5a1 1 0 01-1-1V3z" fill={FOLDER_COLOR} />
     </svg>
   );
 }

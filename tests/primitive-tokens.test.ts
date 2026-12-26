@@ -87,6 +87,24 @@ function sourceFiles(): string[] {
 const PRIMITIVE_CLASS =
   /([a-z-]+)-\[color:var\(--fancy-p-([a-z]+)-(\d+),var\(--color-([a-z]+)-(\d+)\)\)\](\/\d+)?/g;
 
+/**
+ * State colours drawn in a hue next to their scale's own. The state decides the
+ * scale; the fallback stays the hue painted before, so nothing set still means
+ * nothing changed. `<scale>-<step> <- <hue>`: where it is used. A stale entry fails.
+ */
+const OFF_HUE: Record<string, string> = {
+  "success-500 <- green": "Avatar: online",
+  "success-100 <- green": "CarouselSteps: completed marker",
+  "success-300 <- green": "CarouselSteps: completed marker",
+  "success-400 <- green": "CarouselSteps: completed label",
+  "success-600 <- green": "CarouselSteps: completed label",
+  "success-700 <- green": "CarouselSteps: completed marker",
+  "success-900 <- green": "CarouselSteps: completed marker",
+  "info-400 <- sky": "ActivityLight: recent",
+  "info-500 <- sky": "ActivityLight: recent",
+};
+const offHueKey = (u: Use) => `${u.scale}-${u.shade} <- ${u.hue}`;
+
 interface Use {
   cls: string;
   prop: string;
@@ -138,11 +156,16 @@ describe("primitive token classes in the components", () => {
     for (const u of uses()) {
       const scale = PRIMITIVE_SCALES[u.scale as keyof typeof PRIMITIVE_SCALES];
       if (!scale) wrong.push(`${u.cls}: unknown scale ${u.scale}`);
-      else if (scale.hue !== u.hue) wrong.push(`${u.cls}: ${u.scale} is ${scale.hue}, fallback is ${u.hue}`);
+      else if (scale.hue !== u.hue && !(offHueKey(u) in OFF_HUE)) wrong.push(`${u.cls}: ${u.scale} is ${scale.hue}, fallback is ${u.hue}`);
       if (!(PRIMITIVE_SHADES as readonly number[]).includes(u.shade)) wrong.push(`${u.cls}: unknown step ${u.shade}`);
       if (u.shade !== u.fallbackShade) wrong.push(`${u.cls}: step ${u.shade} falls back to ${u.fallbackShade}`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it("every off-hue entry is still used", () => {
+    const used = new Set(uses().map(offHueKey));
+    expect(Object.keys(OFF_HUE).filter((k) => !used.has(k))).toEqual([]);
   });
 
   it("each is a class Tailwind generates", async () => {

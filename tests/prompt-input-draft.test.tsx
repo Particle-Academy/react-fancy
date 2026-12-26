@@ -484,6 +484,8 @@ describe("PromptInput — a programmatic restore is not an edit", () => {
  * A seventh, in 6.19.1: the violet send Button moved from violet-500 / dark
  * violet-600 to violet-600 / dark violet-700, hover a step darker (Button's own
  * fix: white on violet-500 is 4.40:1, under AA); class strings only.
+ * An eighth: the budget meter's colours read `--fancy-p-*` tokens with the same
+ * hex as the fallback; inline styles only.
  * Icon SVGs are stripped: the
  * icon set loads asynchronously, so whether one has arrived depends on test
  * order, not on this component.

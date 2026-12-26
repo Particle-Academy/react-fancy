@@ -11,6 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The last fixed interface colours read `--fancy-p-*` tokens.** Each falls back
+  to the exact colour it painted, in light and dark:
+  - `FileBrowser` and `TreeNav`: the folder icon (`warning-400`) and the icon of
+    a file with no known type (`neutral-500`). File-type marks (TypeScript blue,
+    JS yellow, ...) are data and stay fixed.
+  - `PromptInput`: the budget meter (`success-500`, `warning-500`, `danger-500`,
+    `neutral-400`), the Stop button (`neutral-500` / `neutral-600`) and the dot of
+    a mention whose kind has no colour (`neutral-500`).
+  - `Avatar`: the online dot (`success-500`). `Carousel`: a completed wizard step
+    (`success-*`). `ActivityLight`: `recent` (`info-500` / `info-400`).
+  - `Toast.Stack`: the "+N" badge in light mode (`--fancy-surface-muted`,
+    `--fancy-text-soft`); dark already did.
+
+  **Nothing to do:** with no token set, every colour is unchanged. If your app
+  already sets `--fancy-p-*` tokens, these places now follow them too, so look at
+  them once after upgrading.
+
 ## [6.33.3] - 2026-12-24
 
 ### Fixed

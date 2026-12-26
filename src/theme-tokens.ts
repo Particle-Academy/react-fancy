@@ -221,7 +221,10 @@ export type ShapeTokenRole = keyof typeof SHAPE_TOKENS;
  * modes, because the component's own `dark:` class already picks the step.
  *
  * Only these six scales are tokens. Any other hue in component source is the
- * host's choice (`color="rose"`) or encodes data, and stays literal.
+ * host's choice (`color="rose"`) or encodes data, and stays literal. A few state
+ * colours were drawn in a neighbouring hue (green for success, sky for info):
+ * they read the scale their state belongs to and fall back to the hue they
+ * always painted. `tests/primitive-tokens.test.ts` lists every one.
  */
 export const PRIMITIVE_SCALES = {
   neutral: { hue: "zinc", description: "Greys: text, surfaces, borders and dividers." },

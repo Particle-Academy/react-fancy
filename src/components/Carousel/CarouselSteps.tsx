@@ -27,7 +27,7 @@ export const CarouselSteps = forwardRef<HTMLDivElement, CarouselStepsProps>(
                 className={cn(
                   "flex items-center gap-1.5 text-sm font-medium transition-colors",
                   isActive && "text-[color:var(--fancy-p-info-600,var(--color-blue-600))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))]",
-                  isCompleted && "text-green-600 dark:text-green-400",
+                  isCompleted && "text-[color:var(--fancy-p-success-600,var(--color-green-600))] dark:text-[color:var(--fancy-p-success-400,var(--color-green-400))]",
                   !isActive && !isCompleted && "text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]",
                 )}
                 aria-label={name || `Step ${i + 1}`}
@@ -37,7 +37,7 @@ export const CarouselSteps = forwardRef<HTMLDivElement, CarouselStepsProps>(
                   className={cn(
                     "flex h-6 w-6 items-center justify-center rounded-full text-xs",
                     isActive && "bg-[color:var(--fancy-p-info-100,var(--color-blue-100))] text-[color:var(--fancy-p-info-700,var(--color-blue-700))] dark:bg-[color:var(--fancy-p-info-900,var(--color-blue-900))] dark:text-[color:var(--fancy-p-info-300,var(--color-blue-300))]",
-                    isCompleted && "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
+                    isCompleted && "bg-[color:var(--fancy-p-success-100,var(--color-green-100))] text-[color:var(--fancy-p-success-700,var(--color-green-700))] dark:bg-[color:var(--fancy-p-success-900,var(--color-green-900))] dark:text-[color:var(--fancy-p-success-300,var(--color-green-300))]",
                     !isActive && !isCompleted && "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]",
                   )}
                 >

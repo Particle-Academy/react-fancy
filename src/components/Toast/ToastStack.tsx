@@ -234,8 +234,7 @@ export function ToastStack<T>({
           data-react-fancy-toast-stack-more=""
           size="sm"
           variant="soft"
-          color="zinc"
-          className="absolute -top-2 end-2 z-20 shadow-sm ring-1 ring-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:ring-[color:var(--fancy-border-dark,var(--color-zinc-700))]"
+          className="absolute -top-2 end-2 z-20 bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] shadow-sm ring-1 ring-[color:var(--fancy-border,var(--color-zinc-200))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:ring-[color:var(--fancy-border-dark,var(--color-zinc-700))]"
         >
           +{hidden}
         </Badge>

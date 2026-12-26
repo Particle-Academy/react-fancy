@@ -91,7 +91,7 @@ ActivityLight.displayName = "ActivityLight";
  */
 const LEVEL_CLASS: Record<ActivityLevel, string> = {
   live: "text-[color:var(--fancy-p-success-500,var(--color-emerald-500))] dark:text-[color:var(--fancy-p-success-400,var(--color-emerald-400))]",
-  recent: "text-sky-500 dark:text-sky-400",
+  recent: "text-[color:var(--fancy-p-info-500,var(--color-sky-500))] dark:text-[color:var(--fancy-p-info-400,var(--color-sky-400))]",
   quiet: "text-[color:var(--fancy-text-faint,var(--color-zinc-400))] dark:text-[color:var(--fancy-text-faint-dark,var(--color-zinc-500))]",
   unseen: "text-[color:var(--fancy-p-warning-500,var(--color-amber-500))] dark:text-[color:var(--fancy-p-warning-400,var(--color-amber-400))]",
 };
