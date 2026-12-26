@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A `Badge` with no `color` follows the theme.** It was fixed zinc. It now reads
+  `--fancy-surface-muted`, `--fancy-text-soft` and the `--fancy-p-neutral-*` scale,
+  each with the same zinc as the fallback. `color="zinc"` stays zinc, as your own
+  choice. **What to do:** normally nothing. If you wrote `color="zinc"` only to get
+  the plain badge, remove it and the badge follows your theme.
 - **The last fixed interface colours read `--fancy-p-*` tokens.** Each falls back
   to the exact colour it painted, in light and dark:
   - `FileBrowser` and `TreeNav`: the folder icon (`warning-400`) and the icon of

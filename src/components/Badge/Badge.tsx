@@ -13,6 +13,17 @@ const variantMap: Record<BadgeVariant, typeof badgeSoft> = {
   soft: badgeSoft,
 };
 
+/**
+ * A badge with no `color` is neutral interface colour, so it reads the theme.
+ * `color="zinc"` is the host's own choice and stays zinc. Unset, both look the same.
+ */
+const neutralClasses: Record<BadgeVariant, string> = {
+  solid: "bg-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] text-white dark:bg-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))]",
+  outline: "border border-[color:var(--fancy-p-neutral-300,var(--color-zinc-300))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:border-[color:var(--fancy-p-neutral-600,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
+  soft: "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] text-[color:var(--fancy-text-soft,var(--color-zinc-700))] dark:bg-[color:var(--fancy-p-neutral-900,var(--color-zinc-900))]/30 dark:text-[color:var(--fancy-text-soft-dark,var(--color-zinc-300))]",
+};
+const neutralDot = "bg-[color:var(--fancy-p-neutral-500,var(--color-zinc-500))]";
+
 const sizeClasses: Record<BadgeSize, string> = {
   sm: "text-xs px-1.5 py-0.5",
   md: "text-sm px-2 py-0.5",
@@ -22,7 +33,7 @@ const sizeClasses: Record<BadgeSize, string> = {
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {
-      color = "zinc",
+      color,
       variant = "soft",
       size = "md",
       dot = false,
@@ -39,7 +50,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full font-medium",
           sizeClasses[size],
-          variantMap[variant][color],
+          color ? variantMap[variant][color] : neutralClasses[variant],
           className,
         )}
         {...props}
@@ -48,7 +59,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
           <span
             className={cn(
               "inline-block h-1.5 w-1.5 rounded-full",
-              badgeDot[color],
+              color ? badgeDot[color] : neutralDot,
             )}
           />
         )}
