@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { cn } from "../../utils/cn";
+import { sanitizeComponentHref } from "../../utils/sanitize";
 import type { IndexListProps } from "./IndexList.types";
 
 /**
@@ -27,7 +28,9 @@ export const IndexList = forwardRef<HTMLOListElement, IndexListProps>(
 
     return (
       <ol ref={ref} data-react-fancy-index-list="" className={cn("m-0 list-none p-0", className)} {...props}>
-        {items.map((item, i) => (
+        {items.map((item, i) => {
+          const href = sanitizeComponentHref("IndexList", item.href);
+          return (
           <li
             key={item.id ?? i}
             data-react-fancy-index-row=""
@@ -40,9 +43,9 @@ export const IndexList = forwardRef<HTMLOListElement, IndexListProps>(
             )}
 
             <span data-react-fancy-index-title="" className="min-w-0 flex-1 truncate font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]">
-              {item.href ? (
+              {href ? (
                 <Link
-                  href={item.href}
+                  href={href}
                   className="no-underline after:absolute after:inset-0 after:content-[''] hover:underline"
                 >
                   {item.title}
@@ -62,7 +65,8 @@ export const IndexList = forwardRef<HTMLOListElement, IndexListProps>(
               </span>
             )}
           </li>
-        ))}
+          );
+        })}
       </ol>
     );
   },

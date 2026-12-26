@@ -1,6 +1,7 @@
 import { forwardRef, useId, type ElementType } from "react";
 import { cn } from "../../utils/cn";
 import { fillLabel } from "../../utils/label-template";
+import { sanitizeComponentHref } from "../../utils/sanitize";
 import { formatRelativeTime, toTimestamp } from "../../utils/relative-time";
 import { Button } from "../Button";
 import type { NotificationInboxLabels, NotificationInboxProps } from "./NotificationInbox.types";
@@ -115,6 +116,7 @@ export const NotificationInbox = forwardRef<HTMLElement, NotificationInboxProps>
       ) : (
         <ul role="list" className={cn("divide-y", "divide-[color:var(--fancy-border,var(--color-zinc-200))] dark:divide-[color:var(--fancy-border-dark,var(--color-zinc-700))]")}>
           {items.map((item) => {
+            const href = sanitizeComponentHref("NotificationInbox", item.href);
             const at = toTimestamp(item.time);
             const valid = Number.isFinite(at);
             return (
@@ -171,9 +173,9 @@ export const NotificationInbox = forwardRef<HTMLElement, NotificationInboxProps>
                     >
                       {item.read ? words.read : words.unread}
                     </span>
-                    {item.href && (
+                    {href && (
                       <Link
-                        href={item.href}
+                        href={href}
                         dir="auto"
                         data-react-fancy-notification-inbox-action=""
                         onClick={() => onAction?.(item.id)}

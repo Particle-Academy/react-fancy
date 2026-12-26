@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **`ReasonTag` sources, `NotificationInbox` items and `IndexList` items check
+  their links.** Their `href` usually comes from an agent or a server, and it was
+  rendered as given. They now follow the rule `Button` and `ChatMessage` already
+  have: `http:`, `https:`, `mailto:`, `tel:`, `sms:`, `ftp:`, `blob:` and relative
+  URLs work, and any other scheme renders without a link, with one warning in
+  development. React 19 already refused `javascript:` here.
+  **What to do:** nothing, unless one of these lists links to an app scheme such
+  as `slack:`. That entry now shows without a link.
+
 ## [6.34.0] - 2026-12-26
 
 ### Changed
