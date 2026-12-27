@@ -74,7 +74,11 @@ try {
       await control.focus();
     }
     await move(control); await verify(control, name, example);
-    await control.press("Escape"); assert.equal(await trigger.getAttribute("aria-controls"), null);
+    await control.press("Escape");
+    // Escape is handled by a native document listener; observe React's committed
+    // closed state through the stable trigger, not the now-unmounted search box.
+    await page.waitForFunction((element) => !element.hasAttribute("aria-controls"), await trigger.elementHandle(), { timeout: 2000 });
+    assert.equal(await trigger.getAttribute("aria-controls"), null);
   }
   for (const example of ["Message", "Reply", "Subject", "Editor"]) {
     const control = page.locator(`[data-example="${example}"] ${example === "Editor" ? "[contenteditable]" : example === "Subject" ? "input" : "textarea"}`);
