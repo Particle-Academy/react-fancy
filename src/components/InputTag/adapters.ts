@@ -319,5 +319,10 @@ export function controlledAdapter(opts: {
         uninstall();
       };
     },
-  }, () => opts.anchorRef.current);
+  }, () => {
+    const element = opts.anchorRef.current;
+    if (!element) return null;
+    const editable = element.getAttribute("contenteditable")?.toLowerCase();
+    return element.matches("input, textarea") || element.isContentEditable || editable === "" || editable === "true" || editable === "plaintext-only" ? element : null;
+  });
 }

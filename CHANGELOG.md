@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Controlled InputTag adapters leave non-editable anchors untouched.**
+  Accessibility attributes are bound only to an input, textarea or editable
+  anchor itself, with all prior values restored when the picker closes.
+
 - **Picker highlights leave wheel scrolling alone on parent rerenders.**
   Autocomplete, Select, InputTag and PromptInput scroll the active option when
   its highlight or filter changes, without pulling a manually scrolled list

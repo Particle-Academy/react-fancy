@@ -87,12 +87,17 @@ picker or unmounting it restores every attribute's previous value, including
 attributes the application had already set. Each instance's list and options
 have their own ids.
 
+`controlledAdapter` binds these attributes only when `anchorRef` points to the
+input, textarea or contenteditable itself. A non-editable anchor wrapper is
+left untouched, even if it contains an editor. In that case the host sets the
+editable's accessibility attributes, as it does for a custom adapter.
+
 A custom adapter's editable must set its own combobox or textbox attributes,
 including its name and its relationships to the picker's list and active option.
 The picker does not infer a custom adapter's element from focus or key events,
 and does not change that element. Its list and options still have names, ids,
 roles and `aria-selected`; an optional adapter element hook would be a separate
-public API, and is not part of this fix.
+public API.
 
 `<InputTag>` is surface-agnostic. The component calls into an adapter for read, write, anchor positioning, and key interception. Four built-in adapters cover the DOM cases:
 

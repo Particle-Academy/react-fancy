@@ -163,7 +163,7 @@ describe("InputTag built-in adapters", () => {
   });
 
   it.each(["input", "textarea", "contenteditable", "controlled", "unlabelled-role"])("binds and restores existing attributes on %s, including a second open and unmount", (kind) => {
-    const element = document.createElement(kind === "input" ? "input" : kind === "textarea" ? "textarea" : "div");
+    const element = document.createElement(kind === "input" || kind === "controlled" ? "input" : kind === "textarea" ? "textarea" : "div");
     document.body.append(element);
     element.setAttribute("aria-label", "Message");
     element.setAttribute("aria-controls", "owned-before");
