@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { act, type ReactElement } from "react";
+import { act, useEffect, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { Modal } from "../src/components/Modal";
 import { Drawer } from "../src/components/Drawer";
@@ -83,4 +83,35 @@ it("a Modal opened from a Modal gives the focus back inside the first one", () =
   expect(document.activeElement?.id).toBe("inner");
   act(() => root.render(both(false)));
   expect(document.activeElement?.id).toBe("opener");
+});
+
+it("an app that moves the focus itself when the dialog closes keeps its choice", () => {
+  obeyInert();
+  const host = document.createElement("div");
+  document.body.append(host);
+  let close = noop;
+  function App() {
+    const [open, setOpen] = useState(false);
+    const [saved, setSaved] = useState(false);
+    close = () => {
+      setSaved(true);
+      setOpen(false);
+    };
+    useEffect(() => {
+      if (saved) document.getElementById("next")?.focus();
+    }, [saved]);
+    return (
+      <>
+        <button id="opener" onClick={() => setOpen(true)}>open</button>
+        <button id="next">next</button>
+        <Modal open={open} onClose={noop}><button id="inside">inside</button></Modal>
+      </>
+    );
+  }
+  act(() => createRoot(host).render(<App />));
+  act(() => document.getElementById("opener")?.focus());
+  act(() => document.getElementById("opener")?.click());
+  expect(document.activeElement?.id).toBe("inside");
+  act(() => close());
+  expect(document.activeElement?.id).toBe("next");
 });
