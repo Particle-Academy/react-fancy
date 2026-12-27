@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { InputTagAdapter } from "./InputTag";
+import { withAdapterElement } from "./adapter-elements";
 
 /**
  * Built-in DOM adapters. Each one wraps a familiar input element and
@@ -47,7 +48,7 @@ function replaceInValueElement(
 function valueElementAdapter(
   ref: RefObject<HTMLTextAreaElement | HTMLInputElement | null>,
 ): InputTagAdapter {
-  return {
+  return withAdapterElement({
     subscribe(fn) {
       const handler = () => {
         const el = ref.current;
@@ -97,7 +98,7 @@ function valueElementAdapter(
         if (el2) el2.removeEventListener("keydown", fn as EventListener);
       };
     },
-  };
+  }, () => ref.current);
 }
 
 /**
@@ -174,7 +175,7 @@ export function contentEditableAdapter(
     sel.removeAllRanges();
     sel.addRange(range);
   }
-  return {
+  return withAdapterElement({
     subscribe(fn) {
       const handler = () => {
         const el = ref.current;
@@ -253,7 +254,7 @@ export function contentEditableAdapter(
         if (el2) el2.removeEventListener("keydown", fn as EventListener);
       };
     },
-  };
+  }, () => ref.current);
 }
 
 /**
@@ -293,7 +294,7 @@ export function controlledAdapter(opts: {
     return () => el.removeEventListener("keydown", fn);
   };
 
-  return {
+  return withAdapterElement({
     notify(state) {
       listener?.(state);
     },
@@ -318,5 +319,10 @@ export function controlledAdapter(opts: {
         uninstall();
       };
     },
-  };
+  }, () => {
+    const element = opts.anchorRef.current;
+    if (!element) return null;
+    const editable = element.getAttribute("contenteditable")?.toLowerCase();
+    return element.matches("input, textarea") || element.isContentEditable || editable === "" || editable === "true" || editable === "plaintext-only" ? element : null;
+  });
 }

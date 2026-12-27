@@ -12,6 +12,17 @@ export interface AutocompleteOption {
 }
 
 export interface AutocompleteProps {
+  id?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  label?: string;
+  labelHidden?: boolean;
+  description?: string;
+  error?: string;
+  required?: boolean;
+  /** Submit the selected value through a hidden input, never the typed query. */
+  name?: string;
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;

@@ -3,12 +3,15 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { isImeComposing } from "../../utils/ime";
+import { bindListboxControl, useListboxName } from "../../hooks/use-listbox-name";
+import { adapterElement } from "./adapter-elements";
 import { isRtl } from "../../utils/direction";
 
 /**
@@ -178,11 +181,13 @@ export function InputTag({
   // place, so it inherits the surface's `dir`.
   const popRef = useRef<HTMLDivElement | null>(null);
   const [rtl, setRtl] = useState(false);
+  const listId = useId();
 
   // Latest state in refs so key handlers see fresh data without re-registering.
   const stateRef = useRef<InputTagAdapterState>({ text: "", caretIndex: 0 });
   const activeRef = useRef<ActiveTrigger | null>(null);
   const cursorRef = useRef(0);
+  const cursorFromPointer = useRef(false);
   activeRef.current = active;
   cursorRef.current = cursor;
 
@@ -201,9 +206,13 @@ export function InputTag({
   }, [active, triggers, maxItems]);
 
   // Subscribe to text/caret changes.
+  const dismissedState = useRef<InputTagAdapterState | null>(null);
   useEffect(() => {
     return adapter.subscribe((s) => {
       stateRef.current = s;
+      const dismissed = dismissedState.current;
+      if (dismissed && s.text === dismissed.text && s.caretIndex === dismissed.caretIndex) return;
+      dismissedState.current = null;
       const next = detectTrigger(s.text, s.caretIndex, triggerChars);
       setActive((prev) => {
         // Reset cursor when the trigger char or position changes.
@@ -257,10 +266,12 @@ export function InputTag({
       switch (e.key) {
         case "ArrowDown":
           if (visible.length === 0) return false;
+          cursorFromPointer.current = false;
           setCursor((c) => (c + 1) % visible.length);
           return true;
         case "ArrowUp":
           if (visible.length === 0) return false;
+          cursorFromPointer.current = false;
           setCursor((c) => (c - 1 + visible.length) % visible.length);
           return true;
         case "Enter":
@@ -273,6 +284,9 @@ export function InputTag({
           return true;
         }
         case "Escape":
+          // Keyup/focus notifications with the same text and caret must not
+          // immediately rediscover the trigger that the user just dismissed.
+          dismissedState.current = { ...stateRef.current };
           setActive(null);
           return true;
         default:
@@ -285,6 +299,23 @@ export function InputTag({
     if (popRef.current) setRtl(isRtl(popRef.current));
   });
 
+  const listOpen = !!active && !!anchorRect && items.length > 0 && !!triggers[active.char];
+  const activeId = listOpen && cursor >= 0 && cursor < items.length ? `${listId}-option-${cursor}` : undefined;
+  const existingName = active ? triggers[active.char]?.label ?? `Pick a ${active.char === "/" ? "command" : "mention"}` : "";
+  const controlName = useListboxName(() => adapterElement(adapter), listOpen, labelForChar(active?.char ?? "/"));
+  const listName = existingName.trim() ? { "aria-label": existingName } : controlName;
+  useLayoutEffect(() => {
+    const control = adapterElement(adapter);
+    if (listOpen && control) return bindListboxControl(control, listId, activeId);
+  }, [adapter, listOpen, listId, activeId]);
+  useLayoutEffect(() => {
+    if (cursorFromPointer.current) {
+      cursorFromPointer.current = false;
+      return;
+    }
+    if (listOpen) popRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" });
+  }, [listOpen, activeId, active?.char, active?.query]);
+
   if (!active || !anchorRect || items.length === 0) return null;
 
   const cfg = triggers[active.char];
@@ -295,8 +326,9 @@ export function InputTag({
   return (
     <div
       ref={popRef}
+      id={listId}
       role="listbox"
-      aria-label={cfg.label ?? `Pick a ${active.char === "/" ? "command" : "mention"}`}
+      {...listName}
       className={[
         "fixed z-50 w-72 overflow-hidden rounded-md border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
         className ?? "",
@@ -306,7 +338,7 @@ export function InputTag({
       style={{ ...popStyle, ...style }}
     >
       {(cfg.label || active.query) && (
-        <div className="flex items-center justify-between border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
+        <div role="presentation" aria-hidden="true" className="flex items-center justify-between border-b border-[color:var(--fancy-p-neutral-100,var(--color-zinc-100))] bg-[color:var(--fancy-p-neutral-50,var(--color-zinc-50))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-p-neutral-800,var(--color-zinc-800))] dark:bg-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]">
           <span>{cfg.label ?? labelForChar(active.char)}</span>
           {active.query && (
             <span className="font-mono text-[10px] normal-case tracking-normal text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
@@ -316,7 +348,7 @@ export function InputTag({
           )}
         </div>
       )}
-      <ul className="max-h-60 overflow-y-auto">
+      <ul role="presentation" className="max-h-60 overflow-y-auto">
         {items.map((item, i) => {
           const renderer = cfg.render ?? ((it: unknown) => <span>{defaultKeyOf(it)}</span>);
           const active2 = i === cursor;
@@ -324,13 +356,14 @@ export function InputTag({
           return (
             <li
               key={key}
+              id={`${listId}-option-${i}`}
               role="option"
               aria-selected={active2}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pickItem(item);
               }}
-              onMouseEnter={() => setCursor(i)}
+              onMouseEnter={() => { cursorFromPointer.current = true; setCursor(i); }}
               className={[
                 "cursor-pointer px-2 py-1.5 text-[12px]",
                 active2

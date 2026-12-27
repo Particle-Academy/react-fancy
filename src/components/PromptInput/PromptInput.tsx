@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useId,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -14,6 +15,7 @@ import {
 } from "react";
 import { cn } from "../../utils/cn";
 import { isImeComposing } from "../../utils/ime";
+import { bindListboxControl, useListboxName } from "../../hooks/use-listbox-name";
 import { visuallyHidden } from "../../utils/visually-hidden";
 import { fillLabel } from "../../utils/label-template";
 import {
@@ -966,16 +968,32 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
    * turn, and the list would crawl by itself.
    */
   const menuListRef = useRef<HTMLUListElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const listOpen = !!picker && items.length > 0;
+  const activeId = listOpen && picker && picker.cursor >= 0 && picker.cursor < items.length ? `${listId}-option-${picker.cursor}` : undefined;
+  const getControl = () => inline ? surfaceRef.current?.querySelector<HTMLElement>('[data-react-fancy-composer-input]') ?? null : taRef.current;
+  const controlName = useListboxName(() => {
+    const control = getControl();
+    const labelled = control?.hasAttribute("aria-label") || control?.hasAttribute("aria-labelledby") || (control as HTMLTextAreaElement | null)?.labels?.length;
+    return labelled ? control : rest["aria-label"] || rest["aria-labelledby"] ? surfaceRef.current : control;
+  }, listOpen, resolvedPlaceholder);
+  const existingName = picker?.kind === "cmd" ? "Commands" : picker?.kind === "trigger" ? activeTrigger?.label ?? picker.char : "Mentions";
+  const listName = existingName?.trim() ? { "aria-label": existingName } : controlName;
+  useLayoutEffect(() => {
+    const control = inline ? surfaceRef.current?.querySelector<HTMLElement>('[data-react-fancy-composer-input]') : taRef.current;
+    if (listOpen && control) return bindListboxControl(control, listId, activeId);
+  }, [inline, listOpen, listId, activeId]);
   const cursorFromPointer = useRef(false);
   useLayoutEffect(() => {
     if (cursorFromPointer.current) {
       cursorFromPointer.current = false;
       return;
     }
-    if (!picker) return;
+    if (!listOpen || !activeId) return;
     const active = menuListRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     active?.scrollIntoView?.({ block: "nearest" });
-  }, [picker, items]);
+  }, [listOpen, activeId, picker?.kind, picker?.char, picker?.query]);
 
   useEffect(() => {
     const ta = taRef.current;
@@ -1281,6 +1299,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       // clobbered from outside, and so a missing one fails loudly here rather
       // than at a consumer's selector. `className` is merged below instead.
       {...rest}
+      ref={surfaceRef}
       // The component had no root handle at all, so an agent reading the
       // composer had to guess at classes. The drag state is on it too: a bridge
       // that wants to know whether a drop is in flight should not have to infer
@@ -1426,8 +1445,9 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                 path) otherwise gave this scroller a horizontal scrollbar. */}
             <ul
               ref={menuListRef}
+              id={listId}
               role="listbox"
-              aria-label={picker.kind === "cmd" ? "Commands" : picker.kind === "trigger" ? (activeTrigger?.label ?? picker.char) : "Mentions"}
+              {...listName}
               className="max-h-56 overflow-y-auto"
             >
               {items.map((item, i) => {
@@ -1441,6 +1461,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                   return (
                     <li
                       key={c.name}
+                      id={`${listId}-option-${i}`}
                       role="option"
                       aria-selected={active}
                       data-react-fancy-prompt-input-menu-item={c.name}
@@ -1467,6 +1488,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                   return (
                     <li
                       key={t.id}
+                      id={`${listId}-option-${i}`}
                       role="option"
                       aria-selected={active}
                       data-react-fancy-prompt-input-menu-item={t.id}
@@ -1494,6 +1516,7 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
                 return (
                   <li
                     key={m.id}
+                    id={`${listId}-option-${i}`}
                     role="option"
                     aria-selected={active}
                     data-react-fancy-prompt-input-menu-item={m.id}

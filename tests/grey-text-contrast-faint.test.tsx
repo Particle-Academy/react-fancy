@@ -64,7 +64,7 @@ describe("placeholders", () => {
   it("Select search box (on its zinc-100 / zinc-800 fill)", () => {
     const { host } = mount(<Select variant="listbox" searchable list={["Apple"]} />);
     click(host.querySelector("button"));
-    const search = document.querySelector('[role="listbox"] input');
+    const search = document.querySelector(`input[aria-controls="${host.querySelector("button")!.getAttribute("aria-controls")}"]`);
     expect(search).not.toBeNull();
     expectContrast("Select search placeholder", fg(search, "placeholder"), surface(search), AA);
   });

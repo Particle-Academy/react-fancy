@@ -13,6 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`Autocomplete` takes the field and form props the other inputs have.**
+  - `id`, `aria-label`, `aria-labelledby` and `aria-describedby` go to the input;
+    `label`, `labelHidden`, `description`, `error` and `required` wrap it in a
+    `Field`, as `Select` does.
+  - `name` submits the selected value, never the typed text. Once the text is
+    edited it submits an empty value, until an option is chosen or the text is put
+    back. A disabled or view-mode field submits nothing.
+  - `required` blocks an empty field only. Text typed without choosing an option
+    passes the browser's check and submits an empty value, so **check it on the
+    server**.
+  - Without these props, the markup is unchanged.
 - **`returnFocusTo` on `Modal` and `Drawer`.** A function that returns the element
   to focus on close when the opener cannot take the focus back, for example because
   the save it triggered removed it. Optional; without it nothing changes.
@@ -25,6 +36,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that refocuses the opener itself can go.
 - **A `keepMounted` `Modal` or viewport `Drawer` moves the focus in when it
   opens.** It tried while the panel was still hidden, which a browser ignores.
+- **`Autocomplete` shows the label of its value and follows the app.** A
+  preselected `value` showed the raw value, and a `value` changed by the app did
+  not update the text. The label is also filled in when its option loads later. It
+  never replaces text someone is typing, and a value without an option still shows
+  as it is. If you pass a constant `value`, the text now returns to it after a
+  selection.
+- **Open lists have names and tell assistive tech which option is active.** This
+  covers `Autocomplete`, `Select variant="listbox"`, `InputTag` and `PromptInput`.
+  The active option scrolls into view, and the search field in a `Select` has a
+  name. `Autocomplete` names its list after the input's own name, its label or its
+  placeholder, else "Suggestions". Lists that already had a name keep it.
+  - **What to check:** a `Select` with a search or create field is now a
+    `role="dialog"` holding the field and an inner `role="listbox"`. Update a test
+    or style that looks for the field, or the popup itself, under
+    `[role="listbox"]`. Classes and `data-*` handles have not moved.
+  - "Loading" and "no results" are now a `role="status"` instead of an empty
+    list.
+  - `InputTag`'s built-in adapters set these attributes on the text field while the
+    list is open and restore them after. A custom adapter sets its own; see
+    `docs/InputTag.md`.
+- **`InputTag` stays closed after Escape.** Releasing the key opened it again. It
+  now opens again only when the text or the caret changes.
 
 ## [6.34.1] - 2026-12-26
 

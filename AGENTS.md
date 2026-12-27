@@ -25,6 +25,16 @@ npm install @particle-academy/react-fancy
   import "@particle-academy/react-fancy/styles.css";
   ```
 
+## Autocomplete forms
+
+Autocomplete can use `label` (or `aria-label` / `aria-labelledby`) and
+`description` / `error` through Field. Set `name` to submit its selected value,
+not the typed query. Editing empties that hidden value until selection or an
+exact return to the cached selected label. `required` checks visible text only:
+unselected text may pass native validation while submitting an empty value, so
+validate the selection on the server. Disabled and view-mode controls submit
+nothing. See [Autocomplete](./docs/Autocomplete.md).
+
 ## Find it on the Fancy MCP server
 
 The catalog server is `https://ui.particle.academy/mcp` (streamable HTTP, no API
