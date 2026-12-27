@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../../utils/cn";
 import { isImeComposing } from "../../../utils/ime";
 import { Field } from "../Field";
@@ -335,6 +335,9 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
 
     const hasOptions = filtered.length > 0;
     const activeId = open && hasOptions && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined;
+    useLayoutEffect(() => {
+      if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
+    }, [open, activeId]);
 
     // Exact-match check to decide whether to show the "Create X" row
     const canCreate =
@@ -529,7 +532,6 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                 <button
                   key={option.value as string}
                   id={`${listId}-option-${i}`}
-                  ref={i === activeIndex ? (node) => node?.scrollIntoView?.({ block: "nearest" }) : undefined}
                   type="button"
                   role="option"
                   aria-selected={selected}

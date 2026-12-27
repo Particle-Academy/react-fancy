@@ -115,6 +115,27 @@ try {
   await verify(first, "Pick a command", "two-message");
   await verify(second, "Pick a command", "two-reply");
   assert.notEqual(await first.getAttribute("aria-controls"), await second.getAttribute("aria-controls"));
+  await first.fill(""); await second.fill("");
+  for (const example of ["auto-city", "select-city", "Message", "prompt"]) {
+    const control = page.locator(`[data-example="${example}"] ${example === "select-city" ? "[data-react-fancy-select]" : example === "auto-city" ? "input" : "textarea"}`);
+    if (example === "select-city") await control.click();
+    else if (example === "auto-city") await control.focus();
+    else await control.fill("/");
+    await control.press("ArrowDown"); await control.press("ArrowDown");
+    const listId = await control.getAttribute("aria-controls");
+    const list = page.locator(`[id="${listId}"]`);
+    await list.hover();
+    const tick = await page.locator("main").getAttribute("data-tick");
+    await page.mouse.wheel(0, 600);
+    // Wait for three actual parent renders, not a fixed sleep. Fresh option
+    // arrays must not pull a wheel-scrolled list back to its active option.
+    await page.waitForFunction((tick) => Number(document.querySelector("main").dataset.tick) >= Number(tick) + 3, tick, { timeout: 2000 });
+    const scrollTop = await list.evaluate((element) => element.scrollTop);
+    assert.ok(scrollTop >= 500, `${example}: wheel position survives parent rerenders (got ${scrollTop})`);
+    result.checks.push({ example: `${example}-wheel`, scrollTop, parentRenders: 3 });
+    await control.press("Escape");
+    await page.waitForFunction((element) => !element.hasAttribute("aria-controls"), await control.elementHandle(), { timeout: 2000 });
+  }
   assert.deepEqual(result.errors, []);
 } finally {
   await browser?.close();

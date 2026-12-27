@@ -990,10 +990,10 @@ export const PromptInput = forwardRef<PromptInputHandle, PromptInputProps>(funct
       cursorFromPointer.current = false;
       return;
     }
-    if (!picker) return;
+    if (!listOpen || !activeId) return;
     const active = menuListRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     active?.scrollIntoView?.({ block: "nearest" });
-  }, [picker, items]);
+  }, [listOpen, activeId, picker?.kind, picker?.char, picker?.query]);
 
   useEffect(() => {
     const ta = taRef.current;

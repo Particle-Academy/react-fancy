@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Picker highlights leave wheel scrolling alone on parent rerenders.**
+  Autocomplete, Select, InputTag and PromptInput scroll the active option when
+  its highlight or filter changes, without pulling a manually scrolled list
+  back when an app supplies fresh option arrays on an unrelated render.
+
 - **InputTag stays closed after Escape.** Keyup and focus notifications with
   unchanged text and caret no longer reopen a dismissed picker. A real edit or
   caret move resumes trigger detection for input, textarea and contenteditable

@@ -314,7 +314,7 @@ export function InputTag({
       return;
     }
     if (listOpen) popRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" });
-  }, [listOpen, cursor, items]);
+  }, [listOpen, activeId, active?.char, active?.query]);
 
   if (!active || !anchorRect || items.length === 0) return null;
 

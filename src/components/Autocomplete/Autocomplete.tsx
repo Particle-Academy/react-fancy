@@ -71,6 +71,9 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
 
     const hasOptions = !loading && filtered.length > 0;
     const activeId = open && hasOptions && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined;
+    useLayoutEffect(() => {
+      if (activeId) listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest" });
+    }, [open, activeId]);
 
     const select = useCallback(
       (val: string) => {
@@ -214,7 +217,6 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                   <button
                     key={option.value}
                     id={`${listId}-option-${i}`}
-                    ref={i === activeIndex ? (node) => node?.scrollIntoView?.({ block: "nearest" }) : undefined}
                     type="button"
                     role="option"
                     aria-selected={i === activeIndex}
