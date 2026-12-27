@@ -30,11 +30,11 @@ export function ModalHeader({ children, className, closeLabel = "Close" }: Modal
     <div
       data-react-fancy-modal-header=""
       className={cn(
-        "flex items-center justify-between border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-modal-header-bg,transparent)] px-6 py-4 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-modal-header-bg-dark,transparent)]",
+        "flex items-center justify-between gap-3 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-modal-header-bg,transparent)] px-6 py-4 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-modal-header-bg-dark,transparent)]",
         className,
       )}
     >
-      <div id={titleId} data-react-fancy-modal-title="" className="min-w-0 flex-1 [overflow-wrap:anywhere] whitespace-normal [&_*]:whitespace-normal! text-lg font-semibold text-[color:var(--fancy-modal-header-text,var(--fancy-text,var(--color-zinc-900)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-dark,var(--color-zinc-100)))]">{children}</div>
+      <div id={titleId} data-react-fancy-modal-title="" className="min-w-0 break-words text-lg font-semibold text-[color:var(--fancy-modal-header-text,var(--fancy-text,var(--color-zinc-900)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-dark,var(--color-zinc-100)))]">{children}</div>
       <button
         type="button"
         onClick={close}

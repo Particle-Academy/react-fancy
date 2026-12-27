@@ -69,9 +69,9 @@ export function MobileMenuFlyout({
             )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-4 py-3 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
+            <div className="flex items-center justify-between gap-3 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-4 py-3 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
               {title && (
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere] whitespace-normal [&_*]:whitespace-normal! text-sm font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]">
+                <span className="min-w-0 break-words text-sm font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]">
                   {title}
                 </span>
               )}

@@ -18,11 +18,11 @@ export function DrawerHeader({ children, closable = true, className, closeLabel 
     <div
       data-react-fancy-drawer-header=""
       className={cn(
-        "flex shrink-0 items-center justify-between border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-4 py-3 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
+        "flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--fancy-border,var(--color-zinc-200))] px-4 py-3 dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]",
         className,
       )}
     >
-      <div id={titleId} data-react-fancy-drawer-title="" className="min-w-0 flex-1 [overflow-wrap:anywhere] whitespace-normal [&_*]:whitespace-normal! text-sm font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]">{children}</div>
+      <div id={titleId} data-react-fancy-drawer-title="" className="min-w-0 break-words text-sm font-semibold text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))]">{children}</div>
       {closable ? (
         <button
           type="button"

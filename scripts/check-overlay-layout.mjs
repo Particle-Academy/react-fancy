@@ -1,7 +1,9 @@
-/** Finite layout checks using installed Tailwind and a provided Chromium. */
+/** Finite layout checks using installed Tailwind and a provided Chromium.
+ * Requires the v6.35.0 commit locally for the short-title layout comparison. */
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -26,7 +28,9 @@ try {
       else if (/\.tsx?$/.test(entry.name)) {
         const source = ts.createSourceFile(path, await readFile(path, "utf8"), ts.ScriptTarget.Latest, true);
         function visit(node) {
-          if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) for (const token of node.text.split(/\s+/)) if (token) candidates.add(token);
+          if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || [ts.SyntaxKind.TemplateHead, ts.SyntaxKind.TemplateMiddle, ts.SyntaxKind.TemplateTail].includes(node.kind)) {
+            for (const token of node.text.split(/\s+/)) if (token) candidates.add(token);
+          }
           ts.forEachChild(node, visit);
         }
         visit(source);
@@ -44,12 +48,19 @@ try {
   });
   const css = compiler.build([...candidates]);
   await build({ entryPoints: [join(root, "tests/browser/overlay-layout.fixture.tsx")], outfile: join(temp, "fixture.js"), bundle: true, platform: "browser", format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+  const releaseCommit = "69434d574ba627edaccb86a684efc9fb97b80a46";
+  const releaseHeaders = new Map([
+    "src/components/Modal/ModalHeader.tsx", "src/components/Drawer/DrawerHeader.tsx", "src/components/MobileMenu/MobileMenuFlyout.tsx",
+  ].map((name) => [resolve(root, name), { contents: execFileSync("git", ["show", `${releaseCommit}:${name}`], { cwd: root, encoding: "utf8" }), loader: "tsx", resolveDir: dirname(resolve(root, name)) }]));
+  await build({ entryPoints: [join(root, "tests/browser/overlay-layout.fixture.tsx")], outfile: join(temp, "release.js"), bundle: true, platform: "browser", format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent", plugins: [{ name: "release-headers", setup(bundler) { bundler.onLoad({ filter: /(ModalHeader|DrawerHeader|MobileMenuFlyout)\.tsx$/ }, ({ path }) => releaseHeaders.get(resolve(path))); } }] });
   const bundle = await readFile(join(temp, "fixture.js"));
+  const releaseBundle = await readFile(join(temp, "release.js"));
   server = createServer((req, res) => {
     if (req.url === "/fixture.js") { res.setHeader("Content-Type", "text/javascript"); res.end(bundle); }
+    else if (req.url === "/release.js") { res.setHeader("Content-Type", "text/javascript"); res.end(releaseBundle); }
     else if (req.url === "/fixture.css") { res.setHeader("Content-Type", "text/css"); res.end(css); }
     else if (req.url === "/favicon.ico") { res.writeHead(204); res.end(); }
-    else { res.setHeader("Content-Type", "text/html"); res.end('<!doctype html><html lang="en"><meta charset="utf-8"><title>Overlay layout</title><link rel="stylesheet" href="/fixture.css"><div id="app"></div><script type="module" src="/fixture.js"></script></html>'); }
+    else { res.setHeader("Content-Type", "text/html"); res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Overlay layout</title><link rel="stylesheet" href="/fixture.css"><div id="app"></div><script type="module" src="/${new URL(req.url, "http://localhost").searchParams.has("release") ? "release" : "fixture"}.js"></script></html>`); }
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   const address = `http://127.0.0.1:${server.address().port}`;
@@ -107,20 +118,50 @@ try {
       assert.ok(b.x >= 3.5 && b.right <= width - 3.5 && b.y >= 3.5 && b.bottom <= 796.5);
       return { ...proof, finalSide, expected, actual };
     });
-    for (const kind of ["Modal", "Drawer", "MobileMenu"]) for (const nowrap of [false, true]) await check({ kind, width, nowrap }, async (save) => {
-      await page.goto(`${address}/?${new URLSearchParams({ mode: kind, nowrap: String(nowrap) })}`);
+    for (const kind of ["Modal", "Drawer", "MobileMenu"]) for (const titleCase of ["plain", "word", "nowrap", "truncate", "badge", "short"]) await check({ kind, width, titleCase }, async (save) => {
       const selector = kind === "Modal" ? "[data-react-fancy-modal-title]" : kind === "Drawer" ? "[data-react-fancy-drawer-title]" : "[data-react-fancy-mobile-menu-flyout] > div > div > span";
-      await settled(selector);
-      const proof = await page.locator(selector).evaluate((title) => {
+      const measure = () => page.locator(selector).evaluate((title) => {
         const header = title.parentElement, panel = header.parentElement, button = header.querySelector("button");
         const rect = (element) => { const r = element.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
-        return { title: rect(title), panel: rect(panel), button: rect(button), headerDisplay: getComputedStyle(header).display, shrink: getComputedStyle(button).flexShrink, scrollWidth: title.scrollWidth, clientWidth: title.clientWidth, whiteSpace: getComputedStyle(title.firstElementChild ?? title).whiteSpace };
+        const child = title.querySelector("[data-title-child]");
+        const badge = title.querySelector("[data-title-badge]");
+        const reference = document.querySelector("[data-natural-badge]");
+        const range = document.createRange(); range.selectNodeContents(child ?? title);
+        return { title: rect(title), panel: rect(panel), button: rect(button), textX: range.getBoundingClientRect().x, headerDisplay: getComputedStyle(header).display, gap: Number.parseFloat(getComputedStyle(header).columnGap), shrink: getComputedStyle(button).flexShrink, scrollWidth: title.scrollWidth, clientWidth: title.clientWidth, child: child && { ...rect(child), whiteSpace: getComputedStyle(child).whiteSpace, overflow: getComputedStyle(child).overflow, ellipsis: getComputedStyle(child).textOverflow, lineHeight: Number.parseFloat(getComputedStyle(child).lineHeight), clientWidth: child.clientWidth, scrollWidth: child.scrollWidth }, badge: badge && rect(badge), naturalBadge: rect(reference) };
       });
+      let release;
+      if (titleCase === "short") {
+        await page.goto(`${address}/?${new URLSearchParams({ mode: kind, title: titleCase, release: "true" })}`);
+        await settled(selector); release = await measure();
+      }
+      await page.goto(`${address}/?${new URLSearchParams({ mode: kind, title: titleCase })}`);
+      await settled(selector);
+      const proof = await measure();
+      if (release) proof.release = { commit: releaseCommit, titleX: release.title.x, textX: release.textX, buttonX: release.button.x, titleWidth: release.title.width, panelWidth: release.panel.width };
       save(proof);
       assert.equal(proof.headerDisplay, "flex", "real Tailwind flex utility is applied");
-      assert.equal(proof.shrink, "0"); assert.equal(proof.whiteSpace, "normal");
-      assert.ok(proof.scrollWidth <= proof.clientWidth + 1, "title wraps instead of overflowing");
-      assert.ok(proof.title.height > 30, "the long title uses multiple lines");
+      const panelWidth = kind === "Modal" ? Math.min(384, width - 32) : kind === "Drawer" ? Math.min(256, width * 0.9) : Math.min(288, width * 0.8);
+      assert.ok(Math.abs(proof.panel.width - panelWidth) < 0.5, "real preset and viewport width utilities are applied");
+      if (titleCase === "plain" || titleCase === "word") {
+        assert.ok(proof.scrollWidth <= proof.clientWidth + 1, "plain title wraps instead of overflowing");
+        assert.ok(proof.title.height > 30, "the long title uses multiple lines");
+      } else if (titleCase === "nowrap" || titleCase === "truncate") {
+        assert.equal(proof.child.whiteSpace, "nowrap", "consumer nowrap is preserved");
+        assert.ok(proof.child.height <= proof.child.lineHeight + 0.5, "consumer title stays on one line");
+        if (titleCase === "truncate") {
+          assert.equal(proof.child.ellipsis, "ellipsis"); assert.equal(proof.child.overflow, "hidden");
+          assert.ok(proof.child.scrollWidth > proof.child.clientWidth, "the ellipsis clips overflowing text");
+        }
+      } else if (titleCase === "badge") {
+        assert.ok(Math.abs(proof.badge.width - proof.naturalBadge.width) < 0.5, "Badge keeps its natural width");
+        assert.ok(Math.abs(proof.badge.height - proof.naturalBadge.height) < 0.5, "Badge stays on one line");
+      } else if (release) {
+        assert.equal(proof.title.x, release.title.x, "short title x matches v6.35.0");
+        assert.equal(proof.textX, release.textX, "consumer-aligned short text x matches v6.35.0");
+        assert.equal(proof.button.x, release.button.x, "short-title close button x matches v6.35.0");
+        assert.equal(proof.title.width, release.title.width, "short title retains its intrinsic width");
+      }
+      assert.equal(proof.shrink, "0"); assert.equal(proof.gap, 12);
       assert.ok(proof.button.right <= proof.panel.right + 0.5 && proof.button.x >= proof.panel.x - 0.5, "close button stays inside panel");
       assert.ok(Math.abs(proof.button.width - ({ Modal: 28, Drawer: 26, MobileMenu: 32 }[kind])) < 0.5, "close button keeps its intended size");
       await page.locator(selector).locator("..").locator("button").click();

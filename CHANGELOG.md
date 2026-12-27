@@ -18,8 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alignments and RTL, with clearance from rounded corners. Centered tooltips
   retain their existing alignment. No consumer action is required.
 - **Long dialog and mobile-menu titles keep their close button inside the panel.**
-  Modal, Drawer and MobileMenu.Flyout titles wrap long words and no-wrap children,
-  while close buttons retain their size. No consumer action is required.
+  Modal, Drawer and MobileMenu.Flyout wrap plain long titles and unbroken words,
+  with a gap before the full-size close button. Consumer truncation, nowrap and
+  composed title layouts are preserved. No consumer action is required.
 
 ## [6.35.0] - 2026-12-27
 
