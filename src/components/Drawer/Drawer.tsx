@@ -106,10 +106,17 @@ function DrawerRoot({
     exitClass: EXIT[side],
   });
 
+  // A viewport drawer is modal: while open, everything outside its ancestor
+  // chain is inert. A container-attached drawer is a panel and leaves the page alone.
+  // Before the focus trap: closing must end this first, or the opener is still
+  // inert when the trap gives it the focus back; see useDialogFocusTrap.
+  const [frameNode, setFrameNode] = useState<HTMLDivElement | null>(null);
+  useInertOutside(frameNode, open && isViewport);
+
   // A container-attached drawer is a panel, not a dialog — trapping focus in it
   // would strand keyboard users inside a Card. Only the viewport form is modal.
   // The panel mounts renders after `open` flips; see useDialogFocusTrap.
-  const attachTrap = useDialogFocusTrap(open, isViewport);
+  const attachTrap = useDialogFocusTrap(open, isViewport, mounted);
   const attachPanel = useCallback(
     (node: HTMLDivElement | null) => {
       (animRef as React.MutableRefObject<HTMLElement | null>).current = node;
@@ -126,11 +133,6 @@ function DrawerRoot({
     return () => setHasTitle(false);
   }, []);
   const hostNamed = rest["aria-label"] != null || rest["aria-labelledby"] != null;
-
-  // A viewport drawer is modal: while open, everything outside its ancestor
-  // chain is inert. A container-attached drawer is a panel and leaves the page alone.
-  const [frameNode, setFrameNode] = useState<HTMLDivElement | null>(null);
-  useInertOutside(frameNode, open && isViewport);
 
   const ctx = useMemo(
     () => ({ open, close, side, titleId, registerTitle }),

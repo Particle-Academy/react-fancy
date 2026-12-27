@@ -69,8 +69,14 @@ function ModalRoot({
     exitClass: "fancy-fade-out",
   });
 
+  // While open, everything outside the dialog's ancestor chain is inert.
+  // Before the focus trap: closing must end this first, or the opener is still
+  // inert when the trap gives it the focus back; see useDialogFocusTrap.
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  useInertOutside(frame, open);
+
   // The panel mounts renders after `open` flips; see useDialogFocusTrap.
-  const attachTrap = useDialogFocusTrap(open);
+  const attachTrap = useDialogFocusTrap(open, true, mounted);
   const attachPanel = useCallback(
     (node: HTMLDivElement | null) => {
       (animRef as React.MutableRefObject<HTMLElement | null>).current = node;
@@ -89,10 +95,6 @@ function ModalRoot({
     return () => setHasTitle(false);
   }, []);
   const hostNamed = rest["aria-label"] != null || rest["aria-labelledby"] != null;
-
-  // While open, everything outside the dialog's ancestor chain is inert.
-  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
-  useInertOutside(frame, open);
 
   const ctx = useMemo(() => ({ open, close, titleId, registerTitle }), [open, close, titleId, registerTitle]);
 

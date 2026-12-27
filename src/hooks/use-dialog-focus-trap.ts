@@ -17,10 +17,19 @@ import { useFocusTrap } from "./use-focus-trap";
  * The opener is captured when `open` flips, before the panel exists. Captured at
  * trap time instead it would be whatever the panel autofocused (Command's
  * input), and close would "restore" focus into the dialog that is going away.
+ *
+ * `ready` is false while the panel is in the tree but cannot take focus: a
+ * `keepMounted` panel is still `hidden` and `inert` in the commit where `open`
+ * flips, and a browser ignores `focus()` on it.
+ *
+ * A dialog that also makes the page inert must call `useInertOutside` BEFORE
+ * this hook. React runs effect cleanups in the order the effects were declared,
+ * and a browser ignores `focus()` on an opener that is still inert.
  */
 export function useDialogFocusTrap(
   open: boolean,
   enabled: boolean = true,
+  ready: boolean = true,
 ): (node: HTMLElement | null) => void {
   const ref = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -31,7 +40,7 @@ export function useDialogFocusTrap(
     if (active) opener.current = document.activeElement as HTMLElement | null;
   }, [active]);
 
-  useFocusTrap(ref, active && node !== null, opener);
+  useFocusTrap(ref, active && ready && node !== null, opener);
 
   return useCallback((el: HTMLElement | null) => {
     ref.current = el;

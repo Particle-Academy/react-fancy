@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Closing a `Modal` or a viewport `Drawer` gives the focus back to the button
+  that opened it.** In a browser it fell to `<body>`: the focus was returned
+  while the page behind the dialog was still inert. Nothing to do; a workaround
+  that refocuses the opener itself can go.
+- **A `keepMounted` `Modal` or viewport `Drawer` moves the focus in when it
+  opens.** It tried while the panel was still hidden, which a browser ignores.
+
 ## [6.34.1] - 2026-12-26
 
 ### Security
