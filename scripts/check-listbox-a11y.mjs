@@ -116,6 +116,9 @@ try {
   await verify(second, "Pick a command", "two-reply");
   assert.notEqual(await first.getAttribute("aria-controls"), await second.getAttribute("aria-controls"));
   await first.fill(""); await second.fill("");
+  // Use a fresh page for the parent-render stress control; the name/focus
+  // checks above exercise the ordinary fixture without a background timer.
+  await page.goto(`http://127.0.0.1:${port}/?rerenders=1`);
   for (const example of ["auto-city", "select-city", "Message", "prompt"]) {
     const control = page.locator(`[data-example="${example}"] ${example === "select-city" ? "[data-react-fancy-select]" : example === "auto-city" ? "input" : "textarea"}`);
     if (example === "select-city") await control.click();

@@ -20,6 +20,7 @@ function Tag({ label, editable = false, input = false }: { label: string; editab
 function App() {
   const [tick, setTick] = useState(0);
   useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("rerenders")) return;
     const timer = setInterval(() => setTick((value) => value + 1), 100);
     return () => clearInterval(timer);
   }, []);
