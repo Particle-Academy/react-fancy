@@ -47,6 +47,12 @@ import { Autocomplete } from "@particle-academy/react-fancy";
 
 Matching text in dropdown options is automatically highlighted in bold.
 
+The field displays the selected option's label, or the raw value when there is
+no match. App-driven `value` changes update that display; a late option resolves
+an untouched value without replacing active typing. `onSearch` keeps its initial
+raw-value call and selection-label calls, but display updates caused by the app
+or a late option do not create searches.
+
 The open list uses `aria-labelledby`, then `aria-label`, then the associated
 label, then the placeholder, with `Suggestions` as its final name fallback.
 Without the new Field/form props, the existing markup and selection behavior

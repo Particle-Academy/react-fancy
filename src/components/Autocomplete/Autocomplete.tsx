@@ -47,7 +47,12 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     );
     const resolvedMode = useFieldMode(mode);
     const { showControl, interactive, enterEdit, exitEdit } = useInlineEdit(resolvedMode, disabled);
-    const [query, setQuery] = useState(value);
+    const matchingOption = value ? options.find((option) => option.value === value) : undefined;
+    const selectedText = matchingOption?.label ?? value;
+    const [query, setQuery] = useState(selectedText);
+    // Display synchronization is not a search. Keep the historical raw-value
+    // mount call, then request searches only for edits and explicit selections.
+    const [searchRequest, setSearchRequest] = useState(() => ({ query: value }));
     const [open, setOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -59,13 +64,19 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const inputId = id ?? (hasField ? `${listId}-input` : undefined);
     const [submission, setSubmission] = useState(() => ({
       value,
-      label: options.find((option) => option.value === value)?.label ?? value,
+      label: selectedText,
       edited: false,
     }));
     // A new app-selected value starts untouched. Keep its label until the next
     // selection, even if an async search replaces the available options.
     if (submission.value !== value) {
-      setSubmission({ value, label: options.find((option) => option.value === value)?.label ?? value, edited: false });
+      setSubmission({ value, label: selectedText, edited: false });
+      setQuery(selectedText);
+    } else if (!submission.edited && matchingOption && query !== selectedText) {
+      // Resolve an untouched selection when its option arrives later. Retain
+      // the last label if a search removes that option from the results.
+      setSubmission({ value, label: selectedText, edited: false });
+      setQuery(selectedText);
     }
     const submittedValue = !submission.edited || query === submission.label ? value : "";
     const listName = useListboxName(() => anchorRef.current, open && showControl, placeholder ?? "");
@@ -87,7 +98,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     useOutsideClick(wrapperRef, close, open, listRef);
     useEscapeKey(close, open);
 
-    const selected = value ? options.find((o) => o.value === value) : undefined;
+    const selected = matchingOption;
 
     const filtered = options.filter((o) =>
       o.label.toLowerCase().includes(query.toLowerCase()),
@@ -105,12 +116,13 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
         const opt = options.find((o) => o.value === val);
         setSubmission({ value: val, label: opt?.label ?? val, edited: false });
         setQuery(opt?.label ?? val);
+        setSearchRequest({ query: opt?.label ?? val });
         close();
       },
       [setValue, options, close],
     );
 
-    // Fires when the QUERY changes, never because the callback's identity did.
+    // Fires for a requested search, never because the callback's identity did.
     // An inline `onSearch` that sets the options (the documented usage) is a new
     // function every render; in the dependency array it re-fired the effect on
     // each render it caused, an update loop (React error #185).
@@ -119,8 +131,8 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       onSearchRef.current = onSearch;
     });
     useEffect(() => {
-      onSearchRef.current?.(query);
-    }, [query]);
+      onSearchRef.current?.(searchRequest.query);
+    }, [searchRequest]);
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
       if (!open) {
@@ -208,6 +220,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
           value={query}
           onChange={(e) => {
             setSubmission((previous) => ({ ...previous, edited: true }));
+            if (e.target.value !== query) setSearchRequest({ query: e.target.value });
             setQuery(e.target.value);
             setOpen(true);
             setActiveIndex(-1);

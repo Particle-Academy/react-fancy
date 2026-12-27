@@ -23,14 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Controlled InputTag adapters leave non-editable anchors untouched.**
-  Accessibility attributes are bound only to an input, textarea or editable
-  anchor itself, with all prior values restored when the picker closes.
-
-- **Picker highlights leave wheel scrolling alone on parent rerenders.**
-  Autocomplete, Select, InputTag and PromptInput scroll the active option when
-  its highlight or filter changes, without pulling a manually scrolled list
-  back when an app supplies fresh option arrays on an unrelated render.
+- **Autocomplete shows selected labels and follows app value changes.**
+  An untouched value resolves its label when options arrive later; active edits
+  survive same-value rerenders. Unknown values retain their raw text, and an
+  app-cleared value empties the field. Display synchronization does not trigger
+  searches; the existing raw-value mount and selection-label searches remain.
 
 - **InputTag stays closed after Escape.** Keyup and focus notifications with
   unchanged text and caret no longer reopen a dismissed picker. A real edit or
@@ -44,8 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Select's focused search field has a name and its own list relationships;
   multiple selection and creation keep their existing behavior. InputTag's
   built-in adapters restore borrowed attributes on close or unmount; custom
-  adapter elements remain untouched (see `docs/InputTag.md`). No public props
-  were added. Autocomplete reuses the input's existing name, its associated
+  adapter elements and non-editable controlled anchors remain untouched (see
+  `docs/InputTag.md`). The adapter API is unchanged. Autocomplete reuses the
+  input's existing name, its associated
   label, or its placeholder, with `Suggestions` as the final list-name fallback;
   the input's own name is unchanged.
   Existing InputTag and PromptInput list names are retained.

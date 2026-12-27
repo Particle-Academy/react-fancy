@@ -140,6 +140,43 @@ try {
     await control.press("Escape");
     await page.waitForFunction((element) => !element.hasAttribute("aria-controls"), await control.elementHandle(), { timeout: 2000 });
   }
+  await page.goto(`http://127.0.0.1:${port}/?fields=1`);
+  const field = page.locator('[data-example="field-city"] input[type="text"]');
+  await page.waitForFunction(() => document.querySelector("#searches")?.textContent === '["item-0"]');
+  assert.equal(await field.inputValue(), "Option 0");
+  const formValue = (name) => page.locator("#fields").evaluate((form, name) => new FormData(form).get(name), name);
+  assert.equal(await formValue("city"), "item-0");
+  for (const [example, name] of [["field-city", "Field city"], ["labelled-city", "External city"]]) {
+    const control = page.locator(`[data-example="${example}"] input[type="text"]`);
+    // The controlled field starts with a label query, so clear it to expose
+    // the long list before checking the real computed name and active option.
+    if (example === "field-city") await control.fill("");
+    await control.focus(); await move(control); await verify(control, name, example);
+    await control.press("Escape");
+  }
+  await page.locator("#app-select").click();
+  await page.waitForFunction(() => document.querySelector('[data-example="field-city"] input[type="text"]').value === "Option 1");
+  assert.equal(await formValue("city"), "item-1");
+  const beforeLate = await page.locator("#searches").textContent();
+  await page.locator("#app-late").click();
+  await page.waitForFunction(() => document.querySelector('[data-example="field-city"] input[type="text"]').value === "item-2");
+  await page.locator("#app-options").click();
+  await page.waitForFunction(() => document.querySelector('[data-example="field-city"] input[type="text"]').value === "Option 2");
+  assert.equal(await page.locator("#searches").textContent(), beforeLate, "app value and late option do not search");
+  await field.fill("Option"); assert.equal(await formValue("city"), "");
+  await field.fill("Option 2"); assert.equal(await formValue("city"), "item-2");
+  await page.locator("#app-clear").click();
+  await page.waitForFunction(() => document.querySelector('[data-example="field-city"] input[type="text"]').value === "");
+  assert.equal(await formValue("city"), "");
+  result.checks.push({ example: "field-submission-sync", appValueUpdated: true, lateOptionResolved: true, noSyntheticSearch: true, cachedLabelRestored: true });
+  const required = page.locator("#required-city");
+  assert.equal(await required.evaluate((input) => input.checkValidity()), false);
+  await required.fill("Unlisted text");
+  assert.equal(await required.evaluate((input) => input.checkValidity()), true);
+  assert.equal(await formValue("required_city"), "");
+  assert.equal(await formValue("disabled_city"), null);
+  assert.equal(await formValue("view_city"), null);
+  result.checks.push({ example: "native-form-rules", requiredTextValid: true, selectedValueEmpty: true, disabledOmitted: true, viewOmitted: true });
   assert.deepEqual(result.errors, []);
 } catch (error) {
   result.failure = { message: error.message, state: await page?.evaluate(() => ({
