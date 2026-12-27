@@ -6,6 +6,7 @@ import { InputWrapper } from "../InputWrapper";
 import { Portal } from "../../Portal";
 import { useFloatingPosition } from "../../../hooks/use-floating-position";
 import { useOutsideClick } from "../../../hooks/use-outside-click";
+import { useListboxName } from "../../../hooks/use-listbox-name";
 import { useEscapeKey } from "../../../hooks/use-escape-key";
 import {
   dirtyClasses,
@@ -233,6 +234,8 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
       disabled,
       className,
       id,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
       list,
       placeholder = "Select...",
       multiple = false,
@@ -254,6 +257,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
   ) => {
     const autoId = useId();
     const selectId = id ?? autoId;
+    const listId = `${autoId}-list`;
     const resolvedMode = useFieldMode(mode);
     const { showControl, interactive, enterEdit, exitEdit } = useInlineEdit(resolvedMode, disabled);
 
@@ -290,6 +294,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
     const anchorRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLInputElement>(null);
+    const listName = useListboxName(() => anchorRef.current, open && showControl, placeholder);
 
     const position = useFloatingPosition(anchorRef, listRef, {
       placement: "bottom-start",
@@ -327,6 +332,9 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
           o.label.toLowerCase().includes(search.toLowerCase()),
         )
       : resolvedOptions;
+
+    const hasOptions = filtered.length > 0;
+    const activeId = open && hasOptions && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined;
 
     // Exact-match check to decide whether to show the "Create X" row
     const canCreate =
@@ -482,6 +490,10 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-controls={open && hasOptions ? listId : undefined}
+        aria-activedescendant={activeId}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         {...fieldAria(selectId, { error, description }).aria}
         data-react-fancy-select=""
         data-variant="listbox"
@@ -511,58 +523,13 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
       </button>
     );
 
-    const dropdown = open && (
-      <Portal>
-        <div
-          ref={listRef}
-          role="listbox"
-          aria-multiselectable={multiple || undefined}
-          dir={position.dir}
-          className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50 fancy-scale-in"
-          style={{
-            left: position.x,
-            top: position.y,
-            width: anchorRef.current?.offsetWidth,
-          }}
-        >
-          {textInputEnabled && (
-            <div className="px-2 pb-1 pt-1">
-              <input
-                ref={searchRef}
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setActiveIndex(-1);
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder={creatable && !searchable ? "Type to add…" : "Search…"}
-                className="w-full rounded-md border-0 bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] px-2.5 py-1.5 text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] placeholder:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] outline-none dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:placeholder:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]"
-              />
-            </div>
-          )}
-
-          {canCreate && (
-            <button
-              type="button"
-              onClick={handleCreate}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:hover:bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/10"
-            >
-              <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 3a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 0110 3z" clipRule="evenodd" />
-              </svg>
-              <span className="truncate">{createLabel} &quot;{search.trim()}&quot;</span>
-            </button>
-          )}
-
-          {filtered.length === 0 && !canCreate ? (
-            <div className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">No results found</div>
-          ) : filtered.length === 0 ? null : (
-            filtered.map((option, i) => {
+    const optionNodes = filtered.map((option, i) => {
               const selected = isSelected(option.value as string);
               return (
                 <button
                   key={option.value as string}
+                  id={`${listId}-option-${i}`}
+                  ref={i === activeIndex ? (node) => node?.scrollIntoView?.({ block: "nearest" }) : undefined}
                   type="button"
                   role="option"
                   aria-selected={selected}
@@ -614,8 +581,68 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                   </span>
                 </button>
               );
-            })
+            });
+
+    const dropdown = open && (
+      <Portal>
+        <div
+          ref={listRef}
+          id={!textInputEnabled && hasOptions ? listId : undefined}
+          role={textInputEnabled ? "dialog" : hasOptions ? "listbox" : "status"}
+          {...(textInputEnabled || hasOptions ? listName : {})}
+          aria-multiselectable={!textInputEnabled && hasOptions ? multiple || undefined : undefined}
+          dir={position.dir}
+          className="fixed z-50 max-h-60 min-w-[8rem] overflow-y-auto rounded-xl border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] p-1 shadow-lg dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))] dark:shadow-[color:var(--fancy-p-neutral-950,var(--color-zinc-950))]/50 fancy-scale-in"
+          style={{
+            left: position.x,
+            top: position.y,
+            width: anchorRef.current?.offsetWidth,
+          }}
+        >
+          {textInputEnabled && (
+            <div className="px-2 pb-1 pt-1">
+              <input
+                ref={searchRef}
+                type="text"
+                role="combobox"
+                {...listName}
+                aria-expanded="true"
+                aria-autocomplete="list"
+                aria-controls={hasOptions ? listId : undefined}
+                aria-activedescendant={activeId}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setActiveIndex(-1);
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={creatable && !searchable ? "Type to add…" : "Search…"}
+                className="w-full rounded-md border-0 bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] px-2.5 py-1.5 text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] placeholder:text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] outline-none dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:placeholder:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]"
+              />
+            </div>
           )}
+
+          {canCreate && (
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-p-info-600,var(--color-blue-600))] hover:bg-[color:var(--fancy-p-info-50,var(--color-blue-50))] dark:text-[color:var(--fancy-p-info-400,var(--color-blue-400))] dark:hover:bg-[color:var(--fancy-p-info-500,var(--color-blue-500))]/10"
+            >
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M10 3a.75.75 0 01.75.75v5.5h5.5a.75.75 0 010 1.5h-5.5v5.5a.75.75 0 01-1.5 0v-5.5h-5.5a.75.75 0 010-1.5h5.5v-5.5A.75.75 0 0110 3z" clipRule="evenodd" />
+              </svg>
+              <span className="truncate">{createLabel} &quot;{search.trim()}&quot;</span>
+            </button>
+          )}
+
+          {filtered.length === 0 && !canCreate && (
+            <div role={textInputEnabled ? "status" : undefined} className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">No results found</div>
+          )}
+          {textInputEnabled ? hasOptions && (
+            <div id={listId} role="listbox" {...listName} aria-multiselectable={multiple || undefined}>
+              {optionNodes}
+            </div>
+          ) : optionNodes}
         </div>
       </Portal>
     );

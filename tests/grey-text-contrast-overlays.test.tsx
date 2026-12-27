@@ -71,7 +71,7 @@ describe("list popups: empty and loading states", () => {
     const trigger = host.querySelector("button")!;
     expectControl("Select chevron", trigger.querySelector("svg"), surface(trigger, { light: "white", dark: "#1e1e24" }));
     click(trigger);
-    const search = document.querySelector<HTMLInputElement>('[role="listbox"] input')!;
+    const search = document.querySelector<HTMLInputElement>(`input[aria-controls="${trigger.getAttribute("aria-controls")}"]`)!;
     typeInto(search, "zzz");
     const none = byText(document, "No results found");
     expect(none).not.toBeNull();

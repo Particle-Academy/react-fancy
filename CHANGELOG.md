@@ -11,6 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Open autocomplete and picker lists expose their names and keyboard focus.**
+  Autocomplete, listbox Select, InputTag and PromptInput now use per-instance
+  list/option ids, link the control only while the list is mounted, and announce
+  only an active option that exists. Keyboard highlights scroll into view.
+  Select's focused search field has a name and its own list relationships;
+  multiple selection and creation keep their existing behavior. InputTag's
+  built-in adapters restore borrowed attributes on close or unmount; custom
+  adapter elements remain untouched (see `docs/InputTag.md`). No public props
+  were added. Autocomplete reuses the input's existing name, its associated
+  label, or its placeholder, with `Suggestions` as the final list-name fallback;
+  the input's own name is unchanged.
+  Existing InputTag and PromptInput list names are retained.
+  **Selectors:** Select with a search field uses a named dialog wrapper and an
+  inner `role="listbox"` options container. Update a selector that assumed its
+  search field or popup styling lived on `[role="listbox"]`. Select without a
+  search field, Autocomplete and InputTag keep the listbox role on their popup's
+  top element. Popup styling, classes and data handles stay on their existing
+  elements. Search/create controls stay outside the option list, and a popup
+  without options exposes a status instead of an empty listbox or dangling
+  controls/active-option references.
+
 ## [6.34.1] - 2026-12-26
 
 ### Security

@@ -1,10 +1,11 @@
-import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
 import { isImeComposing } from "../../utils/ime";
 import { Portal } from "../Portal";
 import { useControllableState } from "../../hooks/use-controllable-state";
 import { useFloatingPosition } from "../../hooks/use-floating-position";
 import { useOutsideClick } from "../../hooks/use-outside-click";
+import { useListboxName } from "../../hooks/use-listbox-name";
 import { useEscapeKey } from "../../hooks/use-escape-key";
 import { useFieldMode } from "../inputs/mode/FieldMode.context";
 import { useInlineEdit } from "../inputs/mode/useInlineEdit";
@@ -42,6 +43,8 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const anchorRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
+    const listId = useId();
+    const listName = useListboxName(() => anchorRef.current, open && showControl, placeholder ?? "");
 
     const position = useFloatingPosition(anchorRef, listRef, {
       placement: "bottom-start",
@@ -65,6 +68,9 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const filtered = options.filter((o) =>
       o.label.toLowerCase().includes(query.toLowerCase()),
     );
+
+    const hasOptions = !loading && filtered.length > 0;
+    const activeId = open && hasOptions && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined;
 
     const select = useCallback(
       (val: string) => {
@@ -181,13 +187,17 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
           role="combobox"
           aria-expanded={open}
           aria-autocomplete="list"
+          aria-controls={open && hasOptions ? listId : undefined}
+          aria-activedescendant={activeId}
           className="w-full rounded-lg border border-[color:var(--fancy-border-strong,var(--color-zinc-500))] bg-[color:var(--fancy-input,var(--color-white))] px-3 py-2 text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[color:var(--fancy-focus,var(--color-blue-500))] focus:ring-2 focus:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40 dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))] dark:bg-[color:var(--fancy-input-dark,#1e1e24)] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:focus:border-[color:var(--fancy-focus-dark,var(--color-blue-400))] dark:focus:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]/20"
         />
         {open && (
           <Portal>
             <div
               ref={listRef}
-              role="listbox"
+              id={hasOptions ? listId : undefined}
+              role={hasOptions ? "listbox" : "status"}
+              {...(hasOptions ? listName : {})}
               dir={position.dir}
               // Keep focus in the field while an option is pressed, so the
               // input does not blur mid-selection.
@@ -199,16 +209,12 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                 width: anchorRef.current?.offsetWidth,
               }}
             >
-              {loading ? (
-                <div className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">Loading...</div>
-              ) : filtered.length === 0 ? (
-                <div className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
-                  {emptyMessage}
-                </div>
-              ) : (
+              {!loading && (
                 filtered.map((option, i) => (
                   <button
                     key={option.value}
+                    id={`${listId}-option-${i}`}
+                    ref={i === activeIndex ? (node) => node?.scrollIntoView?.({ block: "nearest" }) : undefined}
                     type="button"
                     role="option"
                     aria-selected={i === activeIndex}
@@ -227,6 +233,13 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                   </button>
                 ))
               )}
+              {loading ? (
+                <div className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">Loading...</div>
+              ) : filtered.length === 0 ? (
+                <div className="px-3 py-2 text-sm text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
+                  {emptyMessage}
+                </div>
+              ) : null}
             </div>
           </Portal>
         )}

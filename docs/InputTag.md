@@ -79,6 +79,21 @@ Each trigger character maps to a config:
 
 ## Adapters
 
+The built-in DOM adapters temporarily link their editable to the open list with
+`aria-controls`, `aria-activedescendant` and `aria-autocomplete`. A bare editable
+also receives `role="textbox"` while the picker is open. The list keeps its
+existing trigger name; only an empty name falls back to the editable's name. Closing the
+picker or unmounting it restores every attribute's previous value, including
+attributes the application had already set. Each instance's list and options
+have their own ids.
+
+A custom adapter's editable must set its own combobox or textbox attributes,
+including its name and its relationships to the picker's list and active option.
+The picker does not infer a custom adapter's element from focus or key events,
+and does not change that element. Its list and options still have names, ids,
+roles and `aria-selected`; an optional adapter element hook would be a separate
+public API, and is not part of this fix.
+
 `<InputTag>` is surface-agnostic. The component calls into an adapter for read, write, anchor positioning, and key interception. Four built-in adapters cover the DOM cases:
 
 | Adapter                              | Surface                              |

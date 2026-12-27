@@ -14,6 +14,10 @@ import { ImagePill } from "../src/components/ImagePill";
 import { CodeView } from "../src/components/CodeView";
 import { PdfViewer } from "../src/components/PdfViewer";
 import { FauxClient } from "../src/components/FauxClient";
+import { Autocomplete } from "../src/components/Autocomplete";
+import { Select } from "../src/components/inputs/Select";
+import { PromptInput } from "../src/components/PromptInput";
+import { expectPicker, TagPicker, typePicker } from "./listbox-test-utils";
 import { contrast, defaultColourOf } from "./contrast-helper";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -39,6 +43,23 @@ function mount(el: ReactElement) {
   });
   return host;
 }
+
+// The historical checks below did not open these popups. A closed-only audit
+// cannot see their portaled list names, owned elements or active-option links.
+describe("opened listboxes expose their relationships", () => {
+  it.each(["Autocomplete", "Select", "InputTag", "PromptInput"])("opens and checks %s", (name) => {
+    const list = [{ value: "alpha", label: "Alpha" }];
+    const host = mount(name === "Autocomplete" ? <Autocomplete placeholder="City" options={list} /> : name === "Select" ? <Select label="City" variant="listbox" list={list} /> : name === "InputTag" ? <TagPicker /> : <PromptInput placeholder="Message" budgetTokens={1000} commands={[{ name: "/alpha", hint: "First" }]} />);
+    const control = host.querySelector<HTMLElement>(name === "Select" ? '[data-react-fancy-select]' : name === "Autocomplete" ? "input" : "textarea")!;
+    if (name === "Select") act(() => control.click());
+    else if (name === "Autocomplete") act(() => control.focus());
+    else typePicker(control as HTMLTextAreaElement, "/");
+    expectPicker(control, name === "Autocomplete" || name === "Select" ? "City" : name === "InputTag" ? "Pick a command" : "Commands");
+    if (name !== "InputTag" && name !== "PromptInput") act(() => control.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true })));
+    expect(control.getAttribute("aria-activedescendant")).toBeTruthy();
+    expect(document.getElementById(control.getAttribute("aria-activedescendant")!)?.getAttribute("role")).toBe("option");
+  });
+});
 
 afterEach(() => {
   while (mounted.length) mounted.pop()!();

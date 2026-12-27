@@ -53,7 +53,7 @@ const CASES: Array<[fixture: string, role: string]> = [
   ["Dropdown", "menu"],
   ["ContextMenu", "menu"],
   ["Popover", "dialog"],
-  ["Select listbox open", "listbox"],
+  ["Select listbox open", "dialog"],
   ["Select multiple open", "listbox"],
   ["Autocomplete", "listbox"],
   ["ContentReaction size=md", "menu"],
@@ -71,6 +71,13 @@ describe("a portalled popup carries its own role, with no role-less wrapper", ()
       expect(POPUP_ROLES).toContain(el.getAttribute("role"));
       expect(el.hasAttribute("data-react-fancy-portal"), `${name}: the portal handle is on the popup`).toBe(true);
       expect(document.querySelectorAll("[data-react-fancy-portal]:not([role])").length, `${name}: no role-less wrapper`).toBe(0);
+      if (name === "Select listbox open") {
+        const list = el.querySelector('[role="listbox"]');
+        expect(list).not.toBeNull();
+        expect((el.getAttribute("aria-label") || el.getAttribute("aria-labelledby"))?.trim()).toBeTruthy();
+        expect((list!.getAttribute("aria-label") || list!.getAttribute("aria-labelledby"))?.trim()).toBeTruthy();
+        expect(list!.querySelector('input, button:not([role="option"])')).toBeNull();
+      }
     });
   }
 

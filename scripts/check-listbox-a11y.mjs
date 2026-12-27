@@ -1,0 +1,114 @@
+/** Built-package browser control. Uses an already installed Playwright/browser. */
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { createServer } from "node:http";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+if (!process.env.PLAYWRIGHT_PACKAGE) throw new Error("Set PLAYWRIGHT_PACKAGE to an installed Playwright package; no browser is downloaded.");
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PACKAGE);
+const temp = await mkdtemp(join(tmpdir(), "listbox-browser-"));
+const bundle = join(temp, "fixture.js");
+await build({ entryPoints: [join(root, "tests/browser/listbox.fixture.tsx")], outfile: bundle, bundle: true, format: "esm", platform: "browser", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent" });
+const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Listbox checks</title><style>body{font:16px sans-serif;margin:20px}section{margin:20px;padding:10px;min-height:80px}input,textarea,[contenteditable]{border:1px solid;padding:6px}button{padding:6px} [role=listbox]{max-height:120px;overflow:auto;min-width:120px;background:white} [role=option]{display:block;padding:6px;min-height:24px} [aria-selected=true]{background:#ddd}</style><div id="app"></div><script type="module" src="/fixture.js"></script></html>`;
+const server = createServer(async (req, res) => {
+  if (req.url === "/fixture.js") { res.setHeader("Content-Type", "text/javascript"); res.end(await readFile(bundle)); }
+  else if (req.url === "/favicon.ico") { res.writeHead(204); res.end(); }
+  else { res.setHeader("Content-Type", "text/html"); res.end(html); }
+});
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const port = server.address().port;
+let browser;
+const result = { checks: [], errors: [], browser: "", portClosed: false };
+try {
+  browser = await chromium.launch({ headless: true });
+  result.browser = browser.version();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.on("pageerror", (error) => result.errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error" || message.type() === "warning") result.errors.push(message.text()); });
+  await page.goto(`http://127.0.0.1:${port}`);
+
+  async function move(control) {
+    const id = await control.getAttribute("aria-controls");
+    const count = await page.evaluate((id) => document.getElementById(id)?.querySelectorAll('[role="option"]').length ?? 0, id);
+    for (let index = 0; index < Math.min(count - 1, 20); index++) await control.press("ArrowDown");
+  }
+
+  async function verify(control, name, example) {
+    const listId = await control.getAttribute("aria-controls");
+    assert.ok(listId, `${example}: no controlled list`);
+    // Playwright computes the accessible name, rather than copying attributes.
+    const list = page.getByRole("listbox", { name, exact: true }).and(page.locator(`[id="${listId}"]`));
+    assert.equal(await list.count(), 1, `${example}: computed list name`);
+    assert.equal(await list.getAttribute("id"), listId);
+    const activeId = await control.getAttribute("aria-activedescendant");
+    assert.ok(activeId, `${example}: no active option`);
+    const proof = await page.evaluate(({ listId, activeId }) => {
+      const list = document.getElementById(listId);
+      const active = document.getElementById(activeId);
+      const a = active?.getBoundingClientRect();
+      const b = list?.getBoundingClientRect();
+      return { activeRole: active?.getAttribute("role"), owned: !!list?.contains(active), text: active?.textContent, scrolledIntoView: !!a && !!b && a.top >= b.top - 1 && a.bottom <= b.bottom + 1, invalidChild: !!list?.querySelector('input,textarea,button:not([role="option"])'), duplicates: [...document.querySelectorAll('[role="listbox"],[role="option"]')].map((el) => el.id).filter((id, i, all) => !id || all.indexOf(id) !== i) };
+    }, { listId, activeId });
+    assert.equal(proof.activeRole, "option"); assert.ok(proof.owned); assert.ok(proof.scrolledIntoView, `${example}: active row is scrolled into view`); assert.equal(proof.invalidChild, false); assert.deepEqual(proof.duplicates, []);
+    result.checks.push({ example, computedName: name, listId, activeId, activeText: proof.text, scrolledIntoView: proof.scrolledIntoView });
+  }
+
+  for (const [example, name] of [["auto-city", "City"], ["auto-town", "Town"]]) {
+    const control = page.locator(`[data-example="${example}"] input`);
+    await control.focus(); await move(control);
+    await verify(control, name, example);
+    await control.press("Escape"); assert.equal(await control.getAttribute("aria-controls"), null);
+  }
+  for (const [example, name, search] of [["select-city", "Selected city", false], ["select-country", "Country", true]]) {
+    const trigger = page.locator(`[data-example="${example}"] [data-react-fancy-select]`);
+    await trigger.click();
+    const id = await trigger.getAttribute("aria-controls");
+    const control = search ? page.locator(`input[aria-controls="${id}"]`) : trigger;
+    if (search) {
+      assert.equal(await page.getByRole("combobox", { name, exact: true }).count(), 2);
+      await control.focus();
+    }
+    await move(control); await verify(control, name, example);
+    await control.press("Escape"); assert.equal(await trigger.getAttribute("aria-controls"), null);
+  }
+  for (const example of ["Message", "Reply", "Editor"]) {
+    const control = page.locator(`[data-example="${example}"] ${example === "Editor" ? "[contenteditable]" : "textarea"}`);
+    await control.fill("/"); await move(control);
+    await verify(control, "Pick a command", example);
+    // Clearing the trigger exercises the closed state on each built-in adapter.
+    await control.fill(""); assert.equal(await control.getAttribute("aria-controls"), null);
+    if (example === "Editor") assert.equal(await control.getAttribute("role"), null);
+  }
+  for (const [example, name, selector] of [["prompt", "Commands", "textarea"], ["prompt-inline", "Commands", "[contenteditable]"]]) {
+    const control = page.locator(`[data-example="${example}"] ${selector}`);
+    await control.fill("/"); await move(control);
+    await verify(control, name, example);
+    await control.press("Escape"); assert.equal(await control.getAttribute("aria-controls"), null);
+  }
+  // Keep two independently controlled lists open simultaneously, so collisions
+  // cannot be hidden by testing only one instance at a time.
+  const first = page.locator('[data-example="Message"] textarea');
+  const second = page.locator('[data-example="Reply"] textarea');
+  await first.fill(""); await first.fill("/");
+  await second.fill(""); await second.fill("/");
+  await verify(first, "Pick a command", "two-message");
+  await verify(second, "Pick a command", "two-reply");
+  assert.notEqual(await first.getAttribute("aria-controls"), await second.getAttribute("aria-controls"));
+  assert.deepEqual(result.errors, []);
+} finally {
+  await browser?.close();
+  server.closeAllConnections();
+  await new Promise((done, reject) => server.close((error) => error ? reject(error) : done()));
+  result.portClosed = !server.listening;
+  if (process.env.LISTBOX_BROWSER_REPORT) await writeFile(process.env.LISTBOX_BROWSER_REPORT, JSON.stringify(result, null, 2) + "\n");
+  assert.equal(dirname(resolve(temp)), resolve(tmpdir()));
+  assert.ok(basename(temp).startsWith("listbox-browser-"));
+  await rm(temp, { recursive: true, force: true });
+}
+assert.ok(result.portClosed);
+console.log(JSON.stringify(result));
