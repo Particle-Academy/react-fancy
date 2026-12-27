@@ -23,11 +23,12 @@ const server = createServer(async (req, res) => {
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const port = server.address().port;
 let browser;
+let page;
 const result = { checks: [], errors: [], browser: "", portClosed: false };
 try {
   browser = await chromium.launch({ headless: true });
   result.browser = browser.version();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("pageerror", (error) => result.errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error" || message.type() === "warning") result.errors.push(message.text()); });
   await page.goto(`http://127.0.0.1:${port}`);
@@ -140,6 +141,13 @@ try {
     await page.waitForFunction((element) => !element.hasAttribute("aria-controls"), await control.elementHandle(), { timeout: 2000 });
   }
   assert.deepEqual(result.errors, []);
+} catch (error) {
+  result.failure = { message: error.message, state: await page?.evaluate(() => ({
+    focused: document.activeElement?.outerHTML.slice(0, 500),
+    popups: [...document.querySelectorAll('[data-react-fancy-portal]')].slice(0, 10).map((element) => ({ role: element.getAttribute("role"), name: element.getAttribute("aria-label"), text: element.textContent.slice(0, 160) })),
+    controls: [...document.querySelectorAll('[aria-controls]')].slice(0, 10).map((element) => ({ tag: element.tagName, id: element.id, controls: element.getAttribute("aria-controls") })),
+  })) };
+  throw error;
 } finally {
   await browser?.close();
   server.closeAllConnections();
