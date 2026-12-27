@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **InputTag stays closed after Escape.** Keyup and focus notifications with
+  unchanged text and caret no longer reopen a dismissed picker. A real edit or
+  caret move resumes trigger detection for input, textarea and contenteditable
+  adapters.
+
 - **Open autocomplete and picker lists expose their names and keyboard focus.**
   Autocomplete, listbox Select, InputTag and PromptInput now use per-instance
   list/option ids, link the control only while the list is mounted, and announce

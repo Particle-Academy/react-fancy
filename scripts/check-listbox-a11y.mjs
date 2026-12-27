@@ -76,11 +76,23 @@ try {
     await move(control); await verify(control, name, example);
     await control.press("Escape"); assert.equal(await trigger.getAttribute("aria-controls"), null);
   }
-  for (const example of ["Message", "Reply", "Editor"]) {
-    const control = page.locator(`[data-example="${example}"] ${example === "Editor" ? "[contenteditable]" : "textarea"}`);
+  for (const example of ["Message", "Reply", "Subject", "Editor"]) {
+    const control = page.locator(`[data-example="${example}"] ${example === "Editor" ? "[contenteditable]" : example === "Subject" ? "input" : "textarea"}`);
     await control.fill("/"); await move(control);
     await verify(control, "Pick a command", example);
-    // Clearing the trigger exercises the closed state on each built-in adapter.
+    await control.press("Escape");
+    assert.equal(await control.getAttribute("aria-controls"), null, `${example}: Escape stays closed after keyup`);
+    for (const key of ["Shift", "ArrowRight"]) {
+      await control.press(key);
+      assert.equal(await control.getAttribute("aria-controls"), null, `${example}: ${key} leaves unchanged text/caret dismissed`);
+    }
+    await control.press("o");
+    assert.ok(await control.getAttribute("aria-controls"), `${example}: typing resumes trigger detection`);
+    await control.press("Escape");
+    assert.equal(await control.getAttribute("aria-controls"), null);
+    await control.press("ArrowLeft");
+    assert.ok(await control.getAttribute("aria-controls"), `${example}: a caret change resumes trigger detection`);
+    result.checks.push({ example: `${example}-escape`, keyupClosed: true, unchangedKeysClosed: true, editReopened: true, caretReopened: true });
     await control.fill(""); assert.equal(await control.getAttribute("aria-controls"), null);
     if (example === "Editor") assert.equal(await control.getAttribute("role"), null);
   }

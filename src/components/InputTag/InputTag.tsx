@@ -206,9 +206,13 @@ export function InputTag({
   }, [active, triggers, maxItems]);
 
   // Subscribe to text/caret changes.
+  const dismissedState = useRef<InputTagAdapterState | null>(null);
   useEffect(() => {
     return adapter.subscribe((s) => {
       stateRef.current = s;
+      const dismissed = dismissedState.current;
+      if (dismissed && s.text === dismissed.text && s.caretIndex === dismissed.caretIndex) return;
+      dismissedState.current = null;
       const next = detectTrigger(s.text, s.caretIndex, triggerChars);
       setActive((prev) => {
         // Reset cursor when the trigger char or position changes.
@@ -280,6 +284,9 @@ export function InputTag({
           return true;
         }
         case "Escape":
+          // Keyup/focus notifications with the same text and caret must not
+          // immediately rediscover the trigger that the user just dismissed.
+          dismissedState.current = { ...stateRef.current };
           setActive(null);
           return true;
         default:

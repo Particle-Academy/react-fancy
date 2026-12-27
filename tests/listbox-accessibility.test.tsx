@@ -174,11 +174,11 @@ describe("InputTag built-in adapters", () => {
     const ref = { current: element };
     const adapter = kind === "input" ? inputAdapter(ref as { current: HTMLInputElement }) : kind === "textarea" ? textareaAdapter(ref as { current: HTMLTextAreaElement }) : kind === "contenteditable" || kind === "unlabelled-role" ? contentEditableAdapter(ref) : controlledAdapter({ anchorRef: ref, onReplaceRange: () => {} });
     const { render } = mountPicker(<InputTag adapter={adapter} triggers={{ "/": { items: ["Alpha", "Beta"], insert: (s: string) => s } }} />);
-    const open = () => {
-      if (kind === "input" || kind === "textarea") typePicker(element as HTMLInputElement, "/");
-      else if ("notify" in adapter) act(() => adapter.notify({ text: "/", caretIndex: 1 }));
+    const open = (text = "/") => {
+      if (kind === "input" || kind === "textarea") typePicker(element as HTMLInputElement, text);
+      else if ("notify" in adapter) act(() => adapter.notify({ text, caretIndex: text.length }));
       else act(() => {
-        element.textContent = "/";
+        element.textContent = text;
         const range = document.createRange(); range.selectNodeContents(element); range.collapse(false);
         window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(range);
         element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -198,7 +198,7 @@ describe("InputTag built-in adapters", () => {
     expect(element.getAttribute("aria-autocomplete")).toBe("both");
     expect(element.getAttribute("role")).toBe(kind === "unlabelled-role" ? null : "textbox");
     expect(list.isConnected).toBe(false);
-    open(); list = expectPicker(element, "Pick a command");
+    open("/a"); list = expectPicker(element, "Pick a command");
     render(<></>);
     expect(element.getAttribute("aria-controls")).toBe("owned-before");
     expect(element.getAttribute("aria-activedescendant")).toBe("active-before");
