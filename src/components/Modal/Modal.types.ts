@@ -24,6 +24,19 @@ export interface ModalProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
    * apply only while open. Same contract as `Drawer`'s `keepMounted`.
    */
   keepMounted?: boolean;
+  /**
+   * Where the focus goes on close when the opener cannot take it back: it left
+   * the page, or it is disabled or hidden. Called at most once per close, after
+   * the closing render is in the page, so it can return an element that render
+   * added. The element must be focusable (a heading needs `tabIndex={-1}`).
+   * Return `null` to focus nothing.
+   *
+   * The opener always comes first, and focus that already moved elsewhere
+   * outside the dialog is left alone. Do not return a button that approves,
+   * pays or deletes: a second press of the key that closed the dialog would
+   * trigger it.
+   */
+  returnFocusTo?: () => HTMLElement | null;
   className?: string;
 }
 

@@ -46,6 +46,7 @@ function ModalRoot({
   onClose,
   size = "md",
   keepMounted = false,
+  returnFocusTo,
   className,
   ...rest
 }: ModalProps) {
@@ -76,7 +77,7 @@ function ModalRoot({
   useInertOutside(frame, open);
 
   // The panel mounts renders after `open` flips; see useDialogFocusTrap.
-  const attachTrap = useDialogFocusTrap(open, true, mounted);
+  const attachTrap = useDialogFocusTrap(open, true, mounted, returnFocusTo);
   const attachPanel = useCallback(
     (node: HTMLDivElement | null) => {
       (animRef as React.MutableRefObject<HTMLElement | null>).current = node;

@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -25,6 +25,34 @@ export function useFocusTrap(
   enabled: boolean = true,
   restoreTo?: RefObject<HTMLElement | null>,
 ): void {
+  useFocusTrapWithFallback(ref, enabled, restoreTo);
+}
+
+/**
+ * `useFocusTrap` for the kit's own dialogs, with their `returnFocusTo`. Not
+ * exported from the package.
+ *
+ * With a `fallback`, disabling the trap:
+ * - leaves the focus alone if it has already moved to another element outside
+ *   the panel;
+ * - otherwise tries the opener, and calls `fallback` only if the opener did not
+ *   take the focus (it left the page, or it is disabled or hidden).
+ *
+ * Without one, it focuses the opener and nothing else.
+ */
+export function useFocusTrapWithFallback(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  restoreTo?: RefObject<HTMLElement | null>,
+  fallback?: () => HTMLElement | null,
+): void {
+  // Read by the cleanup, so it sees the props of the render that closed the
+  // dialog: layout effects run before the cleanups of passive ones.
+  const latest = useRef({ enabled, fallback });
+  useLayoutEffect(() => {
+    latest.current = { enabled, fallback };
+  });
+
   useEffect(() => {
     if (!enabled) return;
 
@@ -71,7 +99,21 @@ export function useFocusTrap(
 
     return () => {
       el.removeEventListener("keydown", listener);
-      (restoreTo?.current ?? previouslyFocused)?.focus();
+      const opener = restoreTo?.current ?? previouslyFocused;
+      const { enabled: stillOpen, fallback: returnFocusTo } = latest.current;
+      // Still open and in the page: StrictMode rehearsing an unmount, not a close.
+      if (!returnFocusTo || (stillOpen && el.isConnected)) {
+        opener?.focus();
+        return;
+      }
+
+      const current = document.activeElement;
+      if (current && current !== document.body && !el.contains(current)) return;
+
+      opener?.focus();
+      const tookIt =
+        opener != null && opener !== document.body && opener.isConnected && document.activeElement === opener;
+      if (!tookIt) returnFocusTo()?.focus();
     };
   }, [ref, enabled, restoreTo]);
 }

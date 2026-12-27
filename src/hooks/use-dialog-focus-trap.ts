@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useFocusTrap } from "./use-focus-trap";
+import { useFocusTrapWithFallback } from "./use-focus-trap";
 
 /**
  * The focus trap for a dialog whose panel mounts LATER than `open` flips —
@@ -30,6 +30,7 @@ export function useDialogFocusTrap(
   open: boolean,
   enabled: boolean = true,
   ready: boolean = true,
+  returnFocusTo?: () => HTMLElement | null,
 ): (node: HTMLElement | null) => void {
   const ref = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -40,7 +41,7 @@ export function useDialogFocusTrap(
     if (active) opener.current = document.activeElement as HTMLElement | null;
   }, [active]);
 
-  useFocusTrap(ref, active && ready && node !== null, opener);
+  useFocusTrapWithFallback(ref, active && ready && node !== null, opener, returnFocusTo);
 
   return useCallback((el: HTMLElement | null) => {
     ref.current = el;

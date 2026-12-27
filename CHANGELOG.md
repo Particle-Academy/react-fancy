@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`returnFocusTo` on `Modal` and `Drawer`.** A function that returns the element
+  to focus on close when the opener cannot take the focus back, for example because
+  the save it triggered removed it. Optional; without it nothing changes.
+
 ### Fixed
 
 - **Closing a `Modal` or a viewport `Drawer` gives the focus back to the button

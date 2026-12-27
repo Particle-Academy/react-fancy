@@ -36,6 +36,7 @@ const [open, setOpen] = useState(false);
 | open | `boolean` | - | Whether the modal is visible (required) |
 | onClose | `() => void` | - | Callback to close the modal (required) |
 | size | `"sm" \| "md" \| "lg" \| "xl" \| "full"` | `"md"` | Max width of the modal panel |
+| returnFocusTo | `() => HTMLElement \| null` | - | Where the focus goes on close when the opener cannot take it back; see [Focus on close](#focus-on-close) |
 | className | `string` | - | Additional CSS classes for the panel |
 
 ### Modal.Header
@@ -58,6 +59,35 @@ const [open, setOpen] = useState(false);
 |------|------|---------|-------------|
 | children | `ReactNode` | - | Footer content (typically action buttons) |
 | className | `string` | - | Additional CSS classes |
+
+## Focus on close
+
+Closing gives the focus back to the element that opened the dialog. If a save
+removed that element, or it is now disabled or hidden, the focus would fall to the
+page body. `returnFocusTo` names the element to use then:
+
+```tsx
+<Modal
+  open={open}
+  onClose={() => setOpen(false)}
+  returnFocusTo={() => document.querySelector<HTMLElement>("#result-heading")}
+>
+```
+
+- It is called at most once per close, and only when the opener cannot take the
+  focus. It runs after the closing render is in the page, so it can return an
+  element that render added. Content that arrives later, such as after a request,
+  is not there yet: move the focus yourself when it arrives.
+- The element must be focusable. A heading needs `tabIndex={-1}`.
+- Return `null` to focus nothing.
+- With this prop set, focus that has already moved to another element outside the
+  dialog stays there.
+- **Do not return a button that approves, pays or deletes.** Someone who closed the
+  dialog with Enter or Space could press it again by accident. A heading or a
+  container is the safe choice.
+
+`Drawer` takes the same prop. A drawer with `attach="container"` never moves the
+focus, so it does not use it.
 
 ## Theming
 

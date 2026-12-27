@@ -82,6 +82,7 @@ function DrawerRoot({
   dismissOnBackdrop = true,
   dismissOnEscape = true,
   keepMounted = false,
+  returnFocusTo,
   className,
   ...rest
 }: DrawerProps) {
@@ -116,7 +117,7 @@ function DrawerRoot({
   // A container-attached drawer is a panel, not a dialog — trapping focus in it
   // would strand keyboard users inside a Card. Only the viewport form is modal.
   // The panel mounts renders after `open` flips; see useDialogFocusTrap.
-  const attachTrap = useDialogFocusTrap(open, isViewport, mounted);
+  const attachTrap = useDialogFocusTrap(open, isViewport, mounted, returnFocusTo);
   const attachPanel = useCallback(
     (node: HTMLDivElement | null) => {
       (animRef as React.MutableRefObject<HTMLElement | null>).current = node;
