@@ -11,16 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.35.1] - 2026-12-27
+
 ### Fixed
 
-- **Tooltip arrows keep pointing toward their anchor near viewport edges.**
-  The arrow follows the final clamped/flipped bubble position, including logical
-  alignments and RTL, with clearance from rounded corners. Centered tooltips
-  retain their existing alignment. No consumer action is required.
-- **Long dialog and mobile-menu titles keep their close button inside the panel.**
-  Modal, Drawer and MobileMenu.Flyout wrap plain long titles and unbroken words,
-  with a gap before the full-size close button. Consumer truncation, nowrap and
-  composed title layouts are preserved. No consumer action is required.
+- **A `Tooltip` arrow points at its element when the bubble was moved to stay in the
+  window.** It used to stay at the bubble's middle. Nothing to do.
+- **A long title no longer pushes the close button out of a `Modal`, `Drawer` or
+  `MobileMenu.Flyout`.** The title wraps, long words included, and the button keeps
+  its size. A title you truncate or keep on one line stays that way. Nothing to do; a
+  `min-w-0` workaround of your own does no harm.
 
 ## [6.35.0] - 2026-12-27
 
