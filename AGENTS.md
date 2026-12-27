@@ -27,6 +27,14 @@ npm install @particle-academy/react-fancy
 
 ## Find it on the Fancy MCP server
 
+Autocomplete can use `label` (or `aria-label` / `aria-labelledby`) and
+`description` / `error` through Field. Set `name` to submit its selected value,
+not the typed query. Editing empties that hidden value until selection or an
+exact return to the cached selected label. `required` checks visible text only:
+unselected text may pass native validation while submitting an empty value, so
+validate the selection on the server. Disabled and view-mode controls submit
+nothing. See [Autocomplete](./docs/Autocomplete.md).
+
 The catalog server is `https://ui.particle.academy/mcp` (streamable HTTP, no API
 key; MCP id `fancy-ui`). Every react-fancy component is a registry entry whose
 `package` is `react-fancy`, slugged by component name in kebab case

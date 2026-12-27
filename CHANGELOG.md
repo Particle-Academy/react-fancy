@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Autocomplete field and form props.** Optional input id and ARIA naming,
+  Field label/hidden label/help/error, native required text validation and hidden
+  selected-value submission. Edited text submits empty until an option is chosen
+  or its cached label is restored, including after async options are replaced.
+  Disabled and view-mode fields submit nothing. Browser required validation
+  accepts typed text, so apps must validate the selected value on the server.
+  With no new props, existing markup and selection behavior are unchanged.
+
 ### Fixed
 
 - **Controlled InputTag adapters leave non-editable anchors untouched.**

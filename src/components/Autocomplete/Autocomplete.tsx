@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 import { isImeComposing } from "../../utils/ime";
 import { Portal } from "../Portal";
@@ -9,12 +9,23 @@ import { useListboxName } from "../../hooks/use-listbox-name";
 import { useEscapeKey } from "../../hooks/use-escape-key";
 import { useFieldMode } from "../inputs/mode/FieldMode.context";
 import { useInlineEdit } from "../inputs/mode/useInlineEdit";
-import { optionLangProps } from "../inputs/inputs.utils";
+import { Field } from "../inputs/Field";
+import { errorClasses, fieldAria, optionLangProps } from "../inputs/inputs.utils";
 import type { AutocompleteProps } from "./Autocomplete.types";
 
 export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
   function Autocomplete(
     {
+      id,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      "aria-describedby": ariaDescribedBy,
+      label,
+      labelHidden,
+      description,
+      error,
+      required,
+      name,
       value: controlledValue,
       defaultValue = "",
       onChange,
@@ -44,6 +55,19 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
     const listRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const listId = useId();
+    const hasField = !!(label || description || error);
+    const inputId = id ?? (hasField ? `${listId}-input` : undefined);
+    const [submission, setSubmission] = useState(() => ({
+      value,
+      label: options.find((option) => option.value === value)?.label ?? value,
+      edited: false,
+    }));
+    // A new app-selected value starts untouched. Keep its label until the next
+    // selection, even if an async search replaces the available options.
+    if (submission.value !== value) {
+      setSubmission({ value, label: options.find((option) => option.value === value)?.label ?? value, edited: false });
+    }
+    const submittedValue = !submission.edited || query === submission.label ? value : "";
     const listName = useListboxName(() => anchorRef.current, open && showControl, placeholder ?? "");
 
     const position = useFloatingPosition(anchorRef, listRef, {
@@ -79,6 +103,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       (val: string) => {
         setValue(val);
         const opt = options.find((o) => o.value === val);
+        setSubmission({ value: val, label: opt?.label ?? val, edited: false });
         setQuery(opt?.label ?? val);
         close();
       },
@@ -119,9 +144,15 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       }
     };
 
+    const withField = (control: ReactNode) => hasField ? (
+      <Field label={label} labelHidden={labelHidden} description={description} error={error} required={required} htmlFor={inputId}>
+        {control}
+      </Field>
+    ) : control;
+
     if (!showControl) {
       const matched = options.find((o) => o.value === value);
-      return (
+      return withField(
         <div
           data-react-fancy-autocomplete=""
           data-mode="view"
@@ -154,7 +185,7 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
       );
     }
 
-    return (
+    return withField(
       <div
         data-react-fancy-autocomplete=""
         ref={wrapperRef}
@@ -173,8 +204,10 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
             else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
           }}
           type="text"
+          id={inputId}
           value={query}
           onChange={(e) => {
+            setSubmission((previous) => ({ ...previous, edited: true }));
             setQuery(e.target.value);
             setOpen(true);
             setActiveIndex(-1);
@@ -183,17 +216,22 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled}
+          required={required}
           autoFocus={interactive}
           // While the field shows the selected option's label, it carries that
           // option's `lang` / `dir`; once the text is edited away it does not.
           {...(selected && query === selected.label ? optionLangProps(selected) : {})}
           role="combobox"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          {...fieldAria(inputId ?? `${listId}-input`, { error, description, describedBy: ariaDescribedBy }).aria}
           aria-expanded={open}
           aria-autocomplete="list"
           aria-controls={open && hasOptions ? listId : undefined}
           aria-activedescendant={activeId}
-          className="w-full rounded-lg border border-[color:var(--fancy-border-strong,var(--color-zinc-500))] bg-[color:var(--fancy-input,var(--color-white))] px-3 py-2 text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[color:var(--fancy-focus,var(--color-blue-500))] focus:ring-2 focus:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40 dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))] dark:bg-[color:var(--fancy-input-dark,#1e1e24)] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:focus:border-[color:var(--fancy-focus-dark,var(--color-blue-400))] dark:focus:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]/20"
+          className={cn("w-full rounded-lg border border-[color:var(--fancy-border-strong,var(--color-zinc-500))] bg-[color:var(--fancy-input,var(--color-white))] px-3 py-2 text-sm text-[color:var(--fancy-text,var(--color-zinc-900))] placeholder:text-[color:var(--fancy-text-muted,var(--color-zinc-500))] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[color:var(--fancy-focus,var(--color-blue-500))] focus:ring-2 focus:ring-[color:var(--fancy-focus,var(--color-blue-500))]/40 dark:border-[color:var(--fancy-border-strong-dark,var(--color-zinc-500))] dark:bg-[color:var(--fancy-input-dark,#1e1e24)] dark:text-[color:var(--fancy-text-dark,var(--color-zinc-100))] dark:placeholder:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:focus:border-[color:var(--fancy-focus-dark,var(--color-blue-400))] dark:focus:ring-[color:var(--fancy-focus-dark,var(--color-blue-400))]/20", errorClasses(error))}
         />
+        {name && <input type="hidden" name={name} value={submittedValue} disabled={disabled} />}
         {open && (
           <Portal>
             <div
