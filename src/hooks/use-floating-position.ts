@@ -12,6 +12,8 @@ interface FloatingPosition {
    * a wrapper (rather than on `<html>`) would not reach the popup.
    */
   dir: Direction;
+  /** Optional arrow-center offsets inside the final box, inset from its corners. */
+  arrow?: { x: number; y: number };
 }
 
 interface UseFloatingPositionOptions {
@@ -90,7 +92,15 @@ function getPosition(
   x = Math.max(4, Math.min(x, vw - floating.width - 4));
   y = Math.max(4, Math.min(y, vh - floating.height - 4));
 
-  return { x, y, placement: finalPlacement, dir };
+  // A tooltip's 8px diamond needs clearance from the rounded corner. Small
+  // floating boxes use their midpoint rather than an inverted clamp range.
+  const insetX = Math.min(12, floating.width / 2);
+  const insetY = Math.min(12, floating.height / 2);
+  const arrow = {
+    x: Math.max(insetX, Math.min(anchor.left + anchor.width / 2 - x, floating.width - insetX)),
+    y: Math.max(insetY, Math.min(anchor.top + anchor.height / 2 - y, floating.height - insetY)),
+  };
+  return { x, y, placement: finalPlacement, dir, arrow };
 }
 
 export function useFloatingPosition(
@@ -128,6 +138,7 @@ export function useFloatingPosition(
     // (below) without causing an infinite render loop.
     setPosition((prev) =>
       prev.x === next.x && prev.y === next.y && prev.placement === next.placement && prev.dir === next.dir
+        && prev.arrow?.x === next.arrow?.x && prev.arrow?.y === next.arrow?.y
         ? prev
         : next,
     );

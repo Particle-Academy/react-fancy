@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Tooltip arrows keep pointing toward their anchor near viewport edges.**
+  The arrow follows the final clamped/flipped bubble position, including logical
+  alignments and RTL, with clearance from rounded corners. Centered tooltips
+  retain their existing alignment. No consumer action is required.
+- **Long dialog and mobile-menu titles keep their close button inside the panel.**
+  Modal, Drawer and MobileMenu.Flyout titles wrap long words and no-wrap children,
+  while close buttons retain their size. No consumer action is required.
+
 ## [6.35.0] - 2026-12-27
 
 ### Added

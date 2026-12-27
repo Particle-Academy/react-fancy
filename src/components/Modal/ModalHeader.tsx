@@ -34,12 +34,12 @@ export function ModalHeader({ children, className, closeLabel = "Close" }: Modal
         className,
       )}
     >
-      <div id={titleId} data-react-fancy-modal-title="" className="text-lg font-semibold text-[color:var(--fancy-modal-header-text,var(--fancy-text,var(--color-zinc-900)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-dark,var(--color-zinc-100)))]">{children}</div>
+      <div id={titleId} data-react-fancy-modal-title="" className="min-w-0 flex-1 [overflow-wrap:anywhere] whitespace-normal [&_*]:whitespace-normal! text-lg font-semibold text-[color:var(--fancy-modal-header-text,var(--fancy-text,var(--color-zinc-900)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-dark,var(--color-zinc-100)))]">{children}</div>
       <button
         type="button"
         onClick={close}
         data-react-fancy-modal-close=""
-        className="relative rounded-lg p-1 text-[color:var(--fancy-modal-header-text,var(--fancy-text-muted,var(--color-zinc-500)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-muted-dark,var(--color-zinc-400)))] before:absolute before:-inset-2 before:content-[''] transition-colors hover:bg-[color:var(--fancy-modal-header-bg,var(--fancy-surface-muted,var(--color-zinc-100)))] hover:text-[color:var(--fancy-modal-header-text,var(--fancy-text-soft,var(--color-zinc-700)))] dark:hover:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-soft-dark,var(--color-zinc-300)))] dark:hover:bg-[color:var(--fancy-modal-header-bg-dark,var(--fancy-surface-muted-dark,var(--color-zinc-800)))]"
+        className="shrink-0 relative rounded-lg p-1 text-[color:var(--fancy-modal-header-text,var(--fancy-text-muted,var(--color-zinc-500)))] dark:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-muted-dark,var(--color-zinc-400)))] before:absolute before:-inset-2 before:content-[''] transition-colors hover:bg-[color:var(--fancy-modal-header-bg,var(--fancy-surface-muted,var(--color-zinc-100)))] hover:text-[color:var(--fancy-modal-header-text,var(--fancy-text-soft,var(--color-zinc-700)))] dark:hover:text-[color:var(--fancy-modal-header-text-dark,var(--fancy-text-soft-dark,var(--color-zinc-300)))] dark:hover:bg-[color:var(--fancy-modal-header-bg-dark,var(--fancy-surface-muted-dark,var(--color-zinc-800)))]"
         aria-label={closeLabel}
       >
         <X size={20} />

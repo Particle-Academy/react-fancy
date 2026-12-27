@@ -145,6 +145,9 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
             >
               {content}
               <div
+                style={position.placement.startsWith("top") || position.placement.startsWith("bottom")
+                  ? { left: position.arrow?.x }
+                  : { top: position.arrow?.y }}
                 className={cn(
                   // `bg-inherit`, not a colour of its own: a `className` that
                   // restyles the bubble would otherwise leave a dark arrow
