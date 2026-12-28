@@ -132,6 +132,20 @@ export function ChartStackedBar({
                   />
                 );
               })}
+              {/* A part left out looks like a part of 0, so the stack is marked. */}
+              {parts.includes(null) && (
+                <text
+                  data-react-fancy-chart-incomplete-mark=""
+                  x={x + barWidth / 2}
+                  y={yScale(stackTotals[li]) - 5}
+                  textAnchor="middle"
+                  aria-hidden="true"
+                  pointerEvents="none"
+                  className="fill-[color:var(--fancy-text-muted,var(--color-zinc-500))] text-[11px] dark:fill-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]"
+                >
+                  {words.missing}
+                </text>
+              )}
             </g>
           );
         })}

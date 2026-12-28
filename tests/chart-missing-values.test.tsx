@@ -372,6 +372,13 @@ describe("Chart.StackedBar gaps", () => {
     expect([n, w]).toEqual([n0, w0]);
   });
 
+  it("marks a stack with a part missing, and not one with a part of 0", () => {
+    const host = draw(<Chart.StackedBar labels={["Jan", "Feb"]} series={[{ label: "N", data: [null, 0] }, { label: "S", data: [5, 5] }]} valueLabels={{ missing: "?" }} />);
+    const found = [...host.querySelectorAll("[data-react-fancy-chart-incomplete-mark]")];
+    expect(found.map((el) => el.textContent)).toEqual(["?"]);
+    expect(found[0].getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("the tooltip totals the known parts and says it is incomplete", () => {
     expect(tooltipOf(0).visible).toBe(`JanN:5S:${DASH}W:2Total: 7 incomplete`);
     expect(tooltipOf(0).spoken).toContain("S:no value");
@@ -459,9 +466,18 @@ describe("Chart.Pie and Chart.Donut gaps", () => {
     expect(spoken(host)).toContain("Bno value");
   });
 
+  it("a Donut of only zeros has no broken shape", () => {
+    expect(draw(<Chart.Donut data={[{ label: "N", value: 0 }, { label: "S", value: 0 }]} />).innerHTML).not.toContain("NaN");
+  });
+
+  it("a Donut without a legend says it when pointed at", () => {
+    const host = draw(<Chart.Donut showLegend={false} data={[{ label: "N", value: 3 }, { label: "S", value: null }]} />);
+    expect(host.querySelector("svg > title")?.textContent).toBe("incomplete");
+  });
+
   it("a Donut without a legend still says it to screen readers", () => {
     const host = draw(<Chart.Donut data={data} showLegend={false} />);
-    expect(visible(host)).toBe("");
+    expect(visible(host)).toBe("incomplete"); // the ring's own title
     expect(spoken(host)).toContain("A: 3, B: no value, C: 1, D: 0, incomplete");
   });
 });

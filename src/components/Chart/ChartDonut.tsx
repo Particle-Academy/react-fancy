@@ -28,8 +28,8 @@ export function ChartDonut({
       const pct = total > 0 ? value / total : 0;
       const dash = pct * circumference;
       const gap = circumference - dash;
-      // A known part of 0 beside missing ones: there is no total to divide by.
-      const rotation = missing && total === 0 ? 0 : (offset / total) * 360;
+      // Only zeros: there is no total to divide by.
+      const rotation = total === 0 ? 0 : (offset / total) * 360;
       offset += value;
 
       return {
@@ -40,11 +40,13 @@ export function ChartDonut({
         color: item.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length],
       };
     });
-  }, [data, missing, total, circumference]);
+  }, [data, total, circumference]);
 
   return (
     <div data-react-fancy-chart-donut="" className={cn("inline-flex items-center gap-6", className)}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden={(!showLegend && missing) || undefined}>
+        {/* Without a legend, pointing at the ring is the only place left to say it. */}
+        {!showLegend && missing && <title>{words.incomplete}</title>}
         {segments.map((seg) => seg.value === null ? null : (
           <circle
             key={seg.label}

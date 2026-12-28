@@ -37,7 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Chart.StackedBar` series above. Nothing to do.
 - **Totals and percentages say when they are incomplete.** With a part missing,
   `Chart.StackedBar`, `Chart.Pie` and `Chart.Donut` count the known parts and show
-  "incomplete". Nothing to do.
+  "incomplete". A stacked column with a part missing also gets a dash on top.
+  Nothing to do.
 - **`valueLabels` on every `Chart`** changes or translates those words:
   `missing` (`"–"`), `noValue` (`"no value"`) and `incomplete`
   (`"incomplete"`). Set it if your app is not in English.
@@ -49,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`undefined`, `NaN`, `Infinity` or text in chart data no longer breaks the
   drawing.** One such value could put `NaN` in the whole chart. It is now a missing
   value. Nothing to do.
+- **A `Chart.Donut` with only zeros no longer writes `NaN` into its drawing.**
+  Nothing to do.
 
 ## [6.35.1] - 2026-12-27
 

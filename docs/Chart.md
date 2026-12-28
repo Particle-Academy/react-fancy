@@ -20,7 +20,7 @@ Pass `null` where there is no value. Every chart accepts `number | null`, and ne
 |-------|-----------------|
 | Line, Area, Sparkline | The line and the fill stop and start again. A single value beside a gap is drawn as a dot |
 | Bar, HorizontalBar | No bar. The label keeps its place, and `showValues` prints a dash |
-| StackedBar | The part is left out. The total covers the known parts, and the tooltip says "incomplete" (the legend does with `tooltip={false}`) |
+| StackedBar | The part is left out. The total covers the known parts, the column gets a dash on top, and the tooltip says "incomplete" (the legend does with `tooltip={false}`) |
 | Pie, Donut | No slice. The legend prints a dash and says "incomplete". Percentages cover the known parts |
 
 - Tooltips print a dash. Screen readers hear "no value", and a chart with a missing value reads out its other values too, so a gap and a real 0 are never confused.
