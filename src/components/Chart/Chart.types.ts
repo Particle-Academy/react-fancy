@@ -2,6 +2,31 @@ import type { ChartXLabelInterval, ChartXTickFormat } from "./chart.ticks";
 
 export type { ChartXLabelInterval, ChartXTickFormat };
 
+/** A number, or `null` for "no value". A missing value is never drawn as 0. */
+export type ChartValue = number | null;
+
+/** What a chart shows and says where a value is missing, for translation. */
+export interface ChartValueLabels {
+  /** Printed in place of the number. Hidden from screen readers. @default "–" */
+  missing: string;
+  /** What screen readers hear in place of the number. @default "no value" */
+  noValue: string;
+  /**
+   * Beside a total or percentage that covers only the known parts, in
+   * `Chart.StackedBar`, `Chart.Pie` and `Chart.Donut`. @default "incomplete"
+   */
+  incomplete: string;
+}
+
+/** Shared by every chart. */
+export interface ChartValueLabelProps {
+  /**
+   * The words for a missing value and for a total that covers only the known
+   * parts. For translation. See `ChartValueLabels` for the defaults.
+   */
+  valueLabels?: Partial<ChartValueLabels>;
+}
+
 /** X-axis label control, shared by every chart with a category x-axis. */
 export interface ChartXLabelProps {
   /**
@@ -20,11 +45,12 @@ export interface ChartXLabelProps {
 
 export interface ChartBarData {
   label: string;
-  value: number;
+  /** `null` when there is no value. */
+  value: ChartValue;
   color?: string;
 }
 
-export interface ChartBarProps extends ChartXLabelProps {
+export interface ChartBarProps extends ChartXLabelProps, ChartValueLabelProps {
   data: ChartBarData[];
   height?: number;
   showValues?: boolean;
@@ -33,11 +59,12 @@ export interface ChartBarProps extends ChartXLabelProps {
 
 export interface ChartDonutData {
   label: string;
-  value: number;
+  /** `null` when there is no value. */
+  value: ChartValue;
   color?: string;
 }
 
-export interface ChartDonutProps {
+export interface ChartDonutProps extends ChartValueLabelProps {
   data: ChartDonutData[];
   size?: number;
   strokeWidth?: number;
@@ -47,11 +74,12 @@ export interface ChartDonutProps {
 
 export interface ChartSeries {
   label: string;
-  data: number[];
+  /** One value per label; `null` where there is none. */
+  data: ChartValue[];
   color?: string;
 }
 
-export interface ChartCommonProps extends ChartXLabelProps {
+export interface ChartCommonProps extends ChartXLabelProps, ChartValueLabelProps {
   className?: string;
   height?: number;
   xAxis?: boolean | { label?: string; tickCount?: number };
@@ -75,11 +103,12 @@ export type ChartAreaProps = Omit<ChartLineProps, "fill">;
 
 export interface ChartPieData {
   label: string;
-  value: number;
+  /** `null` when there is no value. */
+  value: ChartValue;
   color?: string;
 }
 
-export interface ChartPieProps {
+export interface ChartPieProps extends ChartValueLabelProps {
   data: ChartPieData[];
   size?: number;
   showLabels?: boolean;
@@ -87,8 +116,9 @@ export interface ChartPieProps {
   className?: string;
 }
 
-export interface ChartSparklineProps {
-  data: number[];
+export interface ChartSparklineProps extends ChartValueLabelProps {
+  /** `null` where there is no value: the line stops and starts again. */
+  data: ChartValue[];
   width?: number;
   height?: number;
   color?: string;
@@ -103,7 +133,7 @@ export interface ChartSparklineProps {
   className?: string;
 }
 
-export interface ChartHorizontalBarProps {
+export interface ChartHorizontalBarProps extends ChartValueLabelProps {
   data: ChartBarData[];
   height?: number;
   showValues?: boolean;

@@ -5,6 +5,8 @@ import { ChartAxis, ChartXLabelList } from "./ChartAxis";
 import { formatXTick, visibleXTickIndexes, xLabelStep } from "./chart.ticks";
 import { ChartGrid } from "./ChartGrid";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartIncomplete, ChartValue } from "./ChartValue";
+import { normalizeChartValues, resolveValueLabels, sumKnown, valueText } from "./chart.values";
 import type { ChartStackedBarProps } from "./Chart.types";
 
 const PADDING = { top: 16, right: 16, bottom: 40, left: 48 };
@@ -20,6 +22,7 @@ export function ChartStackedBar({
   responsive = false,
   xLabelInterval = "auto",
   xTickFormat,
+  valueLabels,
   className,
 }: ChartStackedBarProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,10 +33,15 @@ export function ChartStackedBar({
   const plotWidth = width - PADDING.left - PADDING.right;
   const plotHeight = height - PADDING.top - PADDING.bottom;
 
-  const stackTotals = useMemo(
-    () => labels.map((_, li) => series.reduce((sum, s) => sum + (s.data[li] ?? 0), 0)),
-    [labels, series],
-  );
+  // One stack per label, one part per series. A series shorter than the labels
+  // has no value for the rest of them.
+  const stacks = useMemo(() => {
+    const seriesValues = series.map((s) => normalizeChartValues("Chart.StackedBar", s.data, labels.length));
+    return labels.map((_, li) => seriesValues.map((values) => values[li]));
+  }, [labels, series]);
+  const stackTotals = useMemo(() => stacks.map(sumKnown), [stacks]);
+  const missing = stacks.some((parts) => parts.includes(null));
+  const words = resolveValueLabels(valueLabels);
 
   const maxTotal = Math.max(...stackTotals, 1);
   const { min: yMin, max: yMax, ticks: yTicks } = useMemo(
@@ -80,6 +88,7 @@ export function ChartStackedBar({
 
         {labels.map((label, li) => {
           const x = PADDING.left + barGap * (li + 1) + barWidth * li;
+          const parts = stacks[li];
           let cumulative = 0;
 
           return (
@@ -88,8 +97,22 @@ export function ChartStackedBar({
               onMouseEnter={() => setHoverIdx(li)}
               onMouseLeave={() => setHoverIdx(null)}
             >
+              {/* A stack with a part missing can have nothing to point at, so its
+                  whole column opens the tooltip that says what is missing. */}
+              {tooltip && parts.includes(null) && (
+                <rect
+                  data-react-fancy-chart-hit-area=""
+                  x={x}
+                  y={PADDING.top}
+                  width={barWidth}
+                  height={plotHeight}
+                  fill="none"
+                  pointerEvents="all"
+                />
+              )}
               {series.map((s, si) => {
-                const val = s.data[li] ?? 0;
+                const val = parts[si];
+                if (val === null) return null;
                 const y0 = yScale(cumulative);
                 const y1 = yScale(cumulative + val);
                 cumulative += val;
@@ -129,7 +152,20 @@ export function ChartStackedBar({
           />
         )}
       </svg>
-      {xAxis && <ChartXLabelList labels={labels} />}
+      {(xAxis || missing) && (
+        <ChartXLabelList
+          labels={
+            missing
+              ? labels.map((label, li) => {
+                  const parts = stacks[li];
+                  const said = series.map((s, si) => `${s.label} ${valueText(parts[si], words)}`);
+                  if (parts.includes(null)) said.push(words.incomplete);
+                  return `${label}: ${said.join(", ")}`;
+                })
+              : labels
+          }
+        />
+      )}
 
       {tooltip && hoverIdx !== null && (
         <ChartTooltip
@@ -146,11 +182,16 @@ export function ChartStackedBar({
                     style={{ backgroundColor: s.color ?? DEFAULT_COLORS[si % DEFAULT_COLORS.length] }}
                   />
                   <span className="text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">{s.label}:</span>
-                  <span className="font-medium">{s.data[hoverIdx] ?? 0}</span>
+                  <span className="font-medium">
+                    <ChartValue value={stacks[hoverIdx]?.[si] ?? null} labels={words} />
+                  </span>
                 </div>
               ))}
               <div className="mt-1 border-t border-[color:var(--fancy-border,var(--color-zinc-200))] pt-1 text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))] dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))]">
-                Total: <span className="font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">{stackTotals[hoverIdx]}</span>
+                Total: <span className="font-medium text-[color:var(--fancy-text,var(--color-zinc-900))] dark:text-white">
+                  <ChartValue value={stacks[hoverIdx]?.every((v) => v === null) ? null : stackTotals[hoverIdx]} labels={words} />
+                </span>
+                {stacks[hoverIdx]?.includes(null) && <> <ChartIncomplete labels={words} inline /></>}
               </div>
             </div>
           }
@@ -168,6 +209,8 @@ export function ChartStackedBar({
             <span className="text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]">{s.label}</span>
           </div>
         ))}
+        {/* Without a tooltip there is no other place that says it. */}
+        {!tooltip && missing && <ChartIncomplete labels={words} />}
       </div>
     </div>
   );

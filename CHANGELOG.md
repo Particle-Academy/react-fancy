@@ -11,6 +11,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### May need a change in your app
+
+- **`null` in chart data is now a gap.** It was drawn as 0. If your `null` means
+  zero, convert it yourself: `value ?? 0`.
+- **A `Chart.StackedBar` series shorter than `labels` is now incomplete.** The
+  places it did not cover counted as 0. Now they have no value, and the tooltip
+  says "incomplete" beside the total. If they are zeros, pass the zeros.
+- **Number strings are read as numbers in every chart.** A label printed from
+  `"5.50"` may now read `5.5`. Pass numbers, and do not rely on a chart to keep
+  your formatting.
+- **TypeScript: chart values are `number | null`.** Passing `number[]` still
+  works. Code that reads `value` or `data` back from `ChartBarData`,
+  `ChartPieData`, `ChartDonutData`, `ChartSeries` or `ChartSparklineProps` has to
+  handle `null`.
+
+### Added
+
+- **Every `Chart` accepts `null` for a missing value.** Lines, areas and
+  sparklines stop and start again, and a single value beside a gap is drawn as a
+  dot. Bars, stacked parts and slices are left out. Tooltips, legends and
+  `showValues` print a dash, and screen readers hear "no value", so a missing value
+  and a real 0 can be told apart. The axis range ignores missing values. Charts
+  that get only numbers keep the same markup, apart from the shorter
+  `Chart.StackedBar` series above. Nothing to do.
+- **Totals and percentages say when they are incomplete.** With a part missing,
+  `Chart.StackedBar`, `Chart.Pie` and `Chart.Donut` count the known parts and show
+  "incomplete". Nothing to do.
+- **`valueLabels` on every `Chart`** changes or translates those words:
+  `missing` (`"–"`), `noValue` (`"no value"`) and `incomplete`
+  (`"incomplete"`). Set it if your app is not in English.
+- **A development warning for chart values that are not numbers**, once per chart
+  type and kind of problem. If you see it, pass numbers, or `null` for no value.
+
+### Fixed
+
+- **`undefined`, `NaN`, `Infinity` or text in chart data no longer breaks the
+  drawing.** One such value could put `NaN` in the whole chart. It is now a missing
+  value. Nothing to do.
+
 ## [6.35.1] - 2026-12-27
 
 ### Fixed

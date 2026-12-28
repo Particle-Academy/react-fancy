@@ -1,5 +1,8 @@
 export { Chart } from "./Chart";
 export type {
+  ChartValue,
+  ChartValueLabels,
+  ChartValueLabelProps,
   ChartBarProps,
   ChartBarData,
   ChartDonutProps,

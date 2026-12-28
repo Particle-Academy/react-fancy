@@ -479,6 +479,9 @@ export type {
 
 export { Chart } from "./components/Chart";
 export type {
+  ChartValue,
+  ChartValueLabels,
+  ChartValueLabelProps,
   ChartBarProps,
   ChartBarData,
   ChartDonutProps,

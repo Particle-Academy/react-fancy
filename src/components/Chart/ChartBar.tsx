@@ -3,18 +3,25 @@ import { ChartXLabelList } from "./ChartAxis";
 import { formatXTick, useElementWidth, visibleXTickIndexes, xLabelStep } from "./chart.ticks";
 import { cn } from "../../utils/cn";
 import { DEFAULT_COLORS } from "./chart.utils";
+import { ChartValue } from "./ChartValue";
+import { isKnown, normalizeChartItems, resolveValueLabels, valueText } from "./chart.values";
 import type { ChartBarProps } from "./Chart.types";
 
 export function ChartBar({
-  data,
+  data: rawData,
   height = 200,
   showValues = false,
   xLabelInterval = "auto",
   xTickFormat,
+  valueLabels,
   className,
 }: ChartBarProps) {
+  const data = useMemo(() => normalizeChartItems("Chart.Bar", rawData), [rawData]);
+  const missing = data.some((item) => item.value === null);
+  const words = resolveValueLabels(valueLabels);
+
   const maxValue = useMemo(
-    () => Math.max(...data.map((d) => d.value), 1),
+    () => Math.max(...data.map((d) => d.value).filter(isKnown), 1),
     [data],
   );
 
@@ -34,13 +41,14 @@ export function ChartBar({
   return (
     <div className={cn("w-full", className)} data-react-fancy-chart-bar="">
       {showValues && (
-        <div className="mb-1 flex gap-2">
+        // With a missing value the hidden list below reads every value out.
+        <div className="mb-1 flex gap-2" aria-hidden={missing || undefined}>
           {data.map((item) => (
             <div
               key={item.label}
               className="flex-1 text-center text-xs font-medium text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]"
             >
-              {item.value}
+              <ChartValue value={item.value} labels={words} />
             </div>
           ))}
         </div>
@@ -50,7 +58,6 @@ export function ChartBar({
         style={{ height }}
       >
         {data.map((item, i) => {
-          const barHeight = (item.value / maxValue) * 100;
           const color = item.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length];
 
           return (
@@ -59,15 +66,17 @@ export function ChartBar({
               className="flex h-full flex-1 items-end justify-center"
               data-react-fancy-chart-bar-column=""
             >
-              <div
-                data-react-fancy-chart-bar-item=""
-                className="w-full rounded-t-md transition-all duration-500"
-                style={{
-                  height: `${barHeight}%`,
-                  backgroundColor: color,
-                  minHeight: 4,
-                }}
-              />
+              {item.value !== null && (
+                <div
+                  data-react-fancy-chart-bar-item=""
+                  className="w-full rounded-t-md transition-all duration-500"
+                  style={{
+                    height: `${(item.value / maxValue) * 100}%`,
+                    backgroundColor: color,
+                    minHeight: 4,
+                  }}
+                />
+              )}
             </div>
           );
         })}
@@ -83,7 +92,9 @@ export function ChartBar({
           </div>
         ))}
       </div>
-      <ChartXLabelList labels={data.map((item) => item.label)} />
+      <ChartXLabelList
+        labels={data.map((item) => (missing ? `${item.label}: ${valueText(item.value, words)}` : item.label))}
+      />
     </div>
   );
 }

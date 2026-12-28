@@ -5,11 +5,15 @@ import { ChartAxis, ChartXLabelList } from "./ChartAxis";
 import { formatXTick, visibleXTickIndexes, xLabelStep } from "./chart.ticks";
 import { ChartGrid } from "./ChartGrid";
 import { ChartTooltip } from "./ChartTooltip";
+import { ChartValue } from "./ChartValue";
+import { isKnown, lineRuns, normalizeChartValues, resolveValueLabels, valueText } from "./chart.values";
 import type { ChartLineProps } from "./Chart.types";
 
 const PADDING = { top: 16, right: 16, bottom: 40, left: 48 };
 
-export function ChartLine({
+/** `Chart.Line` and `Chart.Area`; `chart` names the one in use in a warning. */
+export function LineChart({
+  chart,
   labels,
   series,
   height = 240,
@@ -25,8 +29,9 @@ export function ChartLine({
   responsive = false,
   xLabelInterval = "auto",
   xTickFormat,
+  valueLabels,
   className,
-}: ChartLineProps) {
+}: ChartLineProps & { chart: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoverInfo, setHoverInfo] = useState<{ x: number; y: number; labelIdx: number } | null>(null);
   const width = 500;
@@ -34,9 +39,17 @@ export function ChartLine({
   const plotWidth = width - PADDING.left - PADDING.right;
   const plotHeight = height - PADDING.top - PADDING.bottom;
 
-  const allValues = series.flatMap((s) => s.data);
-  const dataMin = Math.min(0, ...allValues);
-  const dataMax = Math.max(...allValues);
+  const seriesValues = useMemo(
+    () => series.map((s) => normalizeChartValues(chart, s.data)),
+    [chart, series],
+  );
+  const allValues = seriesValues.flat();
+  const known = allValues.filter(isKnown);
+  const missing = known.length < allValues.length;
+  const words = resolveValueLabels(valueLabels);
+  const dataMin = Math.min(0, ...known);
+  // Only missing values: 0 to 1, so the axes have something to measure.
+  const dataMax = missing && known.length === 0 ? 1 : Math.max(...known);
 
   const { min: yMin, max: yMax, ticks: yTicks } = useMemo(
     () => niceScale(dataMin, dataMax, 5),
@@ -99,30 +112,37 @@ export function ChartLine({
 
         {series.map((s, si) => {
           const color = s.color ?? DEFAULT_COLORS[si % DEFAULT_COLORS.length];
-          const points: [number, number][] = s.data.map((v, i) => [xScale(i), yScale(v)]);
-          const d = pathFn(points);
+          const points = seriesValues[si].map((v, i): [number, number] | null =>
+            v === null ? null : [xScale(i), yScale(v)],
+          );
+          const { lines, isolated } = lineRuns(points);
+          const paths = lines.map((run) => ({ run, d: pathFn(run) }));
+          const base = yScale(yMin);
 
           return (
             <g key={s.label}>
               {fill && (
                 <path
-                  d={`${d} L${points[points.length - 1][0]},${yScale(yMin)} L${points[0][0]},${yScale(yMin)} Z`}
+                  d={paths.map(({ run, d }) => `${d} L${run[run.length - 1][0]},${base} L${run[0][0]},${base} Z`).join(" ")}
                   fill={color}
                   fillOpacity={fillOpacity}
                 />
               )}
               <path
-                d={d}
+                d={paths.map((p) => p.d).join(" ")}
                 fill="none"
                 stroke={color}
                 strokeWidth={2}
                 className={animate ? "transition-all duration-500" : ""}
               />
-              {showDots && points.map(([px, py], i) => (
+              {!showDots && isolated.map(([px, py]) => (
+                <circle key={px} data-react-fancy-chart-lone-point="" cx={px} cy={py} r={3} fill={color} />
+              ))}
+              {showDots && points.map((point, i) => point && (
                 <circle
                   key={i}
-                  cx={px}
-                  cy={py}
+                  cx={point[0]}
+                  cy={point[1]}
                   r={3}
                   // The dot's hole is the surface it sits on. It was white in
                   // both modes, so both fallbacks stay white; a host's tokens
@@ -165,7 +185,17 @@ export function ChartLine({
           />
         )}
       </svg>
-      {xAxis && <ChartXLabelList labels={labels} />}
+      {(xAxis || missing) && (
+        <ChartXLabelList
+          labels={
+            missing
+              ? labels.map((label, li) =>
+                  `${label}: ${series.map((s, si) => `${s.label} ${valueText(seriesValues[si][li] ?? null, words)}`).join(", ")}`,
+                )
+              : labels
+          }
+        />
+      )}
 
       {tooltip && hoverInfo !== null && (
         <ChartTooltip
@@ -182,7 +212,9 @@ export function ChartLine({
                     style={{ backgroundColor: s.color ?? DEFAULT_COLORS[si % DEFAULT_COLORS.length] }}
                   />
                   <span className="text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">{s.label}:</span>
-                  <span className="font-medium">{s.data[hoverInfo.labelIdx]}</span>
+                  <span className="font-medium">
+                    <ChartValue value={seriesValues[si][hoverInfo.labelIdx] ?? null} labels={words} />
+                  </span>
                 </div>
               ))}
             </div>
@@ -206,6 +238,10 @@ export function ChartLine({
       )}
     </div>
   );
+}
+
+export function ChartLine(props: ChartLineProps) {
+  return <LineChart {...props} chart="Chart.Line" />;
 }
 
 ChartLine.displayName = "ChartLine";

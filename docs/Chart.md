@@ -8,6 +8,39 @@ A collection of SVG chart components: Bar, HorizontalBar, StackedBar, Line, Area
 import { Chart } from "@particle-academy/react-fancy";
 ```
 
+## Missing values
+
+Pass `null` where there is no value. Every chart accepts `number | null`, and never draws a missing value as 0.
+
+```tsx
+<Chart.Line labels={["Mon", "Tue", "Wed"]} series={[{ label: "Visits", data: [12, null, 0] }]} />
+```
+
+| Chart | A missing value |
+|-------|-----------------|
+| Line, Area, Sparkline | The line and the fill stop and start again. A single value beside a gap is drawn as a dot |
+| Bar, HorizontalBar | No bar. The label keeps its place, and `showValues` prints a dash |
+| StackedBar | The part is left out. The total covers the known parts, and the tooltip says "incomplete" (the legend does with `tooltip={false}`) |
+| Pie, Donut | No slice. The legend prints a dash and says "incomplete". Percentages cover the known parts |
+
+- Tooltips print a dash. Screen readers hear "no value", and a chart with a missing value reads out its other values too, so a gap and a real 0 are never confused.
+- The axis range ignores missing values. A chart with only missing values draws its axes.
+- A `Chart.StackedBar` series shorter than `labels` has no value for the remaining labels.
+
+**Values that are not numbers.** A string holding a plain decimal number (`"5.50"`, `"-3"`, `"1e3"`) is read as that number, so it prints as `5.5`. Everything else is a missing value: `undefined`, `NaN`, `Infinity`, `""`, `"-"`, `"1,200"`, a string with spaces. In development, each of the two cases logs one warning per chart type.
+
+**Wording.** Every chart takes `valueLabels`. Set any of the three:
+
+| Key | Default | Used for |
+|-----|---------|----------|
+| `missing` | `"–"` | Printed in place of the number, hidden from screen readers |
+| `noValue` | `"no value"` | What screen readers hear instead |
+| `incomplete` | `"incomplete"` | Beside a total or percentages that cover only the known parts |
+
+```tsx
+<Chart.Donut data={data} valueLabels={{ noValue: "kein Wert", incomplete: "unvollständig" }} />
+```
+
 ## Chart Types
 
 ### Chart.Bar
@@ -26,16 +59,17 @@ import { Chart } from "@particle-academy/react-fancy";
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| data | `ChartBarData[]` | - | Array of `{ label, value, color? }` |
+| data | `ChartBarData[]` | - | Array of `{ label, value, color? }`; `value` is `number \| null` |
 | height | `number` | - | Chart height in px |
 | showValues | `boolean` | - | Display values above bars |
 | xLabelInterval | `number \| "auto"` | `"auto"` | See [X-axis labels](#x-axis-labels). `"auto"` thins against the measured width once mounted |
 | xTickFormat | `((label, index) => string) \| "date-short"` | - | See [X-axis labels](#x-axis-labels) |
+| valueLabels | `Partial<ChartValueLabels>` | English | Words for a missing value. See [Missing values](#missing-values) |
 | className | `string` | - | Additional CSS classes |
 
 ### Chart.HorizontalBar
 
-`data`, `height`, `showValues` and `className` as `Chart.Bar`, rendered horizontally. Its labels sit on the y-axis, one row each, so it has no x-label props.
+`data`, `height`, `showValues`, `valueLabels` and `className` as `Chart.Bar`, rendered horizontally. Its labels sit on the y-axis, one row each, so it has no x-label props.
 
 ### Chart.Line
 
@@ -55,7 +89,7 @@ import { Chart } from "@particle-academy/react-fancy";
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | labels | `string[]` | - | X-axis labels |
-| series | `ChartSeries[]` | - | Array of `{ label, data, color? }` |
+| series | `ChartSeries[]` | - | Array of `{ label, data, color? }`; `data` is `(number \| null)[]` |
 | curve | `"linear" \| "monotone"` | - | Line interpolation |
 | showDots | `boolean` | - | Show data points |
 | fill | `boolean` | - | Fill area under line |
@@ -69,6 +103,7 @@ import { Chart } from "@particle-academy/react-fancy";
 | responsive | `boolean` | - | Responsive width |
 | xLabelInterval | `number \| "auto"` | `"auto"` | See [X-axis labels](#x-axis-labels) |
 | xTickFormat | `((label, index) => string) \| "date-short"` | - | See [X-axis labels](#x-axis-labels) |
+| valueLabels | `Partial<ChartValueLabels>` | English | Words for a missing value. See [Missing values](#missing-values) |
 | className | `string` | - | Additional CSS classes |
 
 ### Chart.Area
@@ -81,7 +116,7 @@ Same as `Chart.Line` without the `fill` prop (area fill is always enabled).
 |------|------|---------|-------------|
 | labels | `string[]` | - | X-axis labels |
 | series | `ChartSeries[]` | - | Stacked data series |
-| *(plus ChartCommonProps)* | | | height, xAxis, yAxis, grid, tooltip, animate, responsive, xLabelInterval, xTickFormat |
+| *(plus ChartCommonProps)* | | | height, xAxis, yAxis, grid, tooltip, animate, responsive, xLabelInterval, xTickFormat, valueLabels |
 
 ### X-axis labels
 
@@ -126,20 +161,22 @@ The full label still heads the tooltip and keys the bar, so shorten the tick, no
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| data | `ChartPieData[]` | - | Array of `{ label, value, color? }` |
+| data | `ChartPieData[]` | - | Array of `{ label, value, color? }`; `value` is `number \| null` |
 | size | `number` | - | Diameter in px |
 | showLabels | `boolean` | - | Display labels |
 | tooltip | `boolean` | - | Show tooltip on hover |
+| valueLabels | `Partial<ChartValueLabels>` | English | Words for a missing value. See [Missing values](#missing-values) |
 | className | `string` | - | Additional CSS classes |
 
 ### Chart.Donut
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| data | `ChartDonutData[]` | - | Array of `{ label, value, color? }` |
+| data | `ChartDonutData[]` | - | Array of `{ label, value, color? }`; `value` is `number \| null` |
 | size | `number` | - | Diameter in px |
 | strokeWidth | `number` | - | Ring thickness |
 | showLegend | `boolean` | - | Show legend |
+| valueLabels | `Partial<ChartValueLabels>` | English | Words for a missing value. See [Missing values](#missing-values) |
 | className | `string` | - | Additional CSS classes |
 
 ### Chart.Sparkline
@@ -150,11 +187,12 @@ The full label still heads the tooltip and keys the bar, so shorten the tick, no
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| data | `number[]` | - | Data points |
+| data | `(number \| null)[]` | - | Data points |
 | width | `number` | - | Chart width in px |
 | height | `number` | - | Chart height in px |
 | color | `string` | - | Line color |
 | min | `number` | data minimum | The value the bottom edge stands for. `min={0}` scales from zero, as `Chart.Line` / `Chart.Bar` do. A value below `min` extends the scale. |
+| valueLabels | `Partial<ChartValueLabels>` | English | Words for a missing value. See [Missing values](#missing-values) |
 | className | `string` | - | Additional CSS classes |
 
 ```tsx

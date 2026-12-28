@@ -1,27 +1,36 @@
 import { useMemo } from "react";
 import { cn } from "../../utils/cn";
 import { DEFAULT_COLORS } from "./chart.utils";
+import { ChartIncomplete, ChartValue } from "./ChartValue";
+import { normalizeChartItems, resolveValueLabels, sumKnown, valueText } from "./chart.values";
 import type { ChartDonutProps } from "./Chart.types";
 
 export function ChartDonut({
-  data,
+  data: rawData,
   size = 160,
   strokeWidth = 24,
   showLegend = true,
+  valueLabels,
   className,
 }: ChartDonutProps) {
-  const total = useMemo(() => data.reduce((s, d) => s + d.value, 0), [data]);
+  const data = useMemo(() => normalizeChartItems("Chart.Donut", rawData), [rawData]);
+  const missing = data.some((item) => item.value === null);
+  const words = resolveValueLabels(valueLabels);
+
+  const total = useMemo(() => sumKnown(data.map((d) => d.value)), [data]);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   const segments = useMemo(() => {
     let offset = 0;
     return data.map((item, i) => {
-      const pct = total > 0 ? item.value / total : 0;
+      const value = item.value ?? 0;
+      const pct = total > 0 ? value / total : 0;
       const dash = pct * circumference;
       const gap = circumference - dash;
-      const rotation = (offset / total) * 360;
-      offset += item.value;
+      // A known part of 0 beside missing ones: there is no total to divide by.
+      const rotation = missing && total === 0 ? 0 : (offset / total) * 360;
+      offset += value;
 
       return {
         ...item,
@@ -31,12 +40,12 @@ export function ChartDonut({
         color: item.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length],
       };
     });
-  }, [data, total, circumference]);
+  }, [data, missing, total, circumference]);
 
   return (
     <div data-react-fancy-chart-donut="" className={cn("inline-flex items-center gap-6", className)}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        {segments.map((seg) => (
+        {segments.map((seg) => seg.value === null ? null : (
           <circle
             key={seg.label}
             cx={size / 2}
@@ -62,10 +71,20 @@ export function ChartDonut({
               <span className="text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]">
                 {seg.label}
               </span>
-              <span className="font-medium">{seg.value}</span>
+              <span className="font-medium">
+                <ChartValue value={seg.value} labels={words} />
+              </span>
             </div>
           ))}
+          {missing && <ChartIncomplete labels={words} />}
         </div>
+      )}
+      {!showLegend && missing && (
+        <span className="relative">
+          <span className="sr-only">
+            {[...segments.map((seg) => `${seg.label}: ${valueText(seg.value, words)}`), words.incomplete].join(", ")}
+          </span>
+        </span>
       )}
     </div>
   );
