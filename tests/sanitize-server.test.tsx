@@ -263,13 +263,23 @@ describe("components rendered on a server", () => {
 
   it("reads long runs of extension tags in linear time", () => {
     const extensions = [{ tag: "result", markdown: true, component: () => null }];
-    const start = performance.now();
+    // Growth, not seconds: a fixed limit failed on a busy machine. Four times the
+    // input may take about four times as long; quadratic work would take sixteen.
+    const time = (piece: string, format: "html" | "markdown", count: number) => {
+      const start = performance.now();
+      renderToString(<ContentRenderer value={piece.repeat(count)} format={format} extensions={extensions} streaming="progressive" />);
+      return performance.now() - start;
+    };
     for (const piece of ["<result>\n", "<result ", "<result>x", "</result>\n", "<result>\n</result>\n<result>\n"]) {
       for (const format of ["html", "markdown"] as const) {
-        renderToString(<ContentRenderer value={piece.repeat(40_000)} format={format} extensions={extensions} streaming="progressive" />);
+        const small = Math.min(time(piece, format, 10_000), time(piece, format, 10_000));
+        const limit = small * 10 + 250;
+        let large = time(piece, format, 40_000);
+        // One slow moment on the machine is not growth: measure again before failing.
+        for (let i = 0; i < 2 && large > limit; i++) large = Math.min(large, time(piece, format, 40_000));
+        expect(large, `${JSON.stringify(piece)} as ${format}: ${small} ms at 10k, ${large} ms at 40k`).toBeLessThan(limit);
       }
     }
-    expect(performance.now() - start).toBeLessThan(5_000);
   }, 120_000);
 
   it("Editor and renderMarkdown sanitise too", () => {
