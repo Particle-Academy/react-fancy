@@ -19,6 +19,7 @@ export function PopoverContent({
     open,
     setOpen,
     anchorRef,
+    triggerRef,
     floatingRef,
     placement,
     offset,
@@ -46,7 +47,16 @@ export function PopoverContent({
   });
 
   const close = useCallback(() => setOpen(false), [setOpen]);
-  useOutsideClick(outsideRef, close, open && !hover, anchorRef);
+  // The trigger toggles by itself, also when an Anchor holds the position:
+  // counting its press as outside would close the popover, and the click that
+  // follows would open it again.
+  const closeOutside = useCallback(
+    (event: MouseEvent | TouchEvent) => {
+      if (!triggerRef.current?.contains(event.target as Node)) close();
+    },
+    [close, triggerRef],
+  );
+  useOutsideClick(outsideRef, closeOutside, open && !hover, anchorRef);
   useEscapeKey(close, open);
 
   // Hide until position is calculated to prevent flash at (-9999, -9999)

@@ -8,6 +8,12 @@ export interface PopoverContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   anchorRef: React.RefObject<HTMLElement | null>;
+  /** The Popover.Trigger's element. `anchorRef` is the same one unless a Popover.Anchor sets the position. */
+  triggerRef: React.RefObject<HTMLElement | null>;
+  /** Popover.Trigger registers its element. @internal */
+  setTrigger: (node: HTMLElement | null) => void;
+  /** Popover.Anchor registers its element. @internal */
+  setAnchor: (node: HTMLElement | null) => void;
   floatingRef: React.RefObject<HTMLDivElement | null>;
   placement: Placement;
   offset: number;
@@ -59,6 +65,15 @@ export interface PopoverProps {
  * always win over forwarded ones.
  */
 export interface PopoverTriggerProps extends HTMLAttributes<HTMLSpanElement> {
+  children: ReactNode;
+}
+
+/**
+ * One element child gets the ref and a `data-react-fancy-popover-anchor` handle
+ * and keeps everything else it has. Text, or several nodes, is wrapped in a
+ * `<span>` that carries the two.
+ */
+export interface PopoverAnchorProps {
   children: ReactNode;
 }
 

@@ -13,7 +13,8 @@ import { usePopover } from "./Popover.context";
 import type { PopoverTriggerProps } from "./Popover.types";
 
 /**
- * The popover's anchor. Its ARIA (`aria-haspopup`, from the Popover's
+ * The control that opens the popover, and its position unless a
+ * `Popover.Anchor` sets that. Its ARIA (`aria-haspopup`, from the Popover's
  * `haspopup` prop and `"dialog"` by default, `aria-expanded`,
  * `aria-controls`) and the `data-react-fancy-popover-trigger` handle go on the
  * focusable child itself, merged with the props it already has. A child
@@ -25,7 +26,7 @@ import type { PopoverTriggerProps } from "./Popover.types";
  * element (plain text) is wrapped in a `<span>` there, with no ARIA on it.
  */
 export function PopoverTrigger({ children, className, ...rest }: PopoverTriggerProps) {
-  const { setOpen, open, anchorRef, hover, onHoverEnter, onHoverLeave, contentId, haspopup } = usePopover();
+  const { setOpen, open, triggerRef, setTrigger, hover, onHoverEnter, onHoverLeave, contentId, haspopup } = usePopover();
 
   const classified = classifyTriggerChild(children);
   // Hover mode leaves a non-focusable element as it is: it is a preview, and
@@ -35,8 +36,8 @@ export function PopoverTrigger({ children, className, ...rest }: PopoverTriggerP
       ? { mode: "clone", element: children as ReactElement<Record<string, unknown>>, aria: false }
       : classified;
   const childRef = triggerChildRef(target);
-  const ref = useMemo(() => composeRefs(childRef, anchorRef), [childRef, anchorRef]);
-  useTriggerClassNameCheck(anchorRef, className, "Popover.Trigger");
+  const ref = useMemo(() => composeRefs(childRef, setTrigger), [childRef, setTrigger]);
+  useTriggerClassNameCheck(triggerRef, className, "Popover.Trigger");
 
   const toggle = () => setOpen(!open);
   const handlers = hover

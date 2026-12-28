@@ -3,6 +3,7 @@ export { usePopover } from "./Popover.context";
 export type {
   PopoverProps,
   PopoverTriggerProps,
+  PopoverAnchorProps,
   PopoverContentProps,
   PopoverContextValue,
 } from "./Popover.types";

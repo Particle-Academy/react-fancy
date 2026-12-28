@@ -307,6 +307,7 @@ export { Popover, usePopover } from "./components/Popover";
 export type {
   PopoverProps,
   PopoverTriggerProps,
+  PopoverAnchorProps,
   PopoverContentProps,
   PopoverContextValue,
 } from "./components/Popover";

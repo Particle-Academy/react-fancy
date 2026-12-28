@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PopoverContext } from "./Popover.context";
 import { PopoverTrigger } from "./PopoverTrigger";
+import { PopoverAnchor } from "./PopoverAnchor";
 import { PopoverContent } from "./PopoverContent";
 import type { PopoverProps } from "./Popover.types";
 
@@ -21,8 +22,21 @@ function PopoverRoot({
   const open = isControlled ? controlledOpen : internalOpen;
 
   const anchorRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // A Popover.Anchor holds the position while it is mounted, whichever of the
+  // two comes first in the tree; without one, the trigger does.
+  const ownAnchorRef = useRef<HTMLElement | null>(null);
+  const setTrigger = useCallback((node: HTMLElement | null) => {
+    (triggerRef as React.MutableRefObject<HTMLElement | null>).current = node;
+    if (!ownAnchorRef.current) (anchorRef as React.MutableRefObject<HTMLElement | null>).current = node;
+  }, []);
+  const setAnchor = useCallback((node: HTMLElement | null) => {
+    ownAnchorRef.current = node;
+    (anchorRef as React.MutableRefObject<HTMLElement | null>).current = node ?? triggerRef.current;
+  }, []);
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -57,6 +71,9 @@ function PopoverRoot({
       open,
       setOpen,
       anchorRef,
+      triggerRef,
+      setTrigger,
+      setAnchor,
       floatingRef,
       placement,
       offset,
@@ -67,7 +84,7 @@ function PopoverRoot({
       setContentId,
       haspopup,
     }),
-    [open, setOpen, placement, offset, hover, onHoverEnter, onHoverLeave, contentId, haspopup],
+    [open, setOpen, setTrigger, setAnchor, placement, offset, hover, onHoverEnter, onHoverLeave, contentId, haspopup],
   );
 
   return (
@@ -77,5 +94,6 @@ function PopoverRoot({
 
 export const Popover = Object.assign(PopoverRoot, {
   Trigger: PopoverTrigger,
+  Anchor: PopoverAnchor,
   Content: PopoverContent,
 });

@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.38.0] - 2026-12-28
+
+### Added
+
+- **`Popover.Anchor`: a popover the app opens itself, without a button.** It only
+  says where the popover appears: no extra button, no popup ARIA, no tab stop. Use
+  it for a message beside a control that does its own work, and open and close it
+  with `open` and `onOpenChange`. Next to a `Popover.Trigger` it sets the position
+  and the Trigger still opens. If you set `usePopover().anchorRef` yourself for
+  this, that keeps working.
+
 ## [6.37.0] - 2026-12-28
 
 ### Fixed
