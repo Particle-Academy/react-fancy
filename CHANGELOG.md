@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.36.0] - 2026-12-27
+
 ### May need a change in your app
 
 - **`null` in chart data is now a gap.** It was drawn as 0. If your `null` means
