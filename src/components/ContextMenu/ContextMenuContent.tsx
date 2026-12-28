@@ -4,6 +4,7 @@ import { Portal } from "../Portal";
 import { useContextMenu } from "./ContextMenu.context";
 import { useOutsideClick } from "../../hooks/use-outside-click";
 import { useEscapeKey } from "../../hooks/use-escape-key";
+import { floatingScrollStyle } from "../../hooks/use-floating-position";
 import { useAnimation } from "../../hooks/use-animation";
 import { MenuGroupProvider } from "./ContextMenuSub";
 import type { ContextMenuContentProps } from "./ContextMenu.types";
@@ -14,7 +15,12 @@ export function ContextMenuContent({
 }: ContextMenuContentProps) {
   const { open, setOpen, position } = useContextMenu();
   const menuRef = useRef<HTMLDivElement>(null);
+  // The element as STATE too: it mounts renders after `open` turns true (the
+  // animation, then the Portal), so an effect keyed on `open` alone found no
+  // menu and never kept it inside the viewport.
+  const [menuEl, setMenuEl] = useState<HTMLDivElement | null>(null);
   const [adjusted, setAdjusted] = useState<{ x: number; y: number }>(position);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
   const rtl = position.dir === "rtl";
 
   const close = useCallback(() => setOpen(false), [setOpen]);
@@ -23,14 +29,24 @@ export function ContextMenuContent({
 
   // Clamp position to viewport after mount
   useEffect(() => {
-    const node = menuRef.current;
+    const node = menuEl;
     if (!open || !node) {
       setAdjusted(position);
+      setMaxHeight(undefined);
       return;
     }
-    requestAnimationFrame(() => {
-      const rect = node.getBoundingClientRect();
+    const frame = requestAnimationFrame(() => {
+      const box = node.getBoundingClientRect();
       const pad = 8;
+      // Taller than the viewport: scroll. Not with submenus inside, which hang
+      // outside this box and would be clipped by its overflow.
+      const limit = window.innerHeight - pad * 2;
+      const hasSubmenu = node.querySelector("[data-react-fancy-context-menu-sub-trigger]") !== null;
+      // Layout size, not the box: the menu is measured while it scales in.
+      const full = node.offsetHeight || box.height;
+      const cap = !hasSubmenu && limit > 0 && full > limit ? limit : undefined;
+      setMaxHeight(cap);
+      const rect = { width: node.offsetWidth || box.width, height: cap ?? full };
       let x = position.x;
       let y = position.y;
       if (position.dir === "rtl") {
@@ -45,7 +61,8 @@ export function ContextMenuContent({
       if (y < pad) y = pad;
       setAdjusted({ x, y });
     });
-  }, [open, position]);
+    return () => cancelAnimationFrame(frame);
+  }, [open, position, menuEl]);
 
   const { mounted, className: animClass, ref: animRef } = useAnimation({
     open,
@@ -53,15 +70,21 @@ export function ContextMenuContent({
     exitClass: "fancy-fade-out",
   });
 
+  const attach = useCallback(
+    (node: HTMLDivElement | null) => {
+      menuRef.current = node;
+      (animRef as React.MutableRefObject<HTMLElement | null>).current = node;
+      setMenuEl(node);
+    },
+    [animRef],
+  );
+
   if (!mounted) return null;
 
   return (
     <Portal>
       <div
-        ref={(node) => {
-          menuRef.current = node;
-          (animRef as React.MutableRefObject<HTMLElement | null>).current = node;
-        }}
+        ref={attach}
         data-react-fancy-context-menu=""
         role="menu"
         className={cn(
@@ -74,7 +97,7 @@ export function ContextMenuContent({
         // LTR, leftward in RTL. Translating by its own width anchors the RIGHT
         // edge at the pointer with no measurement, so the first frame is
         // already on the correct side.
-        style={{ left: adjusted.x, top: adjusted.y, translate: rtl ? "-100% 0" : undefined }}
+        style={{ ...floatingScrollStyle({ maxHeight }), left: adjusted.x, top: adjusted.y, translate: rtl ? "-100% 0" : undefined }}
       >
         <MenuGroupProvider>
           {children}

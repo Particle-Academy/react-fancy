@@ -3,7 +3,7 @@ import { focusByChar, focusMenuItem, type FocusMove } from "./dropdown-focus";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { useDropdown } from "./Dropdown.context";
-import { useFloatingPosition } from "../../hooks/use-floating-position";
+import { floatingScrollStyle, useFloatingPosition } from "../../hooks/use-floating-position";
 import { useOutsideClick } from "../../hooks/use-outside-click";
 import { useEscapeKey } from "../../hooks/use-escape-key";
 import { useAnimation } from "../../hooks/use-animation";
@@ -127,7 +127,7 @@ export function DropdownItems({ children, className }: DropdownItemsProps) {
           className,
         )}
         dir={position.dir}
-        style={{ left: position.x, top: position.y }}
+        style={{ ...floatingScrollStyle(position), left: position.x, top: position.y }}
       >
         {children}
       </div>

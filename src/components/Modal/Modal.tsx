@@ -19,9 +19,15 @@ import type { ModalProps } from "./Modal.types";
  * bottom of the screen and the rest became unreachable — no scrollbar, because
  * there was no overflow to scroll: the box got taller instead.
  *
- * `ModalBody` already had `flex-1 overflow-y-auto` and the panel already had
- * `overflow-hidden`. The scrolling machinery was complete and inert, waiting on
- * the one constraint that makes it engage.
+ * With the cap, `Modal.Body` (`flex-1 min-h-0 overflow-y-auto`) scrolls and the
+ * header and footer stay put. That holds when elements sit between the panel
+ * and the body, typically a `<form>` around the body and footer: the rule in
+ * `styles.css` ("Dialog scrolling") passes the height down through them.
+ *
+ * The panel itself is `overflow-y-auto`, not `hidden`, for everything else: a
+ * dialog with no `Modal.Body`, or a wrapper laid out in a way that rule does
+ * not reach. Then the whole panel scrolls. It never shows a scrollbar while the
+ * body does the scrolling, because then the panel's content fits.
  *
  * `dvh` over `vh` deliberately: on mobile browsers `100vh` is the tallest the
  * viewport ever gets, ignoring the address bar, so a `vh`-capped modal still
@@ -131,7 +137,7 @@ function ModalRoot({
             aria-labelledby={!hostNamed && hasTitle ? titleId : undefined}
             {...rest}
             className={cn(
-              "relative flex w-full flex-col overflow-hidden rounded-[var(--fancy-radius-modal,var(--radius-2xl))] border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] shadow-xl dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
+              "relative flex w-full flex-col overflow-x-hidden overflow-y-auto rounded-[var(--fancy-radius-modal,var(--radius-2xl))] border border-[color:var(--fancy-border,var(--color-zinc-200))] bg-[color:var(--fancy-surface,var(--color-white))] shadow-xl dark:border-[color:var(--fancy-border-dark,var(--color-zinc-700))] dark:bg-[color:var(--fancy-surface-dark,var(--color-zinc-900))]",
               SIZE_MAP[size],
               animClass,
               className,

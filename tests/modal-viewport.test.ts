@@ -64,9 +64,11 @@ describe("Modal is bounded by the viewport", () => {
   });
 
   it("lets the body scroll inside that cap", () => {
-    // The cap alone is not enough: the panel must clip, and the body must be
-    // the part that scrolls.
-    expect(code(modal)).toContain("overflow-hidden");
+    // The cap alone is not enough: the body must be the part that scrolls. The
+    // panel scrolls too, for a dialog whose Body it cannot reach or that has
+    // none; `overflow-hidden` there cut such content off with no scrollbar.
+    expect(code(modal)).toContain("overflow-y-auto");
+    expect(code(modal)).not.toContain("overflow-hidden");
     expect(code(body)).toContain("overflow-y-auto");
   });
 
@@ -76,5 +78,16 @@ describe("Modal is bounded by the viewport", () => {
     // its own max-height and the scrollbar would never appear. `min-h-0` is
     // what actually permits the overflow that `overflow-y-auto` then handles.
     expect(code(body)).toMatch(/min-h-0/);
+  });
+});
+
+describe("the stylesheet rule that lets a wrapped dialog Body scroll", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  it.each(["modal", "drawer"])("covers every element between a %s and its Body", (kind) => {
+    const start = css.indexOf(`:where([data-react-fancy-${kind}] :has([data-react-fancy-${kind}-body]))`);
+    expect(start).toBeGreaterThan(-1);
+    const rule = css.slice(start, css.indexOf("}", start));
+    expect(rule).toContain("display: flex");
+    expect(rule).toContain("min-height: 0");
   });
 });

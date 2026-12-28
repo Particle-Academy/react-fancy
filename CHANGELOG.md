@@ -11,6 +11,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.37.0] - 2026-12-28
+
+### Fixed
+
+- **Dialogs and popups taller than the window scroll by themselves.** You no
+  longer add your own `max-height` or scroll wrapper.
+  - **Modal and Drawer:** `Body` now scrolls when other elements sit around it.
+    With `<form><Modal.Body/><Modal.Footer/></form>` the content was cut off with
+    no scrollbar; now the body scrolls and the header and footer stay in view. A
+    dialog without a `Body` scrolls as a whole.
+  - **Popover, Dropdown and ContextMenu:** content taller than the window scrolls
+    inside the popup. It used to run off the screen. A ContextMenu that contains
+    submenus is not covered yet.
+  - **ContextMenu near the edge:** it now moves to stay inside the window. The
+    code for that ran before the menu was on the page, so it did nothing.
+  - **What to do:** nothing. A popup or modal that fits looks the same as before,
+    and scroll wrappers you added keep working. One case to check: a Drawer
+    without a `Drawer.Body` now clips content that hangs outside its panel. Pass
+    `className="overflow-visible"` to keep it.
+  - The Modal and Drawer part needs `@particle-academy/react-fancy/styles.css`,
+    as the rest of the kit does. Without it a wrapped modal still scrolls, but the
+    header scrolls with it.
+
+### Added
+
+- `useFloatingPosition` also returns `maxHeight`. It is set only while the popup
+  is taller than the window. Put it on your own popup together with
+  `overflow-y: auto`.
+
 ## [6.36.0] - 2026-12-27
 
 ### May need a change in your app

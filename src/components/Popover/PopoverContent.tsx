@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { usePopover } from "./Popover.context";
-import { useFloatingPosition } from "../../hooks/use-floating-position";
+import { floatingScrollStyle, useFloatingPosition } from "../../hooks/use-floating-position";
 import { useOutsideClick } from "../../hooks/use-outside-click";
 import { useEscapeKey } from "../../hooks/use-escape-key";
 import type { PopoverContentProps } from "./Popover.types";
@@ -74,7 +74,7 @@ export function PopoverContent({
           className,
         )}
         dir={rest.dir ?? position.dir}
-        style={{ ...style, left: position.x, top: position.y }}
+        style={{ ...floatingScrollStyle(position), ...style, left: position.x, top: position.y }}
         // The caller's handlers always run; the hover handlers are added only
         // in hover mode. Set after the spread, these used to replace them.
         onMouseEnter={(e) => {

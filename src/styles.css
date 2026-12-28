@@ -107,6 +107,42 @@
   }
 }
 
+/* ─── Dialog scrolling ────────────────────────────────────────────────────────
+   A dialog's Body scrolls because it is a flex child of a panel with a capped
+   height. Anything between the two breaks that chain: with
+   <form><Modal.Body/><Modal.Footer/></form> the form grew to its full height
+   and the panel cut it off, with no scrollbar. These rules make every element
+   between a panel and its Body a link in the chain.
+
+   Zero specificity in the base layer, so any utility class or app rule on the
+   wrapper still wins. A wrapper with its own `flex` keeps its direction: a row
+   (Body beside a sidebar) must not turn into a column. */
+@layer base {
+  :where([data-react-fancy-modal] :has([data-react-fancy-modal-body])),
+  :where([data-react-fancy-drawer] :has([data-react-fancy-drawer-body])) {
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 0;
+    /* Only read by a grid wrapper: its first row takes the height that is
+       there instead of growing to its content. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+  :where([data-react-fancy-modal] :has([data-react-fancy-modal-body]):not([class~="flex"])),
+  :where([data-react-fancy-drawer] :has([data-react-fancy-drawer-body]):not([class~="flex"])) {
+    flex-direction: column;
+  }
+  /* No Body: the panel scrolls, so its children keep their height. Without
+     this a child that clips (a card, an image) is squashed to fit instead. */
+  :where([data-react-fancy-modal]:not(:has([data-react-fancy-modal-body])) > *),
+  :where([data-react-fancy-drawer]:not(:has([data-react-fancy-drawer-body])) > *) {
+    flex-shrink: 0;
+  }
+  :where([data-react-fancy-drawer]:not(:has([data-react-fancy-drawer-body]))) {
+    overflow-y: auto;
+  }
+}
+
 @layer base {
 
 /* ─── Progress (circular) — named diameters ──────────────────────────────────

@@ -60,6 +60,25 @@ const [open, setOpen] = useState(false);
 | children | `ReactNode` | - | Footer content (typically action buttons) |
 | className | `string` | - | Additional CSS classes |
 
+## Long content
+
+A modal is never taller than the window. When its content is, `Modal.Body` scrolls
+and the header and footer stay in view. You need no `max-height` or `overflow` of
+your own, also not when a form wraps the body and footer:
+
+```tsx
+<Modal open={open} onClose={close}>
+  <Modal.Header>Edit profile</Modal.Header>
+  <form onSubmit={save}>
+    <Modal.Body>{/* any number of fields */}</Modal.Body>
+    <Modal.Footer><Button type="submit">Save</Button></Modal.Footer>
+  </form>
+</Modal>
+```
+
+Without a `Modal.Body` the whole panel scrolls, header included. `Drawer` works the
+same way.
+
 ## Focus on close
 
 Closing gives the focus back to the element that opened the dialog. If a save

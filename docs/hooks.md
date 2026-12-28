@@ -114,7 +114,7 @@ const { x, y, placement } = useFloatingPosition(anchorRef, floatingRef, options)
 | offset | `number` | `8` | Pixel gap between anchor and floating element |
 | enabled | `boolean` | `true` | Enable/disable positioning |
 
-**Returns:** `{ x: number, y: number, placement: Placement }` -- the resolved position may differ from requested if the element was flipped to stay in viewport.
+**Returns:** `{ x: number, y: number, placement: Placement, maxHeight?: number }` -- `maxHeight` is set only while the element is taller than the viewport: put it on the element with `overflow-y: auto`; the resolved position may differ from requested if the element was flipped to stay in viewport.
 
 ---
 

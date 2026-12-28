@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Placement } from "../utils/types";
 import { directionOf, type Direction } from "../utils/direction";
 
@@ -14,6 +14,26 @@ interface FloatingPosition {
   dir: Direction;
   /** Optional arrow-center offsets inside the final box, inset from its corners. */
   arrow?: { x: number; y: number };
+  /**
+   * Set only while the popup is taller than the viewport: the height it has to
+   * keep to. Spread `floatingScrollStyle(position)` on the element and it
+   * scrolls. Undefined when it fits, so a popup that fits is never clipped.
+   */
+  maxHeight?: number;
+}
+
+/** Room kept between a popup and the viewport's edge, on every side. */
+const VIEWPORT_MARGIN = 4;
+
+/**
+ * The style that makes a popup taller than the viewport scroll inside it, and
+ * nothing at all when it fits: an `overflow` on a popup that fits would clip
+ * whatever deliberately overhangs it (an arrow, a corner badge).
+ */
+export function floatingScrollStyle(position: { maxHeight?: number }): CSSProperties {
+  return position.maxHeight === undefined
+    ? {}
+    : { maxHeight: position.maxHeight, overflowY: "auto", overscrollBehavior: "contain" };
 }
 
 interface UseFloatingPositionOptions {
@@ -89,8 +109,8 @@ function getPosition(
     finalPlacement = placement.replace("right", "left") as Placement;
   }
 
-  x = Math.max(4, Math.min(x, vw - floating.width - 4));
-  y = Math.max(4, Math.min(y, vh - floating.height - 4));
+  x = Math.max(VIEWPORT_MARGIN, Math.min(x, vw - floating.width - VIEWPORT_MARGIN));
+  y = Math.max(VIEWPORT_MARGIN, Math.min(y, vh - floating.height - VIEWPORT_MARGIN));
 
   // A tooltip's 8px diamond needs clearance from the rounded corner. Small
   // floating boxes use their midpoint rather than an inverted clamp range.
@@ -116,6 +136,9 @@ export function useFloatingPosition(
     dir: "ltr",
   });
 
+  // Whether the popup is capped right now; see `update`.
+  const cappedRef = useRef(false);
+
   const update = useCallback(() => {
     const anchor = anchorRef.current;
     const floating = floatingRef.current;
@@ -129,16 +152,30 @@ export function useFloatingPosition(
     // edge for good. Layout size is 0 where nothing lays out (jsdom), so the box
     // is the fallback.
     const box = floating.getBoundingClientRect();
+    const height = floating.offsetHeight || box.height;
+    // Taller than the viewport: cap it. Once capped, the box can only measure
+    // up to the cap, so "exactly at the cap" has to mean STILL too tall. Reading
+    // it as "fits now" would remove the cap, measure too tall again, and loop.
+    const limit = window.innerHeight - VIEWPORT_MARGIN * 2;
+    const full = cappedRef.current
+      ? floating.scrollHeight + (floating.offsetHeight - floating.clientHeight)
+      : height;
+    const capped = limit > 0 && (cappedRef.current ? full >= limit : full > limit);
+    cappedRef.current = capped;
     const floatingRect = {
       width: floating.offsetWidth || box.width,
-      height: floating.offsetHeight || box.height,
+      height: capped ? limit : height,
     } as DOMRect;
-    const next = getPosition(anchorRect, floatingRect, placement, offset, directionOf(anchor));
+    const next: FloatingPosition = {
+      ...getPosition(anchorRect, floatingRect, placement, offset, directionOf(anchor)),
+      maxHeight: capped ? limit : undefined,
+    };
     // Bail out when nothing changed so this can run after every commit
     // (below) without causing an infinite render loop.
     setPosition((prev) =>
       prev.x === next.x && prev.y === next.y && prev.placement === next.placement && prev.dir === next.dir
         && prev.arrow?.x === next.arrow?.x && prev.arrow?.y === next.arrow?.y
+        && prev.maxHeight === next.maxHeight
         ? prev
         : next,
     );
@@ -194,6 +231,7 @@ export function useFloatingPosition(
   // Park off-screen when closed so the next open re-measures from scratch.
   useEffect(() => {
     if (!enabled) {
+      cappedRef.current = false;
       setPosition((prev) =>
         prev.x === -9999 ? prev : { x: -9999, y: -9999, placement, dir: prev.dir },
       );

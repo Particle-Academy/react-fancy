@@ -68,6 +68,8 @@ The trigger renders no element of its own around an element child. It merges ont
 |------|------|---------|-------------|
 | className | `string` | - | Additional CSS classes |
 
+A menu taller than the window scrolls.
+
 ## Example with Placement
 
 ```tsx

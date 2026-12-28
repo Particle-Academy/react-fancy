@@ -60,6 +60,11 @@ With `hover`, activation does not open the popover, so the trigger sets no popup
 
 Every other attribute (`id`, `aria-*`, `data-*`) reaches the panel.
 
+## Long content
+
+Content taller than the window scrolls inside the popover. For a lower limit, set
+your own: `<Popover.Content className="max-h-80 overflow-y-auto">`.
+
 ## Hover Mode
 
 The `hover` prop switches from click-to-toggle to hover-to-open behavior. When enabled, the popover opens after `hoverDelay` ms and closes after `hoverCloseDelay` ms once the cursor leaves both the trigger and content. Moving from the trigger into the content keeps the popover open.
