@@ -153,6 +153,51 @@ try {
       assert.ok(proof.panel.top >= 0 && proof.panel.bottom <= height, `menu runs off the window (${proof.panel.top} to ${proof.panel.bottom})`);
       assert.ok(proof.reachable, "the last item cannot be reached by scrolling");
     });
+    // Menus with submenus: every item of every level can be reached and clicked.
+    for (const dir of ["ltr", "rtl"]) for (const [rows, sub] of [[3, 3], [3, 40], [40, 3], [40, 40]]) {
+      await check(`Submenus ${rows}+${sub} ${dir} ${at}`, { mode: "Submenus", rows: String(rows), sub: String(sub), dir }, async () => {
+        const menu = "[data-react-fancy-context-menu]";
+        await page.locator("#anchor").click({ button: "right" });
+        await settle(menu);
+        const inside = async (selector) => {
+          const r = await page.locator(selector).boundingBox();
+          assert.ok(r.y >= 0 && r.y + r.height <= height && r.x >= 0 && r.x + r.width <= width, `${selector} runs off the window (${JSON.stringify(r)})`);
+          return r;
+        };
+        /** The wheel over a panel, then where its last trigger or item is. */
+        const reach = async (panel, target) => {
+          const box = await inside(panel);
+          await page.mouse.move(box.x + box.width / 2, box.y + 20);
+          for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 400);
+          await page.waitForTimeout(120);
+          const r = await page.locator(target).boundingBox();
+          const hit = await page.evaluate(([x, y, sel]) => document.elementFromPoint(x, y)?.closest(sel) !== null, [r.x + r.width / 2, r.y + r.height / 2, target]);
+          assert.ok(hit, `${target} cannot be reached by scrolling`);
+          return r;
+        };
+        let first;
+        // Twice: a submenu must open in the same place the second time.
+        for (let round = 0; round < 2; round++) {
+          const t1 = await reach(menu, ".t1");
+          await page.mouse.move(t1.x + t1.width / 2, t1.y + t1.height / 2);
+          await settle(".s1");
+          const s1 = await inside(".s1");
+          if (round === 0) {
+            first = s1;
+            await page.mouse.move(width - 2, height - 2);
+            await page.locator(".s1").waitFor({ state: "detached", timeout: 2000 });
+          } else assert.deepEqual([s1.x, s1.y], [first.x, first.y], "the submenu moved the second time it opened");
+        }
+        // To the submenu in one move, past the gap, as a pointer goes.
+        const t2 = await reach(".s1", ".t2");
+        await page.mouse.move(t2.x + t2.width / 2, t2.y + t2.height / 2);
+        await settle(".s2");
+        await inside(".s2");
+        await page.locator(".s2 [role=menuitem]").last().click();
+        assert.equal(await page.locator("#clicked").textContent(), "Deep 2", "a click in the innermost submenu is lost");
+        await page.locator(menu).waitFor({ state: "detached", timeout: 2000 });
+      });
+    }
   }
 } finally {
   await browser?.close();

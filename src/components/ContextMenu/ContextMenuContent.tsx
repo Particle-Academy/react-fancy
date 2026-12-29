@@ -6,7 +6,7 @@ import { useOutsideClick } from "../../hooks/use-outside-click";
 import { useEscapeKey } from "../../hooks/use-escape-key";
 import { floatingScrollStyle } from "../../hooks/use-floating-position";
 import { useAnimation } from "../../hooks/use-animation";
-import { MenuGroupProvider } from "./ContextMenuSub";
+import { MenuGroupProvider, MenuScrollsProvider } from "./ContextMenuSub";
 import type { ContextMenuContentProps } from "./ContextMenu.types";
 
 export function ContextMenuContent({
@@ -24,7 +24,13 @@ export function ContextMenuContent({
   const rtl = position.dir === "rtl";
 
   const close = useCallback(() => setOpen(false), [setOpen]);
-  useOutsideClick(menuRef, close, open);
+  const closeOutside = useCallback((event: MouseEvent | TouchEvent) => {
+    // A submenu of a scrolling menu is in its own Portal, outside `menuRef`.
+    const target = event.target;
+    if (target instanceof Element && target.closest("[data-react-fancy-context-menu-sub-content]")) return;
+    close();
+  }, [close]);
+  useOutsideClick(menuRef, closeOutside, open);
   useEscapeKey(close, open);
 
   // Clamp position to viewport after mount
@@ -38,13 +44,12 @@ export function ContextMenuContent({
     const frame = requestAnimationFrame(() => {
       const box = node.getBoundingClientRect();
       const pad = 8;
-      // Taller than the viewport: scroll. Not with submenus inside, which hang
-      // outside this box and would be clipped by its overflow.
+      // Taller than the viewport: scroll. Its submenus then render in a Portal,
+      // or this box's overflow would clip them.
       const limit = window.innerHeight - pad * 2;
-      const hasSubmenu = node.querySelector("[data-react-fancy-context-menu-sub-trigger]") !== null;
       // Layout size, not the box: the menu is measured while it scales in.
       const full = node.offsetHeight || box.height;
-      const cap = !hasSubmenu && limit > 0 && full > limit ? limit : undefined;
+      const cap = limit > 0 && full > limit ? limit : undefined;
       setMaxHeight(cap);
       const rect = { width: node.offsetWidth || box.width, height: cap ?? full };
       let x = position.x;
@@ -99,9 +104,11 @@ export function ContextMenuContent({
         // already on the correct side.
         style={{ ...floatingScrollStyle({ maxHeight }), left: adjusted.x, top: adjusted.y, translate: rtl ? "-100% 0" : undefined }}
       >
-        <MenuGroupProvider>
-          {children}
-        </MenuGroupProvider>
+        <MenuScrollsProvider value={maxHeight !== undefined}>
+          <MenuGroupProvider>
+            {children}
+          </MenuGroupProvider>
+        </MenuScrollsProvider>
       </div>
     </Portal>
   );

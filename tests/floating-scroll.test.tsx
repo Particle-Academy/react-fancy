@@ -123,9 +123,34 @@ describe("a context menu", () => {
     expect(menu().style.top).toBe("8px");
   });
 
-  it("does not clip its submenus", async () => {
+  const sub = () => document.querySelector<HTMLElement>("[data-react-fancy-context-menu-sub-content]");
+  const openSub = () => act(() => {
+    document.querySelector<HTMLElement>("[data-react-fancy-context-menu-sub-trigger]")!.click();
+  });
+
+  it("scrolls with submenus too, and opens them outside so they are not clipped", async () => {
     natural = 2000;
     await openAt(100, true);
-    expect(menu().style.overflowY).toBe("");
+    expect(menu().style.overflowY).toBe("auto");
+    openSub();
+    expect(menu().contains(sub())).toBe(false);
+    expect(sub()!.className).toContain("fixed");
+  });
+
+  it("stays open for a press inside such a submenu, and closes for one outside", async () => {
+    natural = 2000;
+    await openAt(100, true);
+    openSub();
+    act(() => { sub()!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); });
+    expect(sub()).not.toBeNull();
+    act(() => { document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); });
+    expect(sub()).toBeNull();
+  });
+
+  it("keeps submenus inside a menu that fits", async () => {
+    natural = 300;
+    await openAt(100, true);
+    openSub();
+    expect(menu().contains(sub())).toBe(true);
   });
 });

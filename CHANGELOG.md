@@ -11,6 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.38.1] - 2026-12-28
+
+### Fixed
+
+- **A `ContextMenu` with submenus scrolls when it is taller than the window.**
+  Before, only a menu without submenus did, so its last items could not be
+  reached. While a menu scrolls, its submenus render in a `Portal` beside it, so
+  they are not cut off. If you select a submenu with CSS or in a test, look for
+  `[data-react-fancy-context-menu-sub-content]` in the document, not inside the
+  menu. A menu that fits is unchanged.
+- **A submenu opens in the same place every time.** One moved to stay inside the
+  window was placed wrongly every second time it opened.
+
 ## [6.38.0] - 2026-12-28
 
 ### Added

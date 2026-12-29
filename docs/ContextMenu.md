@@ -126,6 +126,7 @@ Nested menu panel. Positioned to the right of the trigger (auto-flips left near 
 
 **Behavior:**
 - Opens on hover (immediate) or click
+- A menu or submenu taller than the window scrolls. Submenus of a scrolling menu render in a `Portal` beside it, so they are never cut off
 - 150ms grace period on mouse leave so the cursor can travel to the submenu
 - Nests arbitrarily deep
 - Same styling and dark mode support as the parent menu

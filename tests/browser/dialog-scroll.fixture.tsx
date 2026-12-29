@@ -39,9 +39,26 @@ function Popup() {
   </Popover>;
 }
 
+/** `rows` items and a submenu of `sub` items, the last of which opens another. */
+function Submenus() {
+  const [clicked, setClicked] = useState("");
+  const sub = Number(query.get("sub"));
+  const items = (n: number, name: string) => Array.from({ length: n }, (_, i) => <ContextMenu.Item key={i} onClick={() => setClicked(`${name} ${i}`)}>{name} {i}</ContextMenu.Item>);
+  return <div dir={query.get("dir") ?? "ltr"}>
+    <output id="clicked">{clicked}</output>
+    <ContextMenu><ContextMenu.Trigger><div id="anchor" style={{ width: 100, height: 100 }}>Area</div></ContextMenu.Trigger><ContextMenu.Content>
+      {items(rows, "Item")}
+      <ContextMenu.Sub><ContextMenu.SubTrigger className="t1">More</ContextMenu.SubTrigger><ContextMenu.SubContent className="s1">
+        {items(sub, "Sub")}
+        <ContextMenu.Sub><ContextMenu.SubTrigger className="t2">Deeper</ContextMenu.SubTrigger><ContextMenu.SubContent className="s2">{items(3, "Deep")}</ContextMenu.SubContent></ContextMenu.Sub>
+      </ContextMenu.SubContent></ContextMenu.Sub>
+    </ContextMenu.Content></ContextMenu>
+  </div>;
+}
+
 createRoot(document.getElementById("app")!).render(
   <div style={{ paddingTop: Number(query.get("top") ?? 100), paddingLeft: 200 }}>
-    {mode === "Modal" ? <Dialog of={Modal} /> : mode === "Drawer" ? <Dialog of={Drawer} /> : mode === "Popover" ? <Popup />
+    {mode === "Modal" ? <Dialog of={Modal} /> : mode === "Drawer" ? <Dialog of={Drawer} /> : mode === "Popover" ? <Popup /> : mode === "Submenus" ? <Submenus />
       : mode === "Dropdown" ? <Dropdown><Dropdown.Trigger><button id="anchor">Menu</button></Dropdown.Trigger><Dropdown.Items>
         {Array.from({ length: rows }, (_, i) => <Dropdown.Item key={i} onClick={close}>Item {i}</Dropdown.Item>)}
       </Dropdown.Items></Dropdown>
