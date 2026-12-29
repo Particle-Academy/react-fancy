@@ -83,6 +83,10 @@ const SAFE_PROTOCOL =
  * `file:`. Allowed: `http:`, `https:`, `mailto:`, `tel:`, `sms:`, `ftp:`,
  * `blob:` (as minted by `URL.createObjectURL`), and relative URLs and
  * fragment links.
+ *
+ * It judges the scheme, not the destination: `//other.example/x` passes
+ * because `https://other.example/x` does. To keep links on one site, compare
+ * the origin yourself.
  */
 export function sanitizeHref(href: string | undefined | null): string | undefined {
   if (href == null) return undefined;

@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Docs:** `AGENTS.md` lists which components check a link themselves and which
+  render what they are given, and says that `sanitizeHref` judges a link's scheme
+  and not its site ([#39](https://github.com/Particle-Academy/react-fancy/issues/39)).
+  Nothing changes in the code; nothing to do.
+
 ## [6.38.1] - 2026-12-28
 
 ### Fixed

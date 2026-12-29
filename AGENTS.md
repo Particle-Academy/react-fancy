@@ -104,6 +104,16 @@ Theming and colour overrides are in [STYLE.md](./STYLE.md). Live demos:
 
 ## Traps
 
+- **Check links that come from users or a model before you give them to a
+  navigation component.** `Button`, `ChatMessage`, `ContentRenderer`,
+  `IndexList`, `NotificationInbox` and `ReasonTag` refuse an unsafe `href`
+  themselves. `Navbar`, `Menu`, `MobileMenu`, `Sidebar`, `Breadcrumbs` and
+  `SkipLink`, and the download links of `MediaViewer` and `PdfViewer`, render
+  what you pass. For those, call `sanitizeHref(url)` first; it returns
+  `undefined` for a scheme that is not allowed.
+- **`sanitizeHref` checks the scheme, not the destination.** `https://` links to
+  any site pass, and so does `//other.example`, which means the same. To keep
+  links on your own site, compare `new URL(url, location.href).origin` yourself.
 - **Missing `@source`** makes Tailwind skip the library's classes: colours,
   variants and dark mode silently render unstyled.
 - **`Action` is retired.** Emit `Button` and `ButtonColor`. `Action` /

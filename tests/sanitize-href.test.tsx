@@ -126,6 +126,8 @@ describe("sanitizeHref: existing refusals and obfuscation", () => {
       "ftp://example.com/f",
       "#top",
       "/docs",
+      // The same link as https://other.example/x, so it passes too.
+      "//other.example/x",
       "./a",
       "../b",
       "page?x=1",
