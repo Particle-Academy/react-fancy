@@ -110,7 +110,9 @@ describe("ContentRenderer holdBack + transform", () => {
         if (mode === true && !fenceClosed) expect(text, `prefix ${n}`).not.toContain("const b");
       }
     }
-  });
+    // Mounts a tree per prefix in both modes: about 2 s alone, over the default
+    // 5 s on a busy machine. This checks correctness, not speed.
+  }, 30_000);
 
   it("renders everything, pills transformed, once streaming ends", () => {
     const { host } = mount(
