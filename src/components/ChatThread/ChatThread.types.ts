@@ -126,7 +126,7 @@ export interface ChatThreadLabels {
 /** Content options passed to every message's `ContentRenderer`. `unsafe` is deliberately absent. */
 export type ChatContentOptions = Pick<
   ContentRendererProps,
-  "extensions" | "copyButtons" | "onCopy" | "clipboardWriter" | "lineSpacing"
+  "extensions" | "copyButtons" | "onCopy" | "clipboardWriter" | "lineSpacing" | "sanitize"
 >;
 
 export interface ChatMessageClassNames {

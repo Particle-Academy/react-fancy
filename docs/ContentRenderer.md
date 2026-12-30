@@ -168,6 +168,28 @@ already writes `streaming={!done}` changes one expression.
 
 ## Sanitization
 
+Pass `sanitize={CHAT_CONTENT_POLICY}` (exported from the package root and the
+content-renderer subpath) for untrusted chat prose. This allowlist keeps prose,
+aligned tables, disabled task-list checkboxes and code's `language-*` classes.
+It omits media, inline styles, ids and other classes. Images become links with
+their alt text and visible address; nothing is fetched until a link is followed.
+Only http, https and mailto links remain. To allow images, a host can add `img`
+to `allowedTags` and its `src`/`alt` attributes to `allowedAttributes`.
+Visible addresses have a configurable soft limit (`imageAddressMaxLength`,
+default 200), keeping a usable scheme and real host whole; a link keeps its full
+address. Data addresses show only their media type. A srcset without a src is
+shown as bounded plain text because it does not identify a single link.
+
+`sanitize` accepts `SanitizeHtmlOptions`, including a host's existing allowlist.
+The policy follows nested extensions, both formats, streaming and the HTML sent
+to clipboard writers. Registered tags still resolve to their host components;
+their incoming attributes and body markup are cleaned. An extension's Markdown
+content is still Markdown; prefer its rendered `children`. Extensions and fence
+renderers are application code and remain responsible for what they render.
+The shared token reader gives the same policy output with and without a DOM.
+Omitting `sanitize` keeps the existing blocklist described below; `unsafe` is an
+explicit opt-out for trusted input.
+
 Since v2.5.0, `ContentRenderer` sanitizes its rendered output by default:
 
 - Strips, with their content: `<script>`, `<style>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<meta>`, `<base>`, `<form>`, `<title>`, `<template>`, `<noscript>`, `<noembed>`, `<noframes>`, `<xmp>`, `<plaintext>`, `<frame>`, `<frameset>`, `<applet>`.

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { sanitizeHref } from "../../utils/sanitize";
+import { sanitizeHref, sanitizeAttributes, type SanitizeHtmlOptions } from "../../utils/sanitize";
 
 /** Props passed to every render-extension component. */
 export interface RenderExtensionProps {
@@ -70,9 +70,9 @@ export function safeAttributes(attrs: Record<string, string>): Record<string, st
 }
 
 /** Parse, and unless `unsafe`, clean the attribute text of an opening tag. */
-export function tagAttributes(raw: string, unsafe: boolean): Record<string, string> {
+export function tagAttributes(raw: string, unsafe: boolean, sanitize?: SanitizeHtmlOptions, tag = ""): Record<string, string> {
   const attrs = raw ? parseAttributes(raw) : {};
-  return unsafe ? attrs : safeAttributes(attrs);
+  return unsafe ? attrs : sanitize ? sanitizeAttributes(attrs, tag, sanitize) : safeAttributes(attrs);
 }
 
 /** A parsed segment — either raw HTML or a matched extension tag. */
@@ -140,6 +140,7 @@ export function parseSegments(
   html: string,
   extensions: RenderExtension[],
   unsafe = false,
+  sanitize?: SanitizeHtmlOptions,
 ): ContentSegment[] {
   if (extensions.length === 0) {
     return html ? [{ type: "html", content: html }] : [];
@@ -180,7 +181,7 @@ export function parseSegments(
       type: "extension",
       tag,
       content: html.slice(attrsEnd + 1, close),
-      attributes: tagAttributes(html.slice(attrsStart, attrsEnd).trim(), unsafe),
+      attributes: tagAttributes(html.slice(attrsStart, attrsEnd).trim(), unsafe, sanitize, tag),
     });
 
     lastIndex = close + closing.length;

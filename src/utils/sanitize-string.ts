@@ -23,6 +23,10 @@ export interface StringSanitizerRules {
   safeUrl: (url: string) => string | undefined;
   /** An SVG animation of this attribute is removed. */
   unsafeAnimation: (attributeName: string) => boolean;
+  /** Optional allowlist; omitted for the legacy blocklist. */
+  allowedTags?: ReadonlySet<string>;
+  filterAttributes?: (tag: string, attributes: Record<string, string>) => Record<string, string>;
+  replaceElement?: (tag: string, attributes: Record<string, string>) => string | undefined;
 }
 
 const words = (list: string): ReadonlySet<string> => new Set(list.split(" "));
@@ -90,10 +94,10 @@ function isLetter(c: string | undefined): boolean {
  * named references cannot turn a relative URL into one with a scheme.
  */
 function decodeForUrl(value: string): string {
-  return value.replace(/&(?:#x([0-9a-f]+);?|#([0-9]+);?|(colon|tab|newline|amp|sol|num);)/gi, (whole, hex, dec, name) => {
+  return value.replace(/&(?:#x([0-9a-f]+);?|#([0-9]+);?|(colon|tab|newline|amp|sol|num|quot|apos|lt|gt|nbsp);)/gi, (whole, hex, dec, name) => {
     if (name) {
       const key = String(name).toLowerCase();
-      return { colon: ":", tab: "\t", newline: "\n", amp: "&", sol: "/", num: "#" }[key] ?? whole;
+      return { colon: ":", tab: "\t", newline: "\n", amp: "&", sol: "/", num: "#", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: "\u00a0" }[key] ?? whole;
     }
     const code = hex ? parseInt(hex, 16) : parseInt(dec, 10);
     return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "\ufffd";
@@ -185,6 +189,10 @@ function forwardSearch(src: string, needle: string): (from: number) => number {
 }
 
 function writeStartTag(tag: Tag, rules: StringSanitizerRules): string {
+  if (rules.filterAttributes) {
+    const attrs = rules.filterAttributes(tag.name.toLowerCase(), decodedAttributes(tag));
+    return `<${tag.name.toLowerCase()}${Object.entries(attrs).map(([name, value]) => ` ${name}=${quote(value.replace(/&/g, "&amp;"))}`).join("")}>`;
+  }
   let out = `<${tag.name}`;
   const seen = new Set<string>();
   for (const [name, value] of tag.attributes) {
@@ -196,6 +204,15 @@ function writeStartTag(tag: Tag, rules: StringSanitizerRules): string {
     out += value === null ? ` ${name}` : ` ${name}=${quote(rules.urlAttributes.has(lower) ? value.trim() : value)}`;
   }
   return out + ">";
+}
+
+function decodedAttributes(tag: Tag): Record<string, string> {
+  const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
+  for (const [name, value] of tag.attributes) {
+    const lower = name.toLowerCase();
+    if (ATTRIBUTE_NAME.test(lower) && !Object.prototype.hasOwnProperty.call(attrs, lower)) attrs[lower] = decodeForUrl(value ?? "");
+  }
+  return attrs;
 }
 
 function isUnsafeAnimation(tag: Tag, lower: string, rules: StringSanitizerRules): boolean {
@@ -402,7 +419,7 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
         if (end >= 0 && (badEnd < 0 || badEnd > end) && src[lt + 4] !== ">" && !src.startsWith("->", lt + 4)) {
           const text = src.slice(lt + 4, end);
           // Written only when nothing about it is special.
-          if (/^[^<>&"!-]*$/.test(text)) write(`<!--${text}-->`);
+          if (!rules.allowedTags && /^[^<>&"!-]*$/.test(text)) write(`<!--${text}-->`);
           i = end + 3;
           continue;
         }
@@ -429,7 +446,8 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       if (removing) {
         if (name === removing.name && --removing.depth === 0) removing = null;
       } else if (TAG_NAME.test(written) && !DOCUMENT.has(name)) {
-        if (open.end(name)) out += `</${written}>`;
+        if (rules.allowedTags && !rules.allowedTags.has(name)) continue;
+        if (open.end(name)) out += `</${rules.allowedTags ? name : written}>`;
         else if (name === "br") out += "<br>";
         else if (name === "p") out += "<p></p>";
       }
@@ -463,6 +481,10 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       i = gt < 0 ? n : gt + 1;
       if (rules.removedTags.has(name) || removing) continue;
       const text = src.slice(tag.end, contentEnd).replace(/</g, "&lt;");
+      if (rules.allowedTags && !rules.allowedTags.has(name)) {
+        out += text;
+        continue;
+      }
       out += `${writeStartTag(tag, rules)}${text}</${tag.name}>`;
       continue;
     }
@@ -476,6 +498,13 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       continue;
     }
     if (!TAG_NAME.test(tag.name) || DOCUMENT.has(name) || isUnsafeAnimation(tag, name, rules)) continue;
+    const replacement = rules.replaceElement?.(name, decodedAttributes(tag));
+    if (replacement !== undefined) {
+      out += replacement;
+      continue;
+    }
+    if (rules.allowedTags && !rules.allowedTags.has(name)) continue;
+    if (rules.allowedTags) tag.name = name;
     if (open.ignoresStart(name)) continue;
     open.beforeStart(name);
     if (VOID.has(name) && !open.foreign) {

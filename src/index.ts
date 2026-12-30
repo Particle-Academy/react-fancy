@@ -518,7 +518,7 @@ export type { CodeViewProps } from "./components/CodeView";
 export { CodeBlock } from "./components/CodeBlock";
 export type { CodeBlockProps, CodeBlockCopyLabels, CodeBlockCopyEvent, CodeLanguage, CodeBlockLabels } from "./components/CodeBlock";
 
-export { ContentRenderer, registerExtension, registerExtensions } from "./components/ContentRenderer";
+export { ContentRenderer, CHAT_CONTENT_POLICY, registerExtension, registerExtensions } from "./components/ContentRenderer";
 export type {
   ContentRendererProps,
   ContentCopyKind,

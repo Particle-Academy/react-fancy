@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../Button/Button";
+import { sanitizeHtml, type SanitizeHtmlOptions } from "../../utils/sanitize";
 import type {
   ContentClipboardPayload,
   ContentClipboardWriter,
@@ -33,6 +34,7 @@ export interface CopyContextValue {
    * the tail chunk is still arriving and gets no copy button until it closes.
    */
   holdTailCode?: boolean;
+  sanitize?: SanitizeHtmlOptions;
 }
 
 export const CopyContext = createContext<CopyContextValue | null>(null);
@@ -216,7 +218,8 @@ function CopyButton({
     if (!ctx || !btn.current) return;
     const text =
       kind === "code" ? codeText(target, fromMarkdown) : tableTsv(target as HTMLTableElement);
-    const ok = await ctx.copy({ kind, text, html: target.outerHTML }, btn.current);
+    const html = ctx.sanitize ? sanitizeHtml(target.outerHTML, ctx.sanitize) : target.outerHTML;
+    const ok = await ctx.copy({ kind, text, html }, btn.current);
     setState(ok ? "copied" : "failed");
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setState("idle"), FEEDBACK_MS);

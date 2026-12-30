@@ -62,7 +62,10 @@ interface ChatMessageData {
 - **Content** goes through `ContentRenderer` with sanitisation on. There is no
   `unsafe` prop on the thread, on purpose: message bodies are text the host did
   not author. `contentOptions` passes `extensions`, `copyButtons`, `onCopy`,
-  `clipboardWriter` and `lineSpacing` through.
+  `clipboardWriter`, `lineSpacing` and `sanitize` through. Markdown uses
+  `CHAT_CONTENT_POLICY` by default. Images become visible links; inline styles,
+  ids and unrelated classes are omitted. Set `contentOptions.sanitize` to a
+  tailored policy, or explicitly to `undefined` only for fully trusted text.
 - **Streaming.** A message with `status: "streaming"` renders with
   `ContentRenderer`'s `streaming`: by default an unfinished code fence or tag is
   held back until it closes. `streaming="progressive"` on the thread shows it
@@ -306,7 +309,7 @@ The slot renders in `[data-chat-message-actions]`; return `null` for none.
 | groupConsecutive | `boolean \| number` | `false` | Merge consecutive messages (5 min, or ms) |
 | ownRoles | `string[]` | `["user"]` | Roles aligned as the viewer's own |
 | streaming | `true \| "progressive"` | `true` | How a streaming message renders its tail |
-| contentOptions | `ChatContentOptions` | - | Passed to every `ContentRenderer` (no `unsafe`) |
+| contentOptions | `ChatContentOptions` | - | Passed to every `ContentRenderer` (no `unsafe`); `sanitize` overrides the default `CHAT_CONTENT_POLICY` |
 | renderAttachment | `(a, m) => ReactNode` | - | Replace one attachment's rendering |
 | empty | `ReactNode` | - | Shown when there are no messages |
 | labels | `Partial<ChatThreadLabels>` | English | Every visible string |

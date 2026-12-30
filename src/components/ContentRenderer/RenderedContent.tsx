@@ -1,6 +1,6 @@
 import { useContext, useMemo } from "react";
 import { markdownToRawHtml } from "../../utils/markdown";
-import { sanitizeHtml } from "../../utils/sanitize";
+import { sanitizeHtml, type SanitizeHtmlOptions } from "../../utils/sanitize";
 import type { RenderExtension } from "./extensions";
 import { parseSegments, tagAttributes } from "./extensions";
 import { splitFences, splitMarkdownBlocks, type FencePiece, type MarkdownBlock } from "./markdown-blocks";
@@ -36,6 +36,7 @@ interface ContentBodyProps {
   /** Fence renderers by language. Markdown only. */
   fences?: FenceMap;
   unsafe: boolean;
+  sanitize?: SanitizeHtmlOptions;
   depth?: number;
   /**
    * This body is the last thing the renderer shows, so under progressive
@@ -56,8 +57,11 @@ function lastIndexWith<T>(items: T[], renders: (item: T) => boolean): number {
  * other piece is converted, sanitised, and then searched for the remaining
  * extension tags as before.
  */
-export function ContentBody({ source, format, extensions, fences = null, unsafe, depth = 0, tail = false }: ContentBodyProps) {
+export function ContentBody({ source, format, extensions, fences = null, unsafe, sanitize, depth = 0, tail = false }: ContentBodyProps) {
   const active = depth >= MAX_DEPTH ? [] : extensions;
+  // Preserve only host-registered extension tags through the initial cleaner.
+  // Their attributes and bodies still pass through the caller's policy.
+  const policy = sanitize && active.length ? { ...sanitize, allowedTags: [...(sanitize.allowedTags ?? []), ...active.map((e) => e.tag.toLowerCase())] } : sanitize;
   // Progressive streaming closed a still-open fence at the end: it must not
   // reach a fence renderer until it really closes.
   const holdTailCode = Boolean(useContext(CopyContext)?.holdTailCode) && tail;
@@ -76,12 +80,13 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
   }, [source, format, active, fences, holdTailCode]);
 
   if (!blocks) {
-    const html = unsafe ? source : sanitizeHtml(source);
+    const html = unsafe ? source : sanitizeHtml(source, policy);
     return (
       <RenderedContent
         html={html}
         extensions={active}
         unsafe={unsafe}
+        sanitize={sanitize}
         fromMarkdown={false}
         depth={depth}
         tail={tail}
@@ -107,13 +112,14 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
         }
         if (block.type === "markdown") {
           const raw = markdownToRawHtml(block.source);
-          const html = unsafe ? raw : sanitizeHtml(raw);
+          const html = unsafe ? raw : sanitizeHtml(raw, policy);
           return (
             <RenderedContent
               key={i}
               html={html}
               extensions={active}
               unsafe={unsafe}
+              sanitize={sanitize}
               fromMarkdown
               depth={depth}
               tail={i === last}
@@ -126,13 +132,14 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
         const Wrapper = ext.block !== false ? "div" : "span";
         return (
           <Wrapper key={i} data-render-extension={block.tag}>
-            <Component content={block.body} attributes={tagAttributes(block.attrs, unsafe)}>
+            <Component content={unsafe || !policy ? block.body : sanitizeHtml(block.body, policy)} attributes={tagAttributes(block.attrs, unsafe, sanitize, block.tag)}>
               <ContentBody
                 source={block.body}
                 format="markdown"
                 extensions={active}
                 fences={fences}
                 unsafe={unsafe}
+                sanitize={sanitize}
                 depth={depth + 1}
                 tail={i === last}
               />
@@ -153,6 +160,7 @@ interface RenderedContentProps {
    * out — at the top level.
    */
   unsafe: boolean;
+  sanitize?: SanitizeHtmlOptions;
   /** The HTML came from marked, so a code block's text ends in an added newline. */
   fromMarkdown: boolean;
   depth: number;
@@ -169,13 +177,14 @@ export function RenderedContent({
   html,
   extensions,
   unsafe,
+  sanitize,
   fromMarkdown,
   depth,
   tail = false,
 }: RenderedContentProps) {
-  const segments = useMemo(() => parseSegments(html, extensions, unsafe), [html, extensions, unsafe]);
+  const segments = useMemo(() => parseSegments(html, extensions, unsafe, sanitize), [html, extensions, unsafe, sanitize]);
 
-  const renderHtml = (content: string): string => (unsafe ? content : sanitizeHtml(content));
+  const renderHtml = (content: string): string => (unsafe ? content : sanitizeHtml(content, sanitize));
 
   if (segments.length === 0) return null;
 
@@ -215,6 +224,7 @@ export function RenderedContent({
             format="html"
             extensions={extensions}
             unsafe={unsafe}
+            sanitize={sanitize}
             depth={depth + 1}
             tail={i === last}
           />

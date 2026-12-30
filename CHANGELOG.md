@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and not its site ([#39](https://github.com/Particle-Academy/react-fancy/issues/39)).
   Nothing changes in the code; nothing to do.
 
+### Security
+
+- Add `ContentRenderer.sanitize` and the exported `CHAT_CONTENT_POLICY` for untrusted prose, consistently on servers, browsers, extensions, streaming and rich copy. ContentRenderer's existing default is unchanged. ChatMessage and ChatThread now use this policy for Markdown: images become visible links, inline styles and unrelated classes are omitted, and links use http, https or mailto. **What to do:** normally nothing. For fully trusted chat text only, `contentOptions={{ sanitize: undefined }}` restores the previous rendering. Hosts can instead supply a tailored policy; extension and fence components remain trusted application code.
+
 ## [6.38.1] - 2026-12-28
 
 ### Fixed

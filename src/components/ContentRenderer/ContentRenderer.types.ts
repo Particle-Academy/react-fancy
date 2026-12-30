@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { RenderExtension } from "./extensions";
+import type { SanitizeHtmlOptions } from "../../utils/sanitize";
 
 /** What a fence renderer receives for one lifted code fence. */
 export interface ContentFenceProps {
@@ -73,6 +74,8 @@ export interface ContentRendererProps {
    * @default false
    */
   unsafe?: boolean;
+  /** Allowlist policy applied throughout rendering and rich copy. Omit for the existing blocklist. */
+  sanitize?: SanitizeHtmlOptions;
   /**
    * Copy buttons on code blocks and tables. `false` turns them all off; an
    * object turns kinds off individually (`{ table: false }`).

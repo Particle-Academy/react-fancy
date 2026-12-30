@@ -6,6 +6,7 @@ import { Avatar } from "../Avatar";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { ContentRenderer } from "../ContentRenderer";
+import { CHAT_CONTENT_POLICY } from "../ContentRenderer/chat-policy";
 import type {
   ChatAction,
   ChatAttachment,
@@ -248,6 +249,7 @@ export function ChatMessage({
     ) : (
       <div data-chat-content="" className="min-w-0 break-words">
         <ContentRenderer
+          sanitize={CHAT_CONTENT_POLICY}
           {...contentOptions}
           value={message.content}
           format="markdown"

@@ -1,4 +1,5 @@
 import { sanitizeHtmlString } from "./sanitize-string";
+import { imageAddressText } from "./sanitize-address";
 
 /**
  * HTML and URL sanitization utilities.
@@ -243,6 +244,14 @@ export interface SanitizeHtmlOptions {
    * removed. Default: `false`.
    */
   allowRelative?: boolean;
+  /** Further narrow a listed attribute's decoded value; undefined removes it. */
+  filterAttribute?: (tag: string, name: string, value: string) => string | undefined;
+  /** Further narrow listed elements; false removes the tag, preserving its text. */
+  filterTag?: (tag: string, attributes: Readonly<Record<string, string>>) => boolean;
+  /** Render disallowed images as visible links, subject to the same link policy. */
+  linkImages?: boolean;
+  /** Soft limit for visible image addresses (default 200); a valid scheme/host stays whole. */
+  imageAddressMaxLength?: number;
 }
 
 /** Removed with their content in allowlist mode, whatever the options say. */
@@ -346,44 +355,19 @@ function urlAllowed(value: string, policy: Policy): boolean {
   return !(isSlash(a) && isSlash(b));
 }
 
-function cleanAttributes(el: Element, tag: string, policy: Policy): void {
-  const names: string[] = [];
-  for (let i = 0; i < el.attributes.length; i++) {
-    names.push(el.attributes[i].name);
-  }
-  for (const name of names) {
+/** Internal shared rule for DOM elements and render-extension attributes. */
+export function sanitizeAttributes(attrs: Readonly<Record<string, string>>, tag: string, options: SanitizeHtmlOptions): Record<string, string> {
+  const policy = toPolicy(options);
+  const out: Record<string, string> = {};
+  for (const [name, original] of Object.entries(attrs)) {
     const lower = name.toLowerCase();
-    const keep =
-      !lower.startsWith("on") &&
-      !NEVER_ALLOWED_ATTRS.has(lower) &&
-      (attrListed(lower, policy.globalAttrs) || attrListed(lower, policy.tagAttrs.get(tag))) &&
-      (!ALLOWLIST_URL_ATTRS.has(lower) || urlAllowed(el.getAttribute(name) ?? "", policy));
-    if (!keep) el.removeAttribute(name);
+    if (lower.startsWith("on") || NEVER_ALLOWED_ATTRS.has(lower) || lower === "dangerouslysetinnerhtml") continue;
+    if (!attrListed(lower, policy.globalAttrs) && !attrListed(lower, policy.tagAttrs.get(tag))) continue;
+    const value = options.filterAttribute ? options.filterAttribute(tag, lower, original) : original;
+    if (value === undefined || (ALLOWLIST_URL_ATTRS.has(lower) && !urlAllowed(value, policy))) continue;
+    out[lower] = value;
   }
-}
-
-function cleanChildren(parent: Node, policy: Policy): void {
-  for (const node of Array.from(parent.childNodes)) {
-    if (node.nodeType === 3) continue; // text
-    if (node.nodeType !== 1) {
-      // comments, processing instructions, CDATA
-      parent.removeChild(node);
-      continue;
-    }
-    const el = node as Element;
-    const tag = el.tagName.toLowerCase();
-    if (ALWAYS_REMOVED_TAGS.has(tag)) {
-      parent.removeChild(el);
-      continue;
-    }
-    cleanChildren(el, policy);
-    if (!policy.tags.has(tag)) {
-      while (el.firstChild) parent.insertBefore(el.firstChild, el);
-      parent.removeChild(el);
-      continue;
-    }
-    cleanAttributes(el, tag, policy);
-  }
+  return out;
 }
 
 function escapeText(text: string): string {
@@ -413,14 +397,25 @@ function parseInert(html: string): HTMLElement {
 }
 
 function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
-  if (typeof window === "undefined" || typeof DOMParser === "undefined") {
-    // Fail closed: with no parser we cannot tell markup from text, so the
-    // whole input is returned as escaped text rather than passed through.
-    return escapeText(html);
-  }
-  const body = parseInert(html);
-  cleanChildren(body, toPolicy(options));
-  return body.innerHTML;
+  const policy = toPolicy(options);
+  return sanitizeHtmlString(html, {
+    removedTags: ALWAYS_REMOVED_TAGS,
+    allowedTags: policy.tags,
+    urlAttributes: ALLOWLIST_URL_ATTRS,
+    safeUrl: (url) => urlAllowed(url, policy) ? url : undefined,
+    unsafeAnimation: () => true,
+    filterAttributes: (tag, attrs) => sanitizeAttributes(attrs, tag, options),
+    replaceElement: (tag, attrs) => {
+      if (tag === "img" && options.linkImages && !policy.tags.has("img")) {
+        const address = attrs.src || attrs.srcset || "";
+        const display = imageAddressText(address, options.imageAddressMaxLength, !attrs.src && Boolean(attrs.srcset));
+        const text = escapeText(`${attrs.alt || "Image"}${address ? ` (${display.text})` : ""}`);
+        const href = display.linkable ? sanitizeAttributes({ href: address }, "a", options).href : undefined;
+        return policy.tags.has("a") && href ? `<a href="${escapeText(href)}">${text}</a>` : text;
+      }
+      return options.filterTag && !options.filterTag(tag, attrs) ? "" : undefined;
+    },
+  });
 }
 
 /**
@@ -435,8 +430,7 @@ function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
  * **With options** (allowlist mode): keeps ONLY the listed tags, attributes and
  * URL schemes; see {@link SanitizeHtmlOptions}. The allowlist can only narrow:
  * event handlers, `javascript:` URLs and script-capable tags never survive,
- * even when listed. In non-browser environments the input is returned as
- * escaped text (fail closed).
+ * even when listed. The same token cleaner is used on servers and browsers.
  *
  * Uses the browser's `DOMParser` where there is one.
  */

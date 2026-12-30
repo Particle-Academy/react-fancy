@@ -1,4 +1,5 @@
 export { ContentRenderer } from "./ContentRenderer";
+export { CHAT_CONTENT_POLICY } from "./chat-policy";
 export type {
   ContentRendererProps,
   ContentCopyKind,

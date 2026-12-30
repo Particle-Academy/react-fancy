@@ -16,6 +16,7 @@ export function ContentRenderer({
   extensions: instanceExtensions,
   fences,
   unsafe = false,
+  sanitize,
   copyButtons = true,
   onCopy,
   clipboardWriter,
@@ -68,8 +69,8 @@ export function ContentRenderer({
   }, []);
   const copy = useCopyPipeline({ writer: clipboardWriter, onCopy, rootRef, announce });
   const copyContext = useMemo<CopyContextValue>(
-    () => ({ code: codeOn, table: tableOn, copy, holdTailCode: openFence }),
-    [codeOn, tableOn, copy, openFence],
+    () => ({ code: codeOn, table: tableOn, copy, holdTailCode: openFence, sanitize: unsafe ? undefined : sanitize }),
+    [codeOn, tableOn, copy, openFence, unsafe, sanitize],
   );
 
   // The live region is `position: absolute`. With nothing positioned around it,
@@ -96,6 +97,7 @@ export function ContentRenderer({
           extensions={extensions}
           fences={fenceMap}
           unsafe={unsafe}
+          sanitize={sanitize}
           tail
         />
       </CopyContext.Provider>
