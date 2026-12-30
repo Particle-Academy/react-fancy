@@ -174,6 +174,7 @@ aligned tables, disabled task-list checkboxes, code's `language-*` classes,
 `kbd`, `mark`, `small`, and disclosure `details`/`summary` (including `open`).
 It omits media, inline styles, ids and other classes. Images become links with
 their alt text and visible address; nothing is fetched until a link is followed.
+An image inside a link shows its alt text as that link's text.
 Only http, https and mailto links remain. To allow images, a host can add `img`
 to `allowedTags` and its `src`/`alt` attributes to `allowedAttributes`.
 Visible addresses have a configurable soft limit (`imageAddressMaxLength`,

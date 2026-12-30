@@ -435,11 +435,13 @@ function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions, extension
     safeUrl: (url) => urlAllowed(url, policy) ? url : undefined,
     unsafeAnimation: () => true,
     filterAttributes: (tag, attrs) => filterAttributes(attrs, tag, options, policy, extensions.has(tag)),
-    replaceElement: (tag, attrs, originals) => {
+    replaceElement: (tag, attrs, originals, inLink) => {
       if (tag === "img" && options.linkImages && !policy.tags.has("img")) {
         const address = attrs.src || attrs.srcset || "";
         const display = imageAddressText(address, options.imageAddressMaxLength, !attrs.src && Boolean(attrs.srcset));
         const alt = (originals.alt || "Image").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        // A link cannot hold a link, and a second address in its text would mislead.
+        if (inLink) return alt;
         const text = alt + (address ? escapeText(` (${display.text})`) : "");
         const href = display.linkable ? sanitizeAttributes({ href: address }, "a", options).href : undefined;
         return policy.tags.has("a") && href ? `<a href="${escapeText(href)}">${text}</a>` : text;

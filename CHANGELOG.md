@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With `CHAT_CONTENT_POLICY`, an image inside a link, such as a status badge, shows its alt text as the text of that link. The server's HTML had a link inside a link, which browsers split in two. ChatMessage and ChatThread are affected the same way. Nothing to do.
+
 ## [6.39.0] - 2026-12-30
 
 ### Changed

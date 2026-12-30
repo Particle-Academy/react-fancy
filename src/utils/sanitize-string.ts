@@ -26,7 +26,8 @@ export interface StringSanitizerRules {
   /** Optional allowlist; omitted for the legacy blocklist. */
   allowedTags?: ReadonlySet<string>;
   filterAttributes?: (tag: string, attributes: Record<string, string>) => Record<string, string>;
-  replaceElement?: (tag: string, attributes: Record<string, string>, originals: Record<string, string>) => string | undefined;
+  /** `inLink`: an `<a>` is open here, so the replacement must not open another. */
+  replaceElement?: (tag: string, attributes: Record<string, string>, originals: Record<string, string>, inLink: boolean) => string | undefined;
 }
 
 const words = (list: string): ReadonlySet<string> => new Set(list.split(" "));
@@ -250,7 +251,7 @@ class OpenTags {
     return this.stack.length >= MAX_DEPTH;
   }
 
-  private has(name: string): boolean {
+  has(name: string): boolean {
     return (this.counts.get(name) ?? 0) > 0;
   }
 
@@ -514,7 +515,7 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       continue;
     }
     if (!TAG_NAME.test(tag.name) || DOCUMENT.has(name) || isUnsafeAnimation(tag, name, rules)) continue;
-    const replacement = rules.replaceElement?.(name, decodedAttributes(tag), originalAttributes(tag));
+    const replacement = rules.replaceElement?.(name, decodedAttributes(tag), originalAttributes(tag), open.has("a"));
     if (replacement !== undefined) {
       out += replacement;
       continue;

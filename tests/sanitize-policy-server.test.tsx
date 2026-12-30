@@ -33,6 +33,14 @@ describe("shared policy cleaner", () => {
     }
   });
 
+  it.each([
+    ['<a href="https://example.com/page"><img alt="Badge" src="https://example.com/b.png"></a>', '<a href="https://example.com/page">Badge</a>'],
+    ['<a href="https://example.com/page"><strong><img src="https://example.com/b.png"></strong></a>', '<a href="https://example.com/page"><strong>Image</strong></a>'],
+    ['<a href="https://example.com/page"><img alt="&lt;b&gt;" src="https://example.com/b.png"></a>', '<a href="https://example.com/page">&lt;b&gt;</a>'],
+  ])("writes one link for an image inside a link, without a DOM: %s", (input, expected) => {
+    expect(sanitizeHtml(input, CHAT_CONTENT_POLICY)).toBe(expected);
+  });
+
   it.each([...HOSTILE, ...reparses])("agrees without a DOM and reparses within the policy: %j", (input) => {
     const server = sanitizeHtml(input, CHAT_CONTENT_POLICY);
     const dom = new JSDOM("<!doctype html><body><div id=outer></div><p id=after>after</p>", { runScripts: "outside-only" });

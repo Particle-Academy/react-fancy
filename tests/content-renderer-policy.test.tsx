@@ -78,6 +78,14 @@ describe("ContentRenderer sanitizing policy", () => {
     expect(host.textContent).toContain("https://example.com/image.png");
   });
 
+  it("shows an image inside a link as that link's text, never a link in a link", () => {
+    const { host } = mount(<ContentRenderer {...options} value="[see ![Diagram](https://example.com/image.png) here](https://example.com/page) ![After](https://example.com/after.png)" format="markdown" />);
+    expect(Array.from(host.querySelectorAll("a"), (a) => [a.getAttribute("href"), a.textContent])).toEqual([
+      ["https://example.com/page", "see Diagram here"],
+      ["https://example.com/after.png", "After (https://example.com/after.png)"],
+    ]);
+  });
+
   it("bounds image addresses, reduces data URLs to their type and shows srcset as text", () => {
     const data = sanitizeHtml(`<img alt="Data" src="data:image/png;base64,${"A".repeat(100_000)}">`, policy);
     expect(data).toContain("data:image/png");
