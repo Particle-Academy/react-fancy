@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.0] - 2026-12-30
+
 ### Changed
 
 - **Docs:** `AGENTS.md` lists which components check a link themselves and which
