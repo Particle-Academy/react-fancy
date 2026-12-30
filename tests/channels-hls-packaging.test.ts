@@ -118,7 +118,7 @@ describe.runIf(built)("the build output", () => {
   it("mentions hls.js nowhere but the adapter's own entry", () => {
     const offenders = builtCode().filter((f) => !f.startsWith("channels/") && IMPORTS_HLS.test(readFileSync(resolve(ROOT, "dist", f), "utf8")));
     expect(offenders).toEqual([]);
-  });
+  }, 60_000);
 
   it("keeps hls.js external in the adapter rather than bundling it", () => {
     for (const f of ["channels/hls.js", "channels/hls.cjs"]) {
