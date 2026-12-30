@@ -356,15 +356,19 @@ function urlAllowed(value: string, policy: Policy): boolean {
 }
 
 /** Internal shared rule for DOM elements and render-extension attributes. */
-export function sanitizeAttributes(attrs: Readonly<Record<string, string>>, tag: string, options: SanitizeHtmlOptions): Record<string, string> {
-  const policy = toPolicy(options);
+export function sanitizeAttributes(attrs: Readonly<Record<string, string>>, tag: string, options: SanitizeHtmlOptions, extension = false): Record<string, string> {
+  return filterAttributes(attrs, tag, options, toPolicy(options), extension);
+}
+
+function filterAttributes(attrs: Readonly<Record<string, string>>, tag: string, options: SanitizeHtmlOptions, policy: Policy, extension = false): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [name, original] of Object.entries(attrs)) {
     const lower = name.toLowerCase();
-    if (lower.startsWith("on") || NEVER_ALLOWED_ATTRS.has(lower) || lower === "dangerouslysetinnerhtml") continue;
-    if (!attrListed(lower, policy.globalAttrs) && !attrListed(lower, policy.tagAttrs.get(tag))) continue;
-    const value = options.filterAttribute ? options.filterAttribute(tag, lower, original) : original;
+    if (lower.startsWith("on") || lower === "srcdoc" || lower === "dangerouslysetinnerhtml" || (extension ? lower === "style" : NEVER_ALLOWED_ATTRS.has(lower))) continue;
+    if (!extension && !attrListed(lower, policy.globalAttrs) && !attrListed(lower, policy.tagAttrs.get(tag))) continue;
+    const value = !extension && options.filterAttribute ? options.filterAttribute(tag, lower, original) : original;
     if (value === undefined || (ALLOWLIST_URL_ATTRS.has(lower) && !urlAllowed(value, policy))) continue;
+    if (extension && lower === "srcset" && !value.split(",").every((part) => urlAllowed(part.trim().split(/\s+/)[0], policy))) continue;
     out[lower] = value;
   }
   return out;
@@ -396,26 +400,69 @@ function parseInert(html: string): HTMLElement {
   return root;
 }
 
-function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
+function cleanPolicyChildren(parent: Node, policy: Policy, options: SanitizeHtmlOptions, extensions: ReadonlySet<string>): void {
+  for (const node of Array.from(parent.childNodes)) {
+    if (node.nodeType === 3) continue;
+    if (node.nodeType !== 1) {
+      parent.removeChild(node);
+      continue;
+    }
+    const el = node as Element;
+    const tag = el.tagName.toLowerCase();
+    if (ALWAYS_REMOVED_TAGS.has(tag)) {
+      parent.removeChild(el);
+      continue;
+    }
+    cleanPolicyChildren(el, policy, options, extensions);
+    const attrs = Object.fromEntries(Array.from(el.attributes, (attr) => [attr.name, attr.value]));
+    if (!policy.tags.has(tag) || options.filterTag?.(tag, attrs) === false) {
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      parent.removeChild(el);
+      continue;
+    }
+    const clean = filterAttributes(attrs, tag, options, policy, extensions.has(tag));
+    for (const name of el.getAttributeNames()) if (!Object.prototype.hasOwnProperty.call(clean, name)) el.removeAttribute(name);
+    for (const [name, value] of Object.entries(clean)) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  }
+}
+
+function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions, extensions: ReadonlySet<string> = new Set()): string {
   const policy = toPolicy(options);
-  return sanitizeHtmlString(html, {
+  const cleaned = sanitizeHtmlString(html, {
     removedTags: ALWAYS_REMOVED_TAGS,
     allowedTags: policy.tags,
     urlAttributes: ALLOWLIST_URL_ATTRS,
     safeUrl: (url) => urlAllowed(url, policy) ? url : undefined,
     unsafeAnimation: () => true,
-    filterAttributes: (tag, attrs) => sanitizeAttributes(attrs, tag, options),
-    replaceElement: (tag, attrs) => {
+    filterAttributes: (tag, attrs) => filterAttributes(attrs, tag, options, policy, extensions.has(tag)),
+    replaceElement: (tag, attrs, originals) => {
       if (tag === "img" && options.linkImages && !policy.tags.has("img")) {
         const address = attrs.src || attrs.srcset || "";
         const display = imageAddressText(address, options.imageAddressMaxLength, !attrs.src && Boolean(attrs.srcset));
-        const text = escapeText(`${attrs.alt || "Image"}${address ? ` (${display.text})` : ""}`);
+        const alt = (originals.alt || "Image").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const text = alt + (address ? escapeText(` (${display.text})`) : "");
         const href = display.linkable ? sanitizeAttributes({ href: address }, "a", options).href : undefined;
         return policy.tags.has("a") && href ? `<a href="${escapeText(href)}">${text}</a>` : text;
       }
       return options.filterTag && !options.filterTag(tag, attrs) ? "" : undefined;
     },
   });
+  if (typeof window === "undefined" || typeof DOMParser === "undefined") return cleaned;
+  // The independent browser parser checks the rebuilt output a second time.
+  const body = parseInert(cleaned);
+  const parsed = body.innerHTML;
+  cleanPolicyChildren(body, policy, options, extensions);
+  const checked = body.innerHTML;
+  // Preserve the shared serialization when the browser found nothing to remove.
+  // Entity spelling and repaired table nesting alone are not policy changes.
+  return checked === parsed ? cleaned : checked;
+}
+
+/** @internal Preserve registered tags/data while cleaning their rendered bodies. */
+export function sanitizeExtensionHtml(html: string, options: SanitizeHtmlOptions | undefined, tags: readonly string[]): string {
+  if (!options || tags.length === 0) return sanitizeHtml(html, options);
+  const extensions = new Set(tags.map((tag) => tag.toLowerCase()));
+  return sanitizeAllowlist(html, { ...options, allowedTags: [...(options.allowedTags ?? []), ...extensions] }, extensions);
 }
 
 /**
@@ -430,7 +477,8 @@ function sanitizeAllowlist(html: string, options: SanitizeHtmlOptions): string {
  * **With options** (allowlist mode): keeps ONLY the listed tags, attributes and
  * URL schemes; see {@link SanitizeHtmlOptions}. The allowlist can only narrow:
  * event handlers, `javascript:` URLs and script-capable tags never survive,
- * even when listed. The same token cleaner is used on servers and browsers.
+ * even when listed. The shared token cleaner runs first; browsers also check
+ * its output with their own parser under the same policy.
  *
  * Uses the browser's `DOMParser` where there is one.
  */

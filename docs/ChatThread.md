@@ -65,7 +65,8 @@ interface ChatMessageData {
   `clipboardWriter`, `lineSpacing` and `sanitize` through. Markdown uses
   `CHAT_CONTENT_POLICY` by default. Images become visible links; inline styles,
   ids and unrelated classes are omitted. Set `contentOptions.sanitize` to a
-  tailored policy, or explicitly to `undefined` only for fully trusted text.
+  tailored policy, or explicitly to `false` only for fully trusted text.
+  Undefined keeps the default policy, including through ChatMessage.
 - **Streaming.** A message with `status: "streaming"` renders with
   `ContentRenderer`'s `streaming`: by default an unfinished code fence or tag is
   held back until it closes. `streaming="progressive"` on the thread shows it

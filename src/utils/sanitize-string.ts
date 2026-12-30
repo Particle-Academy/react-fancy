@@ -26,7 +26,7 @@ export interface StringSanitizerRules {
   /** Optional allowlist; omitted for the legacy blocklist. */
   allowedTags?: ReadonlySet<string>;
   filterAttributes?: (tag: string, attributes: Record<string, string>) => Record<string, string>;
-  replaceElement?: (tag: string, attributes: Record<string, string>) => string | undefined;
+  replaceElement?: (tag: string, attributes: Record<string, string>, originals: Record<string, string>) => string | undefined;
 }
 
 const words = (list: string): ReadonlySet<string> => new Set(list.split(" "));
@@ -190,8 +190,15 @@ function forwardSearch(src: string, needle: string): (from: number) => number {
 
 function writeStartTag(tag: Tag, rules: StringSanitizerRules): string {
   if (rules.filterAttributes) {
-    const attrs = rules.filterAttributes(tag.name.toLowerCase(), decodedAttributes(tag));
-    return `<${tag.name.toLowerCase()}${Object.entries(attrs).map(([name, value]) => ` ${name}=${quote(value.replace(/&/g, "&amp;"))}`).join("")}>`;
+    const decoded = decodedAttributes(tag);
+    const originals = originalAttributes(tag);
+    const attrs = rules.filterAttributes(tag.name.toLowerCase(), decoded);
+    return `<${tag.name.toLowerCase()}${Object.entries(attrs).map(([name, value]) => {
+      // Keep character references intact when an ordinary value was not changed.
+      // Our small URL decoder deliberately does not know every HTML entity.
+      const unchanged = !rules.urlAttributes.has(name) && value === decoded[name];
+      return ` ${name}=${quote(unchanged ? originals[name] : value.replace(/&/g, "&amp;"))}`;
+    }).join("")}>`;
   }
   let out = `<${tag.name}`;
   const seen = new Set<string>();
@@ -211,6 +218,15 @@ function decodedAttributes(tag: Tag): Record<string, string> {
   for (const [name, value] of tag.attributes) {
     const lower = name.toLowerCase();
     if (ATTRIBUTE_NAME.test(lower) && !Object.prototype.hasOwnProperty.call(attrs, lower)) attrs[lower] = decodeForUrl(value ?? "");
+  }
+  return attrs;
+}
+
+function originalAttributes(tag: Tag): Record<string, string> {
+  const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
+  for (const [name, value] of tag.attributes) {
+    const lower = name.toLowerCase();
+    if (ATTRIBUTE_NAME.test(lower) && !Object.prototype.hasOwnProperty.call(attrs, lower)) attrs[lower] = value ?? "";
   }
   return attrs;
 }
@@ -498,7 +514,7 @@ export function sanitizeHtmlString(html: string, rules: StringSanitizerRules): s
       continue;
     }
     if (!TAG_NAME.test(tag.name) || DOCUMENT.has(name) || isUnsafeAnimation(tag, name, rules)) continue;
-    const replacement = rules.replaceElement?.(name, decodedAttributes(tag));
+    const replacement = rules.replaceElement?.(name, decodedAttributes(tag), originalAttributes(tag));
     if (replacement !== undefined) {
       out += replacement;
       continue;

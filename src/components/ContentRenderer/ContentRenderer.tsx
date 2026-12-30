@@ -16,7 +16,7 @@ export function ContentRenderer({
   extensions: instanceExtensions,
   fences,
   unsafe = false,
-  sanitize,
+  sanitize: sanitizeOption,
   copyButtons = true,
   onCopy,
   clipboardWriter,
@@ -24,6 +24,7 @@ export function ContentRenderer({
   holdBack,
   transform,
 }: ContentRendererProps) {
+  const sanitize = sanitizeOption === false ? undefined : sanitizeOption;
   const extensions = useMemo(
     () => mergeExtensions(instanceExtensions),
     [instanceExtensions],

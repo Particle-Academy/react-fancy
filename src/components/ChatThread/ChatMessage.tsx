@@ -249,8 +249,8 @@ export function ChatMessage({
     ) : (
       <div data-chat-content="" className="min-w-0 break-words">
         <ContentRenderer
-          sanitize={CHAT_CONTENT_POLICY}
           {...contentOptions}
+          sanitize={contentOptions?.sanitize ?? CHAT_CONTENT_POLICY}
           value={message.content}
           format="markdown"
           streaming={status === "streaming" ? streaming : false}

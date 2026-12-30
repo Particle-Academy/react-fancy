@@ -74,8 +74,8 @@ export interface ContentRendererProps {
    * @default false
    */
   unsafe?: boolean;
-  /** Allowlist policy applied throughout rendering and rich copy. Omit for the existing blocklist. */
-  sanitize?: SanitizeHtmlOptions;
+  /** Allowlist throughout rendering/copy. Undefined uses the component's default; false uses the legacy blocklist. */
+  sanitize?: SanitizeHtmlOptions | false;
   /**
    * Copy buttons on code blocks and tables. `false` turns them all off; an
    * object turns kinds off individually (`{ table: false }`).

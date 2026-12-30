@@ -11,9 +11,9 @@ export interface RenderExtensionProps {
    */
   content: string;
   /**
-   * Parsed attributes from the opening tag. Event handlers (`on*`), `srcdoc`,
-   * and URL attributes with an unsafe scheme are removed (unless the renderer
-   * is `unsafe`).
+   * Parsed data attributes. With a policy, `on*`, `srcdoc`,
+   * `dangerouslySetInnerHTML` and `style` are removed and URL schemes checked.
+   * The component decides how to use the remaining data; it is untrusted.
    */
   attributes: Record<string, string>;
   /**
@@ -72,7 +72,7 @@ export function safeAttributes(attrs: Record<string, string>): Record<string, st
 /** Parse, and unless `unsafe`, clean the attribute text of an opening tag. */
 export function tagAttributes(raw: string, unsafe: boolean, sanitize?: SanitizeHtmlOptions, tag = ""): Record<string, string> {
   const attrs = raw ? parseAttributes(raw) : {};
-  return unsafe ? attrs : sanitize ? sanitizeAttributes(attrs, tag, sanitize) : safeAttributes(attrs);
+  return unsafe ? attrs : sanitize ? sanitizeAttributes(attrs, tag, sanitize, true) : safeAttributes(attrs);
 }
 
 /** A parsed segment — either raw HTML or a matched extension tag. */

@@ -13,7 +13,7 @@ const policy = (Renderer as unknown as { CHAT_CONTENT_POLICY: SanitizeHtmlOption
 const { ContentRenderer } = Renderer;
 const options = { sanitize: policy } as Partial<ContentRendererProps>;
 const media = '<img src="https://example.com/p.png?d=sample" srcset="https://example.com/large.png 2x" alt="Picture"><video poster="https://example.com/poster.png"><source src="https://example.com/movie.mp4"></video><p id="message-owned" class="foreign" style="position:fixed;inset:0;background:url(https://example.com/bg.png)">answer</p>';
-const Box = ({ children, attributes, content }: Renderer.RenderExtensionProps) => <aside {...attributes}>{children ?? <span dangerouslySetInnerHTML={{ __html: content }} />}</aside>;
+const Box = ({ children, attributes, content }: Renderer.RenderExtensionProps) => <aside title={attributes.title}>{children ?? <span dangerouslySetInnerHTML={{ __html: content }} />}</aside>;
 const extensions = [{ tag: "answer-box", component: Box, markdown: true }];
 
 describe("ContentRenderer sanitizing policy", () => {
@@ -146,7 +146,7 @@ describe("ContentRenderer sanitizing policy", () => {
     const allowImages = { ...policy, allowedTags: [...policy.allowedTags!, "img"], allowedAttributes: { img: ["src", "alt"] } };
     const { host } = mount(<ContentRenderer sanitize={allowImages} value="![Picture](https://example.com/p.png)" format="markdown" />);
     expect(host.querySelector("img")?.getAttribute("src")).toBe("https://example.com/p.png");
-    const trusted = mount(<ChatMessage message={{ id: "m", role: "assistant", createdAt: 0, content: "![Picture](https://example.com/p.png)" }} contentOptions={{ sanitize: undefined }} />);
+    const trusted = mount(<ChatMessage message={{ id: "m", role: "assistant", createdAt: 0, content: "![Picture](https://example.com/p.png)" }} contentOptions={{ sanitize: false }} />);
     expect(trusted.host.querySelector("img")).not.toBeNull();
   });
 

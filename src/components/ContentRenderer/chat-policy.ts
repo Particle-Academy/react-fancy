@@ -6,6 +6,7 @@ export const CHAT_CONTENT_POLICY: SanitizeHtmlOptions = Object.freeze({
     "p", "br", "strong", "em", "b", "i", "u", "s", "del", "sub", "sup", "a", "ul", "ol", "li",
     "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "code", "pre", "span", "div", "hr",
     "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "dl", "dt", "dd", "input",
+    "kbd", "mark", "small", "details", "summary",
   ]),
   allowedAttributes: Object.freeze({
     "*": Object.freeze(["title"]),
@@ -15,6 +16,7 @@ export const CHAT_CONTENT_POLICY: SanitizeHtmlOptions = Object.freeze({
     code: Object.freeze(["class"]),
     ol: Object.freeze(["start"]),
     input: Object.freeze(["type", "disabled", "checked"]),
+    details: Object.freeze(["open"]),
   }),
   allowedSchemes: Object.freeze(["https:", "http:", "mailto:"]),
   allowRelative: false,

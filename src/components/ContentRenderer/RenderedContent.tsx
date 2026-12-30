@@ -1,6 +1,6 @@
 import { useContext, useMemo } from "react";
 import { markdownToRawHtml } from "../../utils/markdown";
-import { sanitizeHtml, type SanitizeHtmlOptions } from "../../utils/sanitize";
+import { sanitizeHtml, sanitizeExtensionHtml, type SanitizeHtmlOptions } from "../../utils/sanitize";
 import type { RenderExtension } from "./extensions";
 import { parseSegments, tagAttributes } from "./extensions";
 import { splitFences, splitMarkdownBlocks, type FencePiece, type MarkdownBlock } from "./markdown-blocks";
@@ -59,9 +59,7 @@ function lastIndexWith<T>(items: T[], renders: (item: T) => boolean): number {
  */
 export function ContentBody({ source, format, extensions, fences = null, unsafe, sanitize, depth = 0, tail = false }: ContentBodyProps) {
   const active = depth >= MAX_DEPTH ? [] : extensions;
-  // Preserve only host-registered extension tags through the initial cleaner.
-  // Their attributes and bodies still pass through the caller's policy.
-  const policy = sanitize && active.length ? { ...sanitize, allowedTags: [...(sanitize.allowedTags ?? []), ...active.map((e) => e.tag.toLowerCase())] } : sanitize;
+  const clean = (html: string) => unsafe ? html : sanitizeExtensionHtml(html, sanitize, active.map((ext) => ext.tag));
   // Progressive streaming closed a still-open fence at the end: it must not
   // reach a fence renderer until it really closes.
   const holdTailCode = Boolean(useContext(CopyContext)?.holdTailCode) && tail;
@@ -80,7 +78,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
   }, [source, format, active, fences, holdTailCode]);
 
   if (!blocks) {
-    const html = unsafe ? source : sanitizeHtml(source, policy);
+    const html = clean(source);
     return (
       <RenderedContent
         html={html}
@@ -112,7 +110,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
         }
         if (block.type === "markdown") {
           const raw = markdownToRawHtml(block.source);
-          const html = unsafe ? raw : sanitizeHtml(raw, policy);
+          const html = clean(raw);
           return (
             <RenderedContent
               key={i}
@@ -132,7 +130,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
         const Wrapper = ext.block !== false ? "div" : "span";
         return (
           <Wrapper key={i} data-render-extension={block.tag}>
-            <Component content={unsafe || !policy ? block.body : sanitizeHtml(block.body, policy)} attributes={tagAttributes(block.attrs, unsafe, sanitize, block.tag)}>
+            <Component content={block.body} attributes={tagAttributes(block.attrs, unsafe, sanitize, block.tag)}>
               <ContentBody
                 source={block.body}
                 format="markdown"

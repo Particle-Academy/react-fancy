@@ -170,7 +170,8 @@ already writes `streaming={!done}` changes one expression.
 
 Pass `sanitize={CHAT_CONTENT_POLICY}` (exported from the package root and the
 content-renderer subpath) for untrusted chat prose. This allowlist keeps prose,
-aligned tables, disabled task-list checkboxes and code's `language-*` classes.
+aligned tables, disabled task-list checkboxes, code's `language-*` classes,
+`kbd`, `mark`, `small`, and disclosure `details`/`summary` (including `open`).
 It omits media, inline styles, ids and other classes. Images become links with
 their alt text and visible address; nothing is fetched until a link is followed.
 Only http, https and mailto links remain. To allow images, a host can add `img`
@@ -183,11 +184,17 @@ shown as bounded plain text because it does not identify a single link.
 `sanitize` accepts `SanitizeHtmlOptions`, including a host's existing allowlist.
 The policy follows nested extensions, both formats, streaming and the HTML sent
 to clipboard writers. Registered tags still resolve to their host components;
-their incoming attributes and body markup are cleaned. An extension's Markdown
-content is still Markdown; prefer its rendered `children`. Extensions and fence
+their data attributes are kept except `on*`, `srcdoc`, `dangerouslySetInnerHTML`
+and `style`; URL attributes obey the policy's schemes. Ordinary elements still
+use the strict attribute list. An extension's Markdown `content` is the raw,
+untrusted body, unchanged, while its rendered `children` are cleaned. Prefer
+`children`. Extensions and fence
 renderers are application code and remain responsible for what they render.
-The shared token reader gives the same policy output with and without a DOM.
-Omitting `sanitize` keeps the existing blocklist described below; `unsafe` is an
+The shared token reader runs on servers and browsers; browsers also check its
+output with their own parser. Clean output keeps the shared serialization.
+Undefined uses the component's default: the existing blocklist for ContentRenderer,
+the chat policy for ChatMessage and ChatThread. `sanitize={false}` explicitly
+selects the legacy blocklist for fully trusted content. `unsafe` is an
 explicit opt-out for trusted input.
 
 Since v2.5.0, `ContentRenderer` sanitizes its rendered output by default:

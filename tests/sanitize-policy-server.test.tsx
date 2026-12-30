@@ -16,6 +16,23 @@ const reparses = [
 ];
 
 describe("shared policy cleaner", () => {
+  it.each(["Caf&eacute;", "&copy; &NotEqualTilde;", "&amp;eacute;", "a &quot;b&quot; &lt;c&gt;"])("preserves plain attribute and image alt references without a DOM: %s", (value) => {
+    const server = sanitizeHtml(`<p title="${value}">answer</p><img alt="${value}" src="https://example.com/p.png">`, CHAT_CONTENT_POLICY);
+    const dom = new JSDOM(`<div>${server}</div>`);
+    try {
+      const expected = dom.window.document.createElement("span");
+      expected.innerHTML = value;
+      expect(dom.window.document.querySelector("p")?.getAttribute("title")).toBe(expected.textContent);
+      expect(dom.window.document.querySelector("a")?.textContent).toBe(`${expected.textContent} (https://example.com/p.png)`);
+      vi.stubGlobal("window", dom.window);
+      vi.stubGlobal("DOMParser", dom.window.DOMParser);
+      expect(sanitizeHtml(`<p title="${value}">answer</p><img alt="${value}" src="https://example.com/p.png">`, CHAT_CONTENT_POLICY)).toBe(server);
+    } finally {
+      vi.unstubAllGlobals();
+      dom.window.close();
+    }
+  });
+
   it.each([...HOSTILE, ...reparses])("agrees without a DOM and reparses within the policy: %j", (input) => {
     const server = sanitizeHtml(input, CHAT_CONTENT_POLICY);
     const dom = new JSDOM("<!doctype html><body><div id=outer></div><p id=after>after</p>", { runScripts: "outside-only" });

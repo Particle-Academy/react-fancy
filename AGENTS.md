@@ -107,8 +107,9 @@ Theming and colour overrides are in [STYLE.md](./STYLE.md). Live demos:
 - For untrusted prose, pass `sanitize={CHAT_CONTENT_POLICY}` to ContentRenderer.
   ChatMessage and ChatThread already use it: images are visible links, styles and
   unrelated classes are omitted. Override `contentOptions.sanitize` to supply a
-  host policy; explicitly setting it to `undefined` restores the old rendering
-  only for text the host fully trusts. Extension components remain host code.
+  host policy; `undefined` keeps that default, while explicit `false` restores
+  the old rendering only for text the host fully trusts. Extension components
+  receive raw Markdown content and filtered data attributes, and remain host code.
 
 - **Check links that come from users or a model before you give them to a
   navigation component.** `Button`, `ChatMessage`, `ContentRenderer`,
