@@ -89,7 +89,7 @@ export function htmlToMarkdown(html: string, source?: MarkdownSource | null): st
   const template = document.createElement("template");
   template.innerHTML = html;
   if (source) return serializeWithSource(template.content, source);
-  return serializeBlocks(template.content).replace(/^\n+/, "").replace(/\s+$/, "");
+  return serializeBlocks(template.content).replace(/^\n+/, "").trimEnd();
 }
 
 /* ------------------------------------------------------------------------ *
@@ -154,8 +154,19 @@ export interface MarkdownSource {
   gaps: string[];
 }
 
+/**
+ * `text` without the characters of `chars` at its end, in one pass. A pattern such
+ * as `/\n+$/` starts again at every character of a run that is not at the end, so
+ * a long run in the middle of a document froze the page.
+ */
+function stripTrailing(text: string, chars: string): string {
+  let end = text.length;
+  while (end > 0 && chars.includes(text[end - 1]!)) end--;
+  return text.slice(0, end);
+}
+
 function stripTrailingNewlines(text: string): string {
-  return text.replace(/\n+$/, "");
+  return stripTrailing(text, "\n");
 }
 
 function indexAttr(el: Element, attr: string, size: number): number | undefined {
@@ -387,7 +398,7 @@ function serializeWithSource(root: Node, src: MarkdownSource): string {
       .filter((gap, g) => !used.has(g) && hasContent(gap))
       .map((gap) => gap.trim());
     if (orphans.length > 0) out += `\n\n${orphans.join("\n\n")}`;
-    out += /\s*$/.exec(trailing)![0];
+    out += trailing.slice(trailing.trimEnd().length);
   }
   return out;
 }
@@ -442,7 +453,7 @@ function serializeListWithSource(list: Element, info: SourceList): string {
     num = ordered && mine !== undefined && !Number.isNaN(numberOf(mine)) ? numberOf(mine) : num + 1;
     const marker = ordered ? `${num}${info.delimiter} ` : `${info.bullet} `;
     out.push({
-      text: `${marker}${indent(serializeListItem(child), marker.length, true)}`.replace(/[ \t]+$/, ""),
+      text: stripTrailing(`${marker}${indent(serializeListItem(child), marker.length, true)}`, " \t"),
       k: mine,
     });
   }
@@ -682,7 +693,7 @@ function serializeList(list: Element): string {
     }
     if (tag !== "li") continue;
     const marker = ordered ? `${n++}. ` : "- ";
-    out.push(`${marker}${indent(serializeListItem(item), marker.length, true)}`.replace(/[ \t]+$/, ""));
+    out.push(stripTrailing(`${marker}${indent(serializeListItem(item), marker.length, true)}`, " \t"));
   }
   return out.join(loose ? "\n\n" : "\n");
 }
@@ -708,7 +719,7 @@ function indent(text: string, width: number, skipFirst = false): string {
 }
 
 function trimEdgeNewlines(text: string): string {
-  return text.replace(/^\n+/, "").replace(/\n+$/, "");
+  return stripTrailingNewlines(text.replace(/^\n+/, ""));
 }
 
 function serializeInlineRun(nodes: Node[]): string {
