@@ -101,6 +101,12 @@ export interface SidebarItemProps extends NavigableProps {
    * @default false
    */
   dotTooltip?: boolean;
+  /**
+   * The browser's own tooltip on the item ("Needs the Pro plan"), expanded and
+   * collapsed. Collapsed, the item's label comes first in it. The item is still
+   * named by its label. With `dotTooltip` the words are in that tooltip instead.
+   */
+  title?: string;
   onClick?: () => void;
   className?: string;
 }

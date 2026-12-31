@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Sidebar.Item` keeps the `title` it is given.** Expanded, it was dropped; collapsed, the item's label took its
+  place. A collapsed item now shows its label and then the title, and is still named by its label. **Nothing to do.**
+  If you wrapped the item in a `Tooltip` for this, you can take the wrapper off.
+
 ## [6.39.1] - 2026-12-30
 
 ### Fixed

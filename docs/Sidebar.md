@@ -163,6 +163,21 @@ Fancy `Tooltip` to its right on hover and on keyboard focus.
 - Without `dot` and `dotLabel` it does nothing. Handle:
   `data-react-fancy-sidebar-tooltip` (the bubble's content).
 
+## Saying more about an item
+
+Pass `title` for words that belong to the item but not on it, such as why it is
+locked. It is the browser's own tooltip, expanded and collapsed; on a collapsed
+item it shows the label first. The item keeps its label as its name. With
+`dotTooltip` the words are in that tooltip, so there is still one bubble.
+
+```tsx
+<Sidebar.Item icon={<Icon name="lock" size="sm" />} title="Needs the Pro plan">
+  Billing
+</Sidebar.Item>
+```
+
+A `disabled` item takes no pointer, so its `title` does not show on hover.
+
 ## Badges and the accessible name
 
 A badge's text is part of the item's accessible name. A visually hidden space

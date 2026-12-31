@@ -33,6 +33,7 @@ export function SidebarItem({
   dotTooltip = false,
   onClick,
   className,
+  title: ownTitle,
   ...rest
 }: SidebarItemProps) {
   const { collapsed, collapseMode } = useSidebar();
@@ -50,7 +51,10 @@ export function SidebarItem({
   const showIconOnly = collapsed && collapseMode === "icons" && icon;
   const showLetters = collapsed && (collapseMode === "letters" || (collapseMode === "icons" && !icon));
 
-  const title = typeof children === "string" ? children : undefined;
+  // Collapsed, the label is not on screen, so the bubble says it before the
+  // caller's own words.
+  const label = typeof children === "string" ? children : undefined;
+  const title = collapsed ? [label, ownTitle].filter(Boolean).join("\n") || undefined : ownTitle;
 
   // --- Attention marks (6.1.0). All of this is inert unless `dot` or
   // `collapsedBadge` is passed, so an item without them renders exactly the
@@ -84,8 +88,9 @@ export function SidebarItem({
   // abbreviation), and its name came from `title`. But accname takes CONTENT
   // over `title`, so a dot label or a badge count would become the item's
   // whole name ("3 unread" instead of "Inbox"). A visually hidden copy of the
-  // label keeps the name first.
-  const needsHiddenLabel = collapsed && (dotLabelEl !== null || showCollapsedBadge);
+  // label keeps the name first. A caller's `title` would become part of the
+  // name the same way.
+  const needsHiddenLabel = collapsed && (dotLabelEl !== null || showCollapsedBadge || Boolean(ownTitle));
 
   const renderMarks = (anchoredToItem: boolean): ReactNode => (
     <>
@@ -142,7 +147,8 @@ export function SidebarItem({
       // the first, so the tooltip takes over and carries the label itself.
       // The name does not depend on it: a collapsed item with a dot label
       // already has the visually hidden label copy.
-      title={collapsed && !showDotTooltip ? title : undefined}
+      title={showDotTooltip ? undefined : title}
+      {...(showDotTooltip && ownTitle ? { "aria-description": ownTitle } : {})}
       className={cn(
         // `w-full` matters when the Tag is a <button>: form controls size to
         // FIT-CONTENT, not to their parent, so a long label made the item wider
@@ -243,6 +249,7 @@ export function SidebarItem({
             </span>
           )}
           {dotLabel}
+          {ownTitle && <span className="block">{ownTitle}</span>}
         </span>
       }
     >
