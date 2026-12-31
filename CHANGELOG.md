@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.2] - 2026-12-30
+
 ### Fixed
 
 - **`Sidebar.Item` keeps the `title` it is given.** Expanded, it was dropped; collapsed, the item's label took its
