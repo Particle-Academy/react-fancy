@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.5] - 2026-12-31
+
 ### Fixed
 
 - **`PromptInput` with inline pastes: the cursor stands behind the new words after
