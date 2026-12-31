@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The dropdown of a `Menu.Submenu` in a horizontal menu opens without a mouse.** It opened on hover only, so its
+  items could not be reached with a keyboard, a touch screen or a screen reader. Its button now opens it on a click,
+  Enter or Space, and says whether it is open. Escape, choosing an item, a press outside or moving the focus on closes
+  it. Hover works as before. **Nothing to do.**
+
 ## [6.39.3] - 2026-12-31
 
 ### Fixed

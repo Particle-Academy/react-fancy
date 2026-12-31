@@ -51,7 +51,7 @@ import { Menu, Icon } from "@particle-academy/react-fancy";
 |------|------|---------|-------------|
 | label | `ReactNode` | - | Submenu trigger label (required) |
 | icon | `ReactNode` | - | Leading icon |
-| defaultOpen | `boolean` | - | Whether the submenu starts open |
+| defaultOpen | `boolean` | - | Whether the submenu starts open, in a vertical menu |
 | className | `string` | - | Additional CSS classes |
 
 ### Menu.Group
@@ -71,6 +71,10 @@ import { Menu, Icon } from "@particle-academy/react-fancy";
   <Menu.Item href="/pricing" badge={<Badge size="sm">New</Badge>}>Pricing</Menu.Item>
 </Menu>
 ```
+
+A `Menu.Submenu` in a horizontal menu is a dropdown. It opens on hover with a mouse, and on a click, Enter or Space.
+Escape closes it and puts the focus back on its button. It also closes when an item is chosen, on a press outside and
+when the focus moves on.
 
 ## Grouped Vertical Menu
 
