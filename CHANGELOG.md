@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.4] - 2026-12-31
+
 ### Fixed
 
 - **The dropdown of a `Menu.Submenu` in a horizontal menu opens without a mouse.** It opened on hover only, so its
