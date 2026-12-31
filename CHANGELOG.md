@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.3] - 2026-12-31
+
 ### Fixed
 
 - **A closed `Accordion.Content` is out of the tab order and hidden from screen readers.** It was only clipped, so
