@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`PromptInput` with inline pastes: the cursor stands behind the new words after
+  `setDraft(draft, { focus: true })`.** When the cursor was already in the box it ended up in front of them, so
+  what the person typed next landed before the restored text. `focus()` now always puts it at the end too, as the
+  documentation says and as the plain text box does. The inline `Composer` gets the same fix.
+  **Consumer action:** none.
+
 ## [6.39.4] - 2026-12-31
 
 ### Fixed

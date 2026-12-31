@@ -305,16 +305,9 @@ export const InlinePasteEditor = forwardRef<InlinePasteEditorHandle, InlinePaste
       [reportHosts],
     );
 
-    /** The caret's range, or the end of the editor if the caret is elsewhere. */
-    const caret = useCallback((): Range => {
+    /** The end of the editor: behind the last word, but before a trailing `<br>`. */
+    const endOfEditor = useCallback((): Range => {
       const root = rootRef.current!;
-      const selection = window.getSelection();
-
-      if (selection && selection.rangeCount > 0) {
-        const range = selection.getRangeAt(0);
-        if (root.contains(range.commonAncestorContainer)) return range;
-      }
-
       const range = document.createRange();
       range.selectNodeContents(root);
       range.collapse(false);
@@ -325,6 +318,19 @@ export const InlinePasteEditor = forwardRef<InlinePasteEditorHandle, InlinePaste
       }
       return range;
     }, []);
+
+    /** The caret's range, or the end of the editor if the caret is elsewhere. */
+    const caret = useCallback((): Range => {
+      const root = rootRef.current!;
+      const selection = window.getSelection();
+
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        if (root.contains(range.commonAncestorContainer)) return range;
+      }
+
+      return endOfEditor();
+    }, [endOfEditor]);
 
     /** Replace the selection with `nodes` and leave the caret after them. */
     const insert = useCallback(
@@ -392,10 +398,11 @@ export const InlinePasteEditor = forwardRef<InlinePasteEditorHandle, InlinePaste
           if (!root) return;
           if (options) root.focus(options);
           else root.focus();
-          const range = caret();
+          // Always the end, never a caret that is already in here: a new value has
+          // just rebuilt the content, and that leaves an old caret in FRONT of it.
           const selection = window.getSelection();
           selection?.removeAllRanges();
-          selection?.addRange(range);
+          selection?.addRange(endOfEditor());
         },
         replacePill(id, text) {
           const root = rootRef.current;
@@ -420,7 +427,7 @@ export const InlinePasteEditor = forwardRef<InlinePasteEditorHandle, InlinePaste
           emit();
         },
       }),
-      [caret, emit, render, keep],
+      [endOfEditor, emit, render, keep],
     );
 
     const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {

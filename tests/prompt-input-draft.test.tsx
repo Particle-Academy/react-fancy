@@ -92,6 +92,14 @@ function typeEditor(host: HTMLElement, text: string) {
   });
 }
 
+/** Insert "x" where the caret is, as the browser does, and return the words the editor shows. */
+function typeAtCaret(host: HTMLElement): string {
+  const range = window.getSelection()!.getRangeAt(0);
+  expect(range.collapsed).toBe(true);
+  range.insertNode(document.createTextNode("x"));
+  return editor(host).textContent ?? "";
+}
+
 function pasteEditor(host: HTMLElement, data: { text?: string; files?: File[] }) {
   const ev = new Event("paste", { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "clipboardData", {
@@ -427,6 +435,39 @@ describe("PromptInput — restoring never steals focus (genie#1235)", () => {
     act(() => handle.current!.setDraft({ v: 1, text: "go", pills: [], attachments: [] }, { focus: true }));
 
     expect(document.activeElement).toBe(textarea(host));
+  });
+
+  for (const [name, text] of [
+    ["one line", "/compact"],
+    ["several lines", "one\ntwo"],
+    ["a trailing newline", "one\n"],
+  ]) {
+    it(`inline: the caret ends up behind the new words when it was already in the box (${name})`, () => {
+      const handle = createRef<PromptInputHandle>();
+      const { host } = mount(
+        <PromptInput ref={handle} budgetTokens={1000} pasteThreshold={500} onSubmit={() => {}} />,
+      );
+      editor(host).focus();
+      typeEditor(host, "an older draft");
+
+      act(() => handle.current!.setDraft({ v: 1, text, pills: [], attachments: [] }, { focus: true }));
+
+      expect(document.activeElement).toBe(editor(host));
+      expect(typeAtCaret(host)).toBe(`${text}x`);
+    });
+  }
+
+  it("inline: focus() moves a caret that is in the middle of the text to the end", () => {
+    const handle = createRef<PromptInputHandle>();
+    const { host } = mount(
+      <PromptInput ref={handle} budgetTokens={1000} pasteThreshold={500} onSubmit={() => {}} />,
+    );
+    typeEditor(host, "abcd");
+    caretAt(editor(host).firstChild!, 2);
+
+    act(() => handle.current!.focus());
+
+    expect(typeAtCaret(host)).toBe("abcdx");
   });
 });
 
