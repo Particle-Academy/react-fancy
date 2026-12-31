@@ -6,6 +6,7 @@ import type { AccordionTriggerProps } from "./Accordion.types";
 export function AccordionTrigger({
   children,
   className,
+  ...handles
 }: AccordionTriggerProps) {
   const { openItems, toggle } = useAccordion();
   const value = useAccordionItem();
@@ -13,6 +14,7 @@ export function AccordionTrigger({
 
   return (
     <button
+      {...handles}
       data-react-fancy-accordion-trigger=""
       type="button"
       onClick={() => toggle(value)}

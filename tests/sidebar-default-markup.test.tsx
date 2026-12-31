@@ -29,6 +29,11 @@ import { Sidebar } from "../src/components/Sidebar";
  * on faint was 2.62:1 in light, under AA. One class string on that `<p>` in
  * the "expanded" snapshot; no element or attribute changed, and the collapsed
  * snapshots (which draw no heading) are untouched.
+ *
+ * DELIBERATE CHANGE, 6.39.3: the submenu's button always carries
+ * `aria-expanded`, not only with `keyboardNav`. A closed submenu is now inert,
+ * so its button has to say that there is something to open. One attribute in
+ * the "expanded" snapshot; the collapsed snapshots are untouched.
  */
 
 const icon = <svg data-icon="" />;

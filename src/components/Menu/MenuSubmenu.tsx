@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { concealed } from "../../utils/concealed";
 import { useMenu } from "./Menu.context";
 import type { MenuSubmenuProps } from "./Menu.types";
 
@@ -53,6 +54,7 @@ export function MenuSubmenu({
     <div data-react-fancy-menu-submenu="" className={className}>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
@@ -70,6 +72,7 @@ export function MenuSubmenu({
         />
       </button>
       <div
+        {...concealed(!open)}
         className={cn(
           "grid transition-[grid-template-rows] duration-200",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",

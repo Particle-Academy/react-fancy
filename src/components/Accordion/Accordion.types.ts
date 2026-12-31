@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { AriaAttributes, ReactNode } from "react";
 
 export interface AccordionContextValue {
   openItems: string[];
@@ -47,9 +47,11 @@ export interface AccordionItemProps {
   className?: string;
 }
 
-export interface AccordionTriggerProps {
+/** `data-*` and `aria-*` reach the button, except the ones it sets itself. */
+export interface AccordionTriggerProps extends Omit<AriaAttributes, "aria-expanded"> {
   children: ReactNode;
   className?: string;
+  [data: `data-${string}`]: unknown;
 }
 
 export interface AccordionContentProps {

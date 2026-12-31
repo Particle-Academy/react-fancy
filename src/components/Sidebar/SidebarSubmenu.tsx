@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { concealed } from "../../utils/concealed";
 import { useSidebar } from "./Sidebar.context";
 import type { SidebarSubmenuProps } from "./Sidebar.types";
 
@@ -17,7 +18,7 @@ export function SidebarSubmenu({
   className,
 }: SidebarSubmenuProps) {
   const [open, setOpen] = useState(defaultOpen);
-  const { collapsed, collapseMode, keyboardNav } = useSidebar();
+  const { collapsed, collapseMode } = useSidebar();
 
   const showIconOnly = collapsed && collapseMode === "icons" && icon;
   const showLetters = collapsed && (collapseMode === "letters" || (collapseMode === "icons" && !icon));
@@ -49,9 +50,8 @@ export function SidebarSubmenu({
     <div data-react-fancy-sidebar-submenu="" className={className}>
       <button
         type="button"
-        // Only with `keyboardNav`, which reads it to skip a closed panel's
-        // still-mounted items; without it the markup is unchanged from 6.0.
-        aria-expanded={keyboardNav ? open : undefined}
+        // `keyboardNav` reads it too, to skip a closed panel's still-mounted items.
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
           "flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
@@ -69,6 +69,7 @@ export function SidebarSubmenu({
         />
       </button>
       <div
+        {...concealed(!open)}
         className={cn(
           "grid transition-[grid-template-rows] duration-200",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",

@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A closed `Accordion.Content` is out of the tab order and hidden from screen readers.** It was only clipped, so
+  the Tab key reached fields nobody could see. It stays mounted, so typed values and the animation are kept. The same
+  fix is in `Sidebar.Submenu` and in a vertical `Menu.Submenu`, whose buttons now also say whether they are open
+  (`aria-expanded`). **Nothing to do**, unless a test looks for text in a closed section by its accessible role: open
+  the section first.
+  - When someone submits a form and the browser refuses it because of a field in a closed section, that section opens
+    with the focus on the field. `checkValidity()` opens nothing. A controlled accordion gets this through `onChange`.
+- **`Accordion.Trigger` passes `data-*` and `aria-*` to its button.** They were dropped. Nothing to do.
+
 ## [6.39.2] - 2026-12-30
 
 ### Fixed

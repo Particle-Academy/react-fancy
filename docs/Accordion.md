@@ -53,6 +53,7 @@ import { Accordion } from "@particle-academy/react-fancy";
 |------|------|---------|-------------|
 | children | `ReactNode` | - | Clickable header content |
 | className | `string` | - | Additional CSS classes |
+| `data-*`, `aria-*` | - | - | Passed to the button. It sets `aria-expanded` itself |
 
 ### Accordion.Content
 
@@ -60,6 +61,10 @@ import { Accordion } from "@particle-academy/react-fancy";
 |------|------|---------|-------------|
 | children | `ReactNode` | - | Collapsible content |
 | className | `string` | - | Additional CSS classes |
+
+A closed section stays mounted, so its fields keep their values and are sent with a form. It is `inert` and
+`aria-hidden`: the Tab key and screen readers skip it. When someone submits a form and the browser refuses it because
+of a field in a closed section, that section opens with the focus on the field; `checkValidity()` opens nothing. A controlled accordion gets this through `onChange`.
 
 ## Multiple Open Items
 
