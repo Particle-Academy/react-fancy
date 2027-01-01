@@ -49,7 +49,7 @@ function toHtml(
     return { html: sanitize(markdownToRawHtml(value, markdownLimits).trim()), source: null };
   } catch (error) {
     if (!(error instanceof MarkdownLimitError)) throw error;
-    return { html: "<pre>" + escapedMarkdownSource(value) + "</pre>", source: null };
+    return { html: escapedMarkdownSource(value), source: null };
   }
 }
 
@@ -121,7 +121,7 @@ function EditorRoot({
     // the deps so typing never re-seeds (which would fight the caret);
     // `externalSeed` covers the externally-driven case instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isView, outputFormat, unsafe, valueFormat, markdownLimits, showSource, externalSeed],
+    [isView, outputFormat, unsafe, valueFormat, markdownLimits?.maxDepth, showSource, externalSeed],
   );
   const initialHtml = seed.html;
   const seedSource = seed.source;

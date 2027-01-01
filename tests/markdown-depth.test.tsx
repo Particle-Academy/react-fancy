@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { act, useState } from "react";
+import { htmlToMarkdown, markdownToEditorHtml } from "../src/components/Editor/editor.utils";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as markdown from "../src/utils/markdown";
@@ -58,5 +60,34 @@ describe("Markdown depth budget", () => {
       expect(host.querySelector("strong,em")).toBeNull();
       expect(host.textContent).toContain("**outer _inner_**");
     }
+  });
+  it("gives the Editor the refused source back exactly when somebody edits it", () => {
+    const source = nested + "\n\n```js\nconst a = 1 < 2;\n```\n\n* [x](y) & _z_";
+    expect(markdownToEditorHtml(source).html).not.toContain("<img");
+    expect(htmlToMarkdown(markdownToEditorHtml(source).html)).toBe(source);
+  });
+
+  it("keeps whitespace when refused source is serialized and edited", () => {
+    const source="\n\n"+nested+"\n\n\nlast\n\n";
+    const {host}=mount(<Editor value={source} onChange={()=>{}} outputFormat="markdown" valueFormat="markdown"><Editor.Content/></Editor>);
+    const field=host.querySelector('[contenteditable="true"]')!;
+    expect(htmlToMarkdown(field.innerHTML)).toBe(source);
+  });
+
+
+  it("keeps the edited content in place when the app writes the limits inline", () => {
+    const Page = () => {
+      const [value, setValue] = useState("one **two**");
+      return <Editor value={value} onChange={setValue} outputFormat="markdown" valueFormat="markdown" markdownLimits={{maxDepth: 32}}><Editor.Content /></Editor>;
+    };
+    const {host} = mount(<Page />);
+    const field = host.querySelector('[contenteditable="true"]')!;
+    const text = field.querySelector("strong")!.firstChild!;
+    act(() => {
+      text.textContent = "two typed";
+      field.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    expect(field.contains(text)).toBe(true);
+    expect(field.textContent).toContain("two typed");
   });
 });

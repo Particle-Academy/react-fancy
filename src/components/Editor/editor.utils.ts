@@ -1,5 +1,5 @@
 import { marked, type Token, type Tokens } from "marked";
-import { boundedMarkdownLexer, boundedMarkdownParser, markdownToRawHtml, type MarkdownLimits } from "../../utils/markdown";
+import { boundedMarkdownLexer, boundedMarkdownParser, markdownToRawHtml, MarkdownLimitError, escapedMarkdownSource, type MarkdownLimits } from "../../utils/markdown";
 import type { RenderExtension } from "../ContentRenderer/extensions";
 
 /**
@@ -84,6 +84,8 @@ export function htmlToMarkdown(html: string, source?: MarkdownSource | null): st
   if (typeof document === "undefined") return legacyHtmlToMarkdown(html);
   const template = document.createElement("template");
   template.innerHTML = html;
+  const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
+  if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
   if (source) return serializeWithSource(template.content, source);
   return serializeBlocks(template.content).replace(/^\n+/, "").replace(/\s+$/, "");
 }
@@ -171,13 +173,21 @@ export function markdownToEditorHtml(
   sanitize: (html: string) => string = (html) => html,
   limits: MarkdownLimits = {},
 ): { html: string; source: MarkdownSource | null } {
-  const plain = () => ({
-    html: sanitize(markdownToRawHtml(md, limits).trim()),
-    source: null,
-  });
+  const plain = () => {
+    try { return {html: sanitize(markdownToRawHtml(md, limits).trim()), source: null}; }
+    catch (error) {
+      if (!(error instanceof MarkdownLimitError)) throw error;
+      return {html: escapedMarkdownSource(md), source: null};
+    }
+  };
   if (typeof document === "undefined" || md.includes("\r")) return plain();
 
-  const tokens = boundedMarkdownLexer({...marked.defaults}, limits).lex(md);
+  let tokens;
+  try { tokens = boundedMarkdownLexer({...marked.defaults}, limits).lex(md); }
+  catch (error) {
+    if (!(error instanceof MarkdownLimitError)) throw error;
+    return {html: escapedMarkdownSource(md), source: null};
+  }
   const parts: string[] = [];
   const spans: { start: number; end: number; token: Token }[] = [];
   let cursor = 0;
@@ -655,6 +665,7 @@ function serializePre(el: Element): string {
   const code = el.querySelector("code");
   const lang = /(?:^|\s)language-(\S+)/.exec(code?.getAttribute("class") ?? "")?.[1] ?? "";
   const text = (code ?? el).textContent ?? "";
+  if (el.hasAttribute("data-markdown-source")) return text;
   return `\`\`\`${lang}\n${text.replace(/\n$/, "")}\n\`\`\``;
 }
 

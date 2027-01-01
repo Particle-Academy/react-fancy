@@ -83,7 +83,7 @@ export function ContentBody({ source, format, extensions, unsafe, markdownLimits
               html={html}
               extensions={active}
               unsafe={unsafe}
-        markdownLimits={markdownLimits}
+              markdownLimits={markdownLimits}
               fromMarkdown
               depth={depth}
               tail={i === last}
@@ -102,7 +102,7 @@ export function ContentBody({ source, format, extensions, unsafe, markdownLimits
                 format="markdown"
                 extensions={active}
                 unsafe={unsafe}
-        markdownLimits={markdownLimits}
+                markdownLimits={markdownLimits}
                 depth={depth + 1}
                 tail={i === last}
               />
@@ -187,7 +187,7 @@ export function RenderedContent({
             format="html"
             extensions={extensions}
             unsafe={unsafe}
-        markdownLimits={markdownLimits}
+            markdownLimits={markdownLimits}
             depth={depth + 1}
             tail={i === last}
           />

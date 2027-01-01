@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   upgrade within 5.x if you display text from others. Set `markdownLimits.maxDepth`
   on those components, or the third `renderMarkdown` argument, to change the
   default 64. The helper refuses excessive nesting with `MarkdownLimitError`.
+  Inline limit settings keep the cursor in place, and editing refused source
+  preserves its text and whitespace.
 
 ## [5.72.1] - 2026-12-24
 
