@@ -87,6 +87,8 @@ export interface EditorProps {
    * @default "auto"
    */
   valueFormat?: "markdown" | "html" | "auto";
+  /** Shared Markdown parser nesting setting in both edit and view modes. */
+  markdownLimits?: ContentRendererProps["markdownLimits"];
   lineSpacing?: number;
   placeholder?: string;
   /**

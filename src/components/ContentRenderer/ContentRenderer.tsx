@@ -11,6 +11,7 @@ import type { ContentRendererProps } from "./ContentRenderer.types";
 export function ContentRenderer({
   value,
   format = "auto",
+  markdownLimits,
   lineSpacing = 1.6,
   className,
   extensions: instanceExtensions,
@@ -95,6 +96,7 @@ export function ContentRenderer({
         <ContentBody
           source={source}
           format={resolvedFormat}
+          markdownLimits={markdownLimits}
           extensions={extensions}
           fences={fenceMap}
           unsafe={unsafe}

@@ -2,6 +2,15 @@
 
 Renders HTML or Markdown strings as styled prose, with support for custom tag extensions.
 
+Markdown nesting defaults to 64 active block/inline parser calls. Configure
+`markdownLimits={{ maxDepth: 32 }}` for a renderer, or pass `{maxDepth: 32}` as the
+third argument to `renderMarkdown`. Excessive nesting throws `MarkdownLimitError`
+from the helper; the component displays escaped source text instead, including
+in streaming and nested Markdown extension bodies. HTML mode is unchanged.
+The Editor accepts the same `markdownLimits` setting. There is no input-byte cap; host extension
+and custom parser code remains the host's responsibility. Increasing the budget
+does not increase the JavaScript stack available in the host.
+
 ## Import
 
 ```tsx
@@ -354,7 +363,7 @@ and the component receives `ContentFenceProps`:
 
 ## Markdown and sanitising without the component
 
-`renderMarkdown(markdown, sanitize?)` returns the same HTML `ContentRenderer`
+`renderMarkdown(markdown, sanitize?, limits?)` returns the same HTML `ContentRenderer`
 renders, already sanitised, so a host never imports the markdown parser itself.
 
 `sanitizeHtml(html)` is a blocklist: it strips what can run (script, iframe,

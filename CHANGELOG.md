@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Markdown rendering now limits parser nesting (default 64) and avoids repeated
+  unsuccessful inline scans. Upgrade when displaying text supplied by others.
+  `renderMarkdown` throws the exported `MarkdownLimitError` for excessive depth;
+  `ContentRenderer` and the Editor show escaped source text instead of crashing.
+  Ordinary Markdown and HTML sanitization are unchanged. **Consumer action:**
+  handle the typed refusal when calling the helper directly; use its third
+  argument or the renderer/Editor `markdownLimits` prop to configure `maxDepth`.
+
 ## [6.39.6] - 2027-01-01
 
 ### Fixed

@@ -614,7 +614,8 @@ export type {
 export { cn } from "./utils/cn";
 export { sanitizeHtml, sanitizeHref } from "./utils/sanitize";
 export type { SanitizeHtmlOptions } from "./utils/sanitize";
-export { renderMarkdown } from "./utils/markdown";
+export { renderMarkdown, MarkdownLimitError, DEFAULT_MARKDOWN_MAX_DEPTH } from "./utils/markdown";
+export type { MarkdownLimits } from "./utils/markdown";
 export { resolveMediaType } from "./utils/media-type";
 export type { MediaKind, ResolveMediaTypeInput } from "./utils/media-type";
 export { detectPlatform, modifierKeyLabel, browserPlatformHints } from "./utils/platform";

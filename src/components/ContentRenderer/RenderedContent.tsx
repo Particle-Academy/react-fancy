@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import { markdownToRawHtml } from "../../utils/markdown";
+import { markdownToRawHtml, MarkdownLimitError, type MarkdownLimits } from "../../utils/markdown";
 import { sanitizeHtml, sanitizeExtensionHtml, type SanitizeHtmlOptions } from "../../utils/sanitize";
 import type { RenderExtension } from "./extensions";
 import { parseSegments, tagAttributes } from "./extensions";
@@ -30,6 +30,7 @@ type BodyPiece = MarkdownBlock | Extract<FencePiece, { type: "fence" }>;
 const MAX_DEPTH = 8;
 
 interface ContentBodyProps {
+  markdownLimits?: MarkdownLimits;
   source: string;
   format: "html" | "markdown";
   extensions: RenderExtension[];
@@ -57,7 +58,7 @@ function lastIndexWith<T>(items: T[], renders: (item: T) => boolean): number {
  * other piece is converted, sanitised, and then searched for the remaining
  * extension tags as before.
  */
-export function ContentBody({ source, format, extensions, fences = null, unsafe, sanitize, depth = 0, tail = false }: ContentBodyProps) {
+export function ContentBody({ source, format, extensions, fences = null, unsafe, sanitize, markdownLimits, depth = 0, tail = false }: ContentBodyProps) {
   const active = depth >= MAX_DEPTH ? [] : extensions;
   const clean = (html: string) => unsafe ? html : sanitizeExtensionHtml(html, sanitize, active.map((ext) => ext.tag));
   // Progressive streaming closed a still-open fence at the end: it must not
@@ -85,6 +86,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
         extensions={active}
         unsafe={unsafe}
         sanitize={sanitize}
+        markdownLimits={markdownLimits}
         fromMarkdown={false}
         depth={depth}
         tail={tail}
@@ -109,7 +111,12 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
           );
         }
         if (block.type === "markdown") {
-          const raw = markdownToRawHtml(block.source);
+          let raw: string;
+          try { raw = markdownToRawHtml(block.source, markdownLimits); }
+          catch (error) {
+            if (!(error instanceof MarkdownLimitError)) throw error;
+            return <span key={i} data-markdown-refused="maxDepth" style={{whiteSpace: "pre-wrap"}}>{block.source}</span>;
+          }
           const html = clean(raw);
           return (
             <RenderedContent
@@ -118,6 +125,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
               extensions={active}
               unsafe={unsafe}
               sanitize={sanitize}
+              markdownLimits={markdownLimits}
               fromMarkdown
               depth={depth}
               tail={i === last}
@@ -138,6 +146,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
                 fences={fences}
                 unsafe={unsafe}
                 sanitize={sanitize}
+                markdownLimits={markdownLimits}
                 depth={depth + 1}
                 tail={i === last}
               />
@@ -150,6 +159,7 @@ export function ContentBody({ source, format, extensions, fences = null, unsafe,
 }
 
 interface RenderedContentProps {
+  markdownLimits?: MarkdownLimits;
   html: string;
   extensions: RenderExtension[];
   /**
@@ -176,6 +186,7 @@ export function RenderedContent({
   extensions,
   unsafe,
   sanitize,
+  markdownLimits,
   fromMarkdown,
   depth,
   tail = false,
@@ -223,6 +234,7 @@ export function RenderedContent({
             extensions={extensions}
             unsafe={unsafe}
             sanitize={sanitize}
+            markdownLimits={markdownLimits}
             depth={depth + 1}
             tail={i === last}
           />

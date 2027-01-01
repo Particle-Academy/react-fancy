@@ -1,4 +1,5 @@
 import { marked, type Token, type Tokens } from "marked";
+import { boundedMarkdownLexer, boundedMarkdownParser, markdownToRawHtml, MarkdownLimitError, escapedMarkdownSource, type MarkdownLimits } from "../../utils/markdown";
 import { TOKEN_ATTR, editorTokenHtml } from "./editor.tokens";
 import type { RenderExtension } from "../ContentRenderer/extensions";
 
@@ -184,14 +185,20 @@ function indexAttr(el: Element, attr: string, size: number): number | undefined 
 export function markdownToEditorHtml(
   md: string,
   sanitize: (html: string) => string = (html) => html,
+  limits: MarkdownLimits = {},
 ): { html: string; source: MarkdownSource | null } {
   const plain = () => ({
-    html: sanitize((marked.parse(md, { async: false }) as string).trim()),
+    html: sanitize(markdownToRawHtml(md, limits).trim()),
     source: null,
   });
   if (typeof document === "undefined" || md.includes("\r")) return plain();
 
-  const tokens = marked.lexer(md);
+  let tokens;
+  try { tokens = boundedMarkdownLexer({...marked.defaults}, limits).lex(md); }
+  catch (error) {
+    if (!(error instanceof MarkdownLimitError)) throw error;
+    return {html: escapedMarkdownSource(md), source: null};
+  }
   const parts: string[] = [];
   const spans: { start: number; end: number; token: Token }[] = [];
   let cursor = 0;
@@ -202,7 +209,7 @@ export function markdownToEditorHtml(
     cursor = at + token.raw.length;
 
     const template = document.createElement("template");
-    template.innerHTML = marked.parser([token]);
+    template.innerHTML = boundedMarkdownParser({...marked.defaults}, limits).parse([token]);
     let nodes = Array.from(template.content.childNodes);
     const strayText = nodes.some((n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "");
     if (!nodes.some(isElement) && !strayText) {

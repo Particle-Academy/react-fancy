@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { RenderExtension } from "./extensions";
 import type { SanitizeHtmlOptions } from "../../utils/sanitize";
+import type { MarkdownLimits } from "../../utils/markdown";
 
 /** What a fence renderer receives for one lifted code fence. */
 export interface ContentFenceProps {
@@ -54,6 +55,8 @@ export interface ContentCopyEvent extends ContentClipboardPayload {
 export interface ContentRendererProps {
   value: string;
   format?: "html" | "markdown" | "auto";
+  /** Parser nesting budget; refused Markdown is shown as escaped source text. */
+  markdownLimits?: MarkdownLimits;
   lineSpacing?: number;
   className?: string;
   /** Per-instance render extensions. Merged with any globally-registered extensions. */
