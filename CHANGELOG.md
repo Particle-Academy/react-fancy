@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.40.1] - 2027-01-01
+
 ### Fixed
 
 - **`Editor`: Enter in a code block no longer joins two lines when it saves as Markdown.** Chrome writes the new line
@@ -18,7 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Consumer action:** none.
 - `Editor`: editing Markdown shown as plain source keeps its leading, trailing
   and repeated blank lines. **Consumer action:** none.
-
 - `Editor`: writing `markdownLimits={{ maxDepth: 32 }}` inline no longer rebuilds the text on every keystroke, which
   moved the cursor to the start. **Consumer action:** none.
 
