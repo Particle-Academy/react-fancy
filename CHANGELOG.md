@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.72.3] - 2027-01-01
+
+### Security
+
+- ReasonTag source addresses now use the existing component address sanitizer
+  before becoming links. Refused addresses keep their source labels visible;
+  supported addresses, including blob URLs, retain this line's existing policy.
+  **Consumer action:** update within the 5.x maintenance line if source
+  addresses come from agents or other people. No dependency or platform change.
+
 ## [5.72.2] - 2027-01-01
 
 ### Security

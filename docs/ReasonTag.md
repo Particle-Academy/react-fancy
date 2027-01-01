@@ -1,5 +1,10 @@
 # ReasonTag
 
+Source addresses are checked with this maintenance line's existing component
+address sanitizer. Refused addresses keep their source labels without links;
+the 5.x blob-URL policy and development warnings remain the same. This applies
+to sources supplied by an agent as well as a host.
+
 Wrap any value with a small affordance that reveals the agent's reasoning, sources, and confidence on hover or click. Explainability becomes a primitive instead of an afterthought.
 
 Promoted from the dreaming sandbox on 2026-05-12.
