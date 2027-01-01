@@ -21,6 +21,7 @@ export function ContentRenderer({
     [instanceExtensions],
   );
 
+  const maxDepth = markdownLimits?.maxDepth;
   const {html, refused} = useMemo(() => {
     // Guard nullish input: marked.parse throws "input parameter is undefined
     // or null", which (inside this useMemo during render) would crash the whole
@@ -28,13 +29,13 @@ export function ContentRenderer({
     const safe = value ?? "";
     const resolvedFormat = format === "auto" ? detectFormat(safe) : format;
     try {
-      const raw = resolvedFormat === "markdown" ? markdownToRawHtml(safe, markdownLimits) : safe;
+      const raw = resolvedFormat === "markdown" ? markdownToRawHtml(safe, {maxDepth}) : safe;
       return {html: unsafe ? raw : sanitizeHtml(raw), refused: false};
     } catch (error) {
       if (!(error instanceof MarkdownLimitError)) throw error;
       return {html: "", refused: true};
     }
-  }, [value, format, unsafe, markdownLimits]);
+  }, [value, format, unsafe, maxDepth]);
 
   const hasExtensions = extensions.length > 0;
 

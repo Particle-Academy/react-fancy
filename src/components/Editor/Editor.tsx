@@ -36,7 +36,7 @@ function toHtml(
     try { return markdownToRawHtml(value, markdownLimits).trim(); }
     catch (error) {
       if (!(error instanceof MarkdownLimitError)) throw error;
-      return "<pre>" + escapedMarkdownSource(value) + "</pre>";
+      return escapedMarkdownSource(value);
     }
   })();
   return unsafe ? raw : sanitizeHtml(raw);
@@ -94,7 +94,7 @@ function EditorRoot({
     // the deps so typing never re-seeds (which would fight the caret);
     // `externalSeed` covers the externally-driven case instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isView, outputFormat, unsafe, valueFormat, markdownLimits, showSource, externalSeed],
+    [isView, outputFormat, unsafe, valueFormat, markdownLimits?.maxDepth, showSource, externalSeed],
   );
 
   const extensions = useMemo(

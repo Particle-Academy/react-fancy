@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { act } from "react";
+import React, { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import { Editor } from "../src/components/Editor/Editor";
 const Renderer = ContentRenderer as React.ComponentType<React.ComponentProps<typeof ContentRenderer> & {markdownLimits?: {maxDepth?: number}}>;
 const Edit = Editor as React.ComponentType<React.ComponentProps<typeof Editor> & {markdownLimits?: {maxDepth?: number}}>;
 const nested = "> ".repeat(80) + "answer <img src=x>";
+(globalThis as {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
 
 it("shows refused Markdown literally in a server render", () => {
   const html = renderToStaticMarkup(<Renderer value={nested} format="markdown" />);
@@ -51,4 +52,26 @@ it("does not run the repeated email-candidate lookahead", () => {
 
 it("keeps ordinary output", () => {
   expect(renderToStaticMarkup(<Renderer value="**ordinary**" format="markdown"/>)).toContain("<strong>ordinary</strong>");
+});
+
+it("gives the Editor the refused source back exactly when somebody edits it", async () => {
+  const source="\n\n"+nested+"\n\n\n```js\nconst a = 1 < 2;\n```\n\n* [x](y) & _z_\n\n";
+  let output="";const host=document.createElement("div");document.body.append(host);const root=createRoot(host);
+  try {
+    await act(()=>root.render(<Edit value={source} onChange={value=>{output=value;}} outputFormat="markdown" valueFormat="markdown"><Editor.Content/></Edit>));
+    const field=host.querySelector('[contenteditable="true"]')!;
+    await act(()=>field.dispatchEvent(new Event("input",{bubbles:true})));
+    expect(output).toBe(source);
+  } finally {await act(()=>root.unmount());host.remove();}
+});
+
+it("keeps the edited content in place when the app writes the limits inline", async () => {
+  const Page=()=>{const [value,setValue]=useState("one **two**");return <Edit value={value} onChange={setValue} outputFormat="markdown" valueFormat="markdown" markdownLimits={{maxDepth:32}}><Editor.Content/></Edit>;};
+  const host=document.createElement("div");document.body.append(host);const root=createRoot(host);
+  try {
+    await act(()=>root.render(<Page/>));const field=host.querySelector('[contenteditable="true"]')!;
+    const text=field.querySelector("strong")!.firstChild!;
+    await act(()=>{text.textContent="two typed";field.dispatchEvent(new Event("input",{bubbles:true}));});
+    expect(field.contains(text)).toBe(true);expect(field.textContent).toContain("two typed");
+  } finally {await act(()=>root.unmount());host.remove();}
 });

@@ -61,6 +61,12 @@ const STANDARD_HTML_TAGS = new Set([
  * Custom extension tags are preserved as-is in the output.
  */
 export function htmlToMarkdown(html: string): string {
+  if (typeof document !== "undefined" && html.includes("data-markdown-source")) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
+    if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
+  }
   let md = html;
 
   // Block elements first
