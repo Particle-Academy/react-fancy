@@ -5,6 +5,7 @@ import * as markdown from "../src/utils/markdown";
 import { ContentRenderer } from "../src/components/ContentRenderer/ContentRenderer";
 import { CHAT_CONTENT_POLICY } from "../src/components/ContentRenderer/chat-policy";
 import { Editor } from "../src/components/Editor/Editor";
+import { htmlToMarkdown, markdownToEditorHtml } from "../src/components/Editor/editor.utils";
 import { mount } from "./content-renderer-helpers";
 
 const nested = "> ".repeat(80) + "answer <img src=x>";
@@ -59,5 +60,16 @@ describe("Markdown depth budget", () => {
       expect(host.querySelector("strong,em")).toBeNull();
       expect(host.textContent).toContain("**outer _inner_**");
     }
+  });
+
+  it("gives the Editor the refused source back exactly when somebody edits it", () => {
+    const source = nested + "\n\n```js\nconst a = 1 < 2;\n```\n\n* [x](y) & _z_";
+    expect(markdownToEditorHtml(source).html).not.toContain("<img");
+    expect(htmlToMarkdown(markdownToEditorHtml(source).html)).toBe(source);
+  });
+
+  it("fences edited code that holds a fence of its own", () => {
+    expect(htmlToMarkdown("<pre><code>a\n```\nb</code></pre>")).toBe("````\na\n```\nb\n````");
+    expect(htmlToMarkdown("<pre><code>a</code></pre>")).toBe("```\na\n```");
   });
 });

@@ -248,7 +248,7 @@ function EditorRoot({
           <ContentRenderer
             value={value}
             format={valueFormat !== "auto" ? valueFormat : outputFormat}
-              markdownLimits={markdownLimits}
+            markdownLimits={markdownLimits}
             lineSpacing={lineSpacing}
             extensions={instanceExtensions}
             unsafe={unsafe}

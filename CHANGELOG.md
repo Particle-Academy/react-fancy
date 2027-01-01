@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   handle the typed refusal when calling the helper directly; use its third
   argument or the renderer/Editor `markdownLimits` prop to configure `maxDepth`.
 
+### Fixed
+
+- Editing a code block that contains a line of three backticks saves it with a longer fence, so the
+  block no longer ends early. **Consumer action:** none.
+
 ## [6.39.6] - 2027-01-01
 
 ### Fixed

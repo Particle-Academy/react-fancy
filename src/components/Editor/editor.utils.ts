@@ -676,7 +676,12 @@ function serializePre(el: Element): string {
   const code = el.querySelector("code");
   const lang = /(?:^|\s)language-(\S+)/.exec(code?.getAttribute("class") ?? "")?.[1] ?? "";
   const text = (code ?? el).textContent ?? "";
-  return `\`\`\`${lang}\n${text.replace(/\n$/, "")}\n\`\`\``;
+  // Markdown the parser refused is shown as its own source: hand it back as it is.
+  if (el.hasAttribute("data-markdown-source")) return text;
+  // The fence must be longer than any run of backticks inside it.
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  return `${fence}${lang}\n${text.replace(/\n$/, "")}\n${fence}`;
 }
 
 function serializeList(list: Element): string {
