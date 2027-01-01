@@ -879,4 +879,3 @@ function refusedSource(root: DocumentFragment): string | null {
   // WebKit splits the block on Enter, so there can be more than one.
   return parts.length > 0 && parts.every(marked) ? parts.map((n) => preText(n as Element)).join("\n") : null;
 }
-
