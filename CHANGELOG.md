@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.39.6] - 2027-01-01
+
 ### Fixed
 
 - **`Autocomplete`: a suggestion that matches what was typed reads as one line again.** The highlighted part and
