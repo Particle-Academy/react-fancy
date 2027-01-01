@@ -205,10 +205,14 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
         ref={wrapperRef}
         className={cn("relative", className)}
         onBlur={(e) => {
-          // Options live in a Portal; only exit when closed and focus left.
-          if (interactive && !open && !e.currentTarget.contains(e.relatedTarget as Node)) {
-            exitEdit();
-          }
+          // The list renders in a Portal, so look for the new focus there too.
+          const next = e.relatedTarget as Node | null;
+          if (e.currentTarget.contains(next) || listRef.current?.contains(next)) return;
+          // Switching to another window blurs the field but leaves it the
+          // active element; the person has not left it, so keep the list.
+          if (open && !next && document.activeElement === e.target) return;
+          if (open) close();
+          if (interactive) exitEdit();
         }}
       >
         <input
@@ -272,12 +276,16 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
                     id={`${listId}-option-${i}`}
                     type="button"
                     role="option"
+                    // Options are reached with the arrow keys, never with Tab.
+                    tabIndex={-1}
                     aria-selected={i === activeIndex}
                     {...optionLangProps(option)}
                     disabled={option.disabled}
                     onClick={() => select(option.value)}
                     className={cn(
-                      "flex w-full items-center rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-text-soft,var(--color-zinc-700))] transition-colors dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]",
+                      // Not a flex row: the parts of a highlighted label would
+                      // each become a column of it.
+                      "block w-full rounded-lg px-3 py-2 text-start text-sm text-[color:var(--fancy-text-soft,var(--color-zinc-700))] transition-colors dark:text-[color:var(--fancy-p-neutral-200,var(--color-zinc-200))]",
                       i === activeIndex
                         ? "bg-[color:var(--fancy-surface-muted,var(--color-zinc-100))] dark:bg-[color:var(--fancy-surface-muted-dark,var(--color-zinc-800))]"
                         : "hover:bg-[color:var(--fancy-surface-hover,var(--color-zinc-50))] dark:hover:bg-[color:var(--fancy-surface-hover-dark,color-mix(in_oklab,var(--color-zinc-800)_50%,transparent))]",

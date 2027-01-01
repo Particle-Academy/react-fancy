@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Autocomplete`: a suggestion that matches what was typed reads as one line again.** The highlighted part and
+  the text around it were laid out as separate columns, so "North Harbour Road" lost its spaces and could wrap in
+  the middle of a word.
+  **Consumer action:** none; the markup is the same. CSS of your own that worked around it can go.
+- **`Autocomplete`: the list closes when focus leaves the field,** for example with Tab. It stayed open over the
+  rest of the page until something was pressed. In `mode="view"` the field then also returns to its text. The
+  options are no longer stops for Tab; the arrow keys reach them as before. Switching to another window keeps the
+  list open.
+  **Consumer action:** none.
+
 ## [6.39.5] - 2026-12-31
 
 ### Fixed

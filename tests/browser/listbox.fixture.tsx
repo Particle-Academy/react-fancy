@@ -34,6 +34,7 @@ function App() {
       <section data-example="field-city"><Autocomplete label="Field city" labelHidden description="Choose one" name="city" value={fieldValue} onChange={setFieldValue} options={fieldOptions} onSearch={(query) => setSearches((previous) => [...previous, query])} /></section>
       <section data-example="required-city"><Autocomplete id="required-city" label="Required city" aria-label="Required city" required name="required_city" options={options} /></section>
       <section data-example="labelled-city"><span id="external-city-name">External city</span><Autocomplete label="Other name" aria-labelledby="external-city-name" options={options} /></section>
+      <section data-example="split-city"><Autocomplete label="Split city" options={[{ value: "north", label: "North Harbour Road" }, { value: "south", label: "South Harbour Road" }]} /></section>
       <Autocomplete label="Disabled city" disabled name="disabled_city" value="item-0" options={options} />
       <Autocomplete label="View city" name="view_city" value="item-0" mode="view" options={options} />
     </form>

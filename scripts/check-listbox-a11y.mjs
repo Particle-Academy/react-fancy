@@ -169,6 +169,20 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-example="field-city"] input[type="text"]').value === "");
   assert.equal(await formValue("city"), "");
   result.checks.push({ example: "field-submission-sync", appValueUpdated: true, lateOptionResolved: true, noSyntheticSearch: true, cachedLabelRestored: true });
+  // This page carries no Tailwind, so define the one utility that would decide
+  // the row's layout. In a flex row every loose part of the label is a column.
+  await page.addStyleTag({ content: '[role=option].flex{display:flex;align-items:center}' });
+  const split = page.locator('[data-example="split-city"] input[type="text"]');
+  await split.fill("harb");
+  const labels = await page.locator('[role="option"]').evaluateAll((rows) => rows.map((row) => ({ shown: row.innerText, text: row.textContent })));
+  assert.deepEqual(labels, [{ shown: "North Harbour Road", text: "North Harbour Road" }, { shown: "South Harbour Road", text: "South Harbour Road" }]);
+  await split.press("Tab");
+  await page.waitForFunction(() => !document.querySelector('[role="listbox"]'), undefined, { timeout: 2000 });
+  assert.equal(await split.getAttribute("aria-expanded"), "false");
+  await split.fill("south");
+  await page.locator('[role="option"]').click();
+  assert.equal(await split.inputValue(), "South Harbour Road", "a pressed option is still chosen");
+  result.checks.push({ example: "split-city", labels, tabCloses: true, pressChooses: true });
   const required = page.locator("#required-city");
   assert.equal(await required.evaluate((input) => input.checkValidity()), false);
   await required.fill("Unlisted text");
