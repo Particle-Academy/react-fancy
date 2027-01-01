@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { marked } from "marked";
+import { markdownToRawHtml, MarkdownLimitError, escapedMarkdownSource, type MarkdownLimits } from "../../utils/markdown";
 import { cn } from "../../utils/cn";
 import { sanitizeHtml } from "../../utils/sanitize";
 import { useControllableState } from "../../hooks";
@@ -19,6 +19,7 @@ function toHtml(
   outputFormat: "html" | "markdown",
   unsafe: boolean,
   valueFormat: "markdown" | "html" | "auto" = "auto",
+  markdownLimits?: MarkdownLimits,
 ): string {
   if (!value) return "";
   const raw = (() => {
@@ -32,7 +33,11 @@ function toHtml(
           ? "html"
           : detectFormat(value);
     if (format === "html") return value;
-    return (marked.parse(value, { async: false }) as string).trim();
+    try { return markdownToRawHtml(value, markdownLimits).trim(); }
+    catch (error) {
+      if (!(error instanceof MarkdownLimitError)) throw error;
+      return "<pre>" + escapedMarkdownSource(value) + "</pre>";
+    }
   })();
   return unsafe ? raw : sanitizeHtml(raw);
 }
@@ -50,6 +55,7 @@ function EditorRoot({
   mode: modeProp,
   extensions: instanceExtensions,
   unsafe = false,
+  markdownLimits,
   showSource: showSourceProp,
   defaultShowSource = false,
   onShowSourceChange,
@@ -81,14 +87,14 @@ function EditorRoot({
   }, [value]);
 
   const initialHtml = useMemo(
-    () => toHtml(value, outputFormat, unsafe, valueFormat),
+    () => toHtml(value, outputFormat, unsafe, valueFormat, markdownLimits),
     // Seed the contentEditable from the LIVE value when (re)entering edit mode —
     // and when returning from the raw-source view, which may have rewritten the
     // value out from under the rich-text surface. `value` itself stays out of
     // the deps so typing never re-seeds (which would fight the caret);
     // `externalSeed` covers the externally-driven case instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isView, outputFormat, unsafe, valueFormat, showSource, externalSeed],
+    [isView, outputFormat, unsafe, valueFormat, markdownLimits, showSource, externalSeed],
   );
 
   const extensions = useMemo(
@@ -198,6 +204,7 @@ function EditorRoot({
           lineSpacing={lineSpacing}
           extensions={instanceExtensions}
           unsafe={unsafe}
+          markdownLimits={markdownLimits}
           className="px-4 py-3"
         />
       </div>

@@ -1,6 +1,9 @@
+import type { MarkdownLimits } from "../../utils/markdown";
 import type { RenderExtension } from "./extensions";
 
 export interface ContentRendererProps {
+  /** Markdown nesting budget; default 64. */
+  markdownLimits?: MarkdownLimits;
   value: string;
   format?: "html" | "markdown" | "auto";
   lineSpacing?: number;

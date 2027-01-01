@@ -1,3 +1,4 @@
+import type { MarkdownLimits } from "../../utils/markdown";
 import type { ReactNode } from "react";
 import type { RenderExtension } from "../ContentRenderer/extensions";
 import type { FieldMode } from "../inputs/inputs.types";
@@ -43,6 +44,8 @@ export interface EditorSourceToggleProps {
 }
 
 export interface EditorProps {
+  /** Markdown nesting budget; default 64. */
+  markdownLimits?: MarkdownLimits;
   children: ReactNode;
   className?: string;
   value?: string;

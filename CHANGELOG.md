@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.19.4] - 2027-01-01
+
+### Security
+
+- Security patch for the supported kit 0.4 line: Markdown nesting is bounded and
+  inline scanning avoids repeated work. Deep input shows as escaped plain text
+  in ContentRenderer and Editor; ordinary output is unchanged. **Consumer action:**
+  upgrade within this line if you display text from others. Both components take
+  `markdownLimits={{ maxDepth: 64 }}`; choose a positive safe integer to change
+  the default. No new renderer feature is included.
+
 ## 4.19.3 — 2026-12-24
 
 4.19.2 was never published.
