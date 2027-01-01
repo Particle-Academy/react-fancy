@@ -6,18 +6,6 @@ is, is in [README.md](./README.md). Notes for working ON this repo's code are in
 
 ## Install
 
-Markdown parsing has a per-call `maxDepth` budget (default 64), counting active
-block and inline parser calls. `renderMarkdown(text, sanitize, {maxDepth})` throws
-`MarkdownLimitError` with `limit: "maxDepth"` and `maximum`; catch it when calling
-the helper directly. `ContentRenderer` accepts `markdownLimits={{maxDepth}}` and
-shows refused source as escaped plain text, including while streaming and in
-Markdown extension bodies. The Editor accepts the same `markdownLimits` setting
-in edit and view modes.
-There is no input-byte cap. This bounds parser recursion, not arbitrary code in
-host-provided extensions or custom Marked lexer/parser providers. Raised budgets
-must still fit the host's stack. Ordinary rendering and sanitization stay the
-same; no global Marked rule or prototype is changed.
-
 ```bash
 npm install @particle-academy/react-fancy
 ```
@@ -36,6 +24,20 @@ npm install @particle-academy/react-fancy
   ```tsx
   import "@particle-academy/react-fancy/styles.css";
   ```
+
+## Markdown limits
+
+Markdown parsing has a per-call `maxDepth` budget (default 64), counting active
+block and inline parser calls. `renderMarkdown(text, sanitize, {maxDepth})` throws
+`MarkdownLimitError` with `limit: "maxDepth"` and `maximum`; catch it when calling
+the helper directly. `ContentRenderer` accepts `markdownLimits={{maxDepth}}` and
+shows refused source as escaped plain text, including while streaming and in
+Markdown extension bodies. The Editor accepts the same `markdownLimits` setting
+in edit and view modes.
+There is no input-byte cap. This bounds parser recursion, not arbitrary code in
+host-provided extensions or custom Marked lexer/parser providers. Raised budgets
+must still fit the host's stack. Ordinary rendering and sanitization stay the
+same; no global Marked rule or prototype is changed.
 
 ## Autocomplete forms
 
