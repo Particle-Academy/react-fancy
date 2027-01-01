@@ -89,6 +89,8 @@ export function htmlToMarkdown(html: string, source?: MarkdownSource | null): st
   if (typeof document === "undefined") return legacyHtmlToMarkdown(html);
   const template = document.createElement("template");
   template.innerHTML = html;
+  const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
+  if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
   if (source) return serializeWithSource(template.content, source);
   return serializeBlocks(template.content).replace(/^\n+/, "").trimEnd();
 }

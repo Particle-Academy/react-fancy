@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Editor`: editing Markdown shown as plain source keeps its leading, trailing
+  and repeated blank lines. **Consumer action:** none.
+
 - `Editor`: writing `markdownLimits={{ maxDepth: 32 }}` inline no longer rebuilds the text on every keystroke, which
   moved the cursor to the start. **Consumer action:** none.
 

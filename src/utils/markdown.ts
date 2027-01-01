@@ -101,9 +101,9 @@ export function boundedMarkdownParser(options: MarkedOptions, limits: MarkdownLi
 /** Plain source as HTML, for the Editor which owns an innerHTML surface. */
 export function escapedMarkdownSource(source: string): string {
   const text = source.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  // <pre> keeps the line breaks, and the attribute lets the Editor save the source unchanged.
-  // HTML drops one newline right after <pre>, so write one.
-  return `<pre data-markdown-source="" style="white-space: pre-wrap">\n${text}</pre>`;
+  // An empty child keeps HTML's pre rule from eating a leading source newline,
+  // both on the initial parse and when the editable HTML is parsed again.
+  return `<pre data-markdown-source="" style="white-space: pre-wrap"><span></span>${text}</pre>`;
 }
 
 /**
