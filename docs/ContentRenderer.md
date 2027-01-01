@@ -323,3 +323,7 @@ sanitizeHtml(html, CHAT_PROSE);
 | No DOM (SSR) | input returned as escaped text (fails closed) |
 
 The allowlist can only narrow: nothing you list widens past the blocklist.
+
+Markdown nesting defaults to 64. Pass `markdownLimits={{ maxDepth: 32 }}`
+to ContentRenderer or Editor to choose a positive safe integer. Excessive nesting
+shows the escaped source as plain text, including while streaming.

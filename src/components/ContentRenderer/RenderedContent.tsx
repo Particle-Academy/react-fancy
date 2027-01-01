@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { markdownToRawHtml } from "../../utils/markdown";
+import { markdownToRawHtml, MarkdownLimitError, type MarkdownLimits } from "../../utils/markdown";
 import { sanitizeHtml } from "../../utils/sanitize";
 import type { RenderExtension } from "./extensions";
 import { parseSegments, tagAttributes } from "./extensions";
@@ -14,6 +14,7 @@ import { HtmlChunk } from "./copy";
 const MAX_DEPTH = 8;
 
 interface ContentBodyProps {
+  markdownLimits?: MarkdownLimits;
   source: string;
   format: "html" | "markdown";
   extensions: RenderExtension[];
@@ -38,7 +39,7 @@ function lastIndexWith<T>(items: T[], renders: (item: T) => boolean): number {
  * other piece is converted, sanitised, and then searched for the remaining
  * extension tags as before.
  */
-export function ContentBody({ source, format, extensions, unsafe, depth = 0, tail = false }: ContentBodyProps) {
+export function ContentBody({ source, format, extensions, unsafe, markdownLimits, depth = 0, tail = false }: ContentBodyProps) {
   const active = depth >= MAX_DEPTH ? [] : extensions;
   const blocks = useMemo(() => {
     if (format !== "markdown") return null;
@@ -53,6 +54,7 @@ export function ContentBody({ source, format, extensions, unsafe, depth = 0, tai
         html={html}
         extensions={active}
         unsafe={unsafe}
+        markdownLimits={markdownLimits}
         fromMarkdown={false}
         depth={depth}
         tail={tail}
@@ -68,7 +70,12 @@ export function ContentBody({ source, format, extensions, unsafe, depth = 0, tai
     <>
       {blocks.map((block, i) => {
         if (block.type === "markdown") {
-          const raw = markdownToRawHtml(block.source);
+          let raw: string;
+          try { raw = markdownToRawHtml(block.source, markdownLimits); }
+          catch (error) {
+            if (!(error instanceof MarkdownLimitError)) throw error;
+            return <span key={i} data-markdown-refused="maxDepth" style={{whiteSpace: "pre-wrap"}}>{block.source}</span>;
+          }
           const html = unsafe ? raw : sanitizeHtml(raw);
           return (
             <RenderedContent
@@ -76,6 +83,7 @@ export function ContentBody({ source, format, extensions, unsafe, depth = 0, tai
               html={html}
               extensions={active}
               unsafe={unsafe}
+        markdownLimits={markdownLimits}
               fromMarkdown
               depth={depth}
               tail={i === last}
@@ -94,6 +102,7 @@ export function ContentBody({ source, format, extensions, unsafe, depth = 0, tai
                 format="markdown"
                 extensions={active}
                 unsafe={unsafe}
+        markdownLimits={markdownLimits}
                 depth={depth + 1}
                 tail={i === last}
               />
@@ -106,6 +115,7 @@ export function ContentBody({ source, format, extensions, unsafe, depth = 0, tai
 }
 
 interface RenderedContentProps {
+  markdownLimits?: MarkdownLimits;
   html: string;
   extensions: RenderExtension[];
   /**
@@ -130,6 +140,7 @@ export function RenderedContent({
   html,
   extensions,
   unsafe,
+  markdownLimits,
   fromMarkdown,
   depth,
   tail = false,
@@ -176,6 +187,7 @@ export function RenderedContent({
             format="html"
             extensions={extensions}
             unsafe={unsafe}
+        markdownLimits={markdownLimits}
             depth={depth + 1}
             tail={i === last}
           />

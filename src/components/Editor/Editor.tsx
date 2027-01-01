@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { marked } from "marked";
+import { markdownToRawHtml, MarkdownLimitError, escapedMarkdownSource, type MarkdownLimits } from "../../utils/markdown";
 import { cn } from "../../utils/cn";
 import { sanitizeHtml } from "../../utils/sanitize";
 import { useControllableState } from "../../hooks";
@@ -28,6 +28,7 @@ function toHtml(
   outputFormat: "html" | "markdown",
   unsafe: boolean,
   valueFormat: "markdown" | "html" | "auto" = "auto",
+  markdownLimits?: MarkdownLimits,
 ): Seed {
   if (!value) return { html: "", source: null };
   const sanitize = (html: string) => (unsafe ? html : sanitizeHtml(html));
@@ -43,8 +44,13 @@ function toHtml(
   if (format === "html") return { html: sanitize(value), source: null };
   // Markdown in, markdown out: tag each block with its source so untouched
   // blocks are emitted byte-identical.
-  if (outputFormat === "markdown") return markdownToEditorHtml(value, sanitize);
-  return { html: sanitize((marked.parse(value, { async: false }) as string).trim()), source: null };
+  try {
+    if (outputFormat === "markdown") return markdownToEditorHtml(value, sanitize, markdownLimits);
+    return { html: sanitize(markdownToRawHtml(value, markdownLimits).trim()), source: null };
+  } catch (error) {
+    if (!(error instanceof MarkdownLimitError)) throw error;
+    return { html: "<pre>" + escapedMarkdownSource(value) + "</pre>", source: null };
+  }
 }
 
 function EditorRoot({
@@ -60,6 +66,7 @@ function EditorRoot({
   mode: modeProp,
   extensions: instanceExtensions,
   unsafe = false,
+  markdownLimits,
   showSource: showSourceProp,
   defaultShowSource = false,
   onShowSourceChange,
@@ -107,14 +114,14 @@ function EditorRoot({
   }, [value]);
 
   const seed = useMemo(
-    () => toHtml(value, outputFormat, unsafe, valueFormat),
+    () => toHtml(value, outputFormat, unsafe, valueFormat, markdownLimits),
     // Seed the contentEditable from the LIVE value when (re)entering edit mode —
     // and when returning from the raw-source view, which may have rewritten the
     // value out from under the rich-text surface. `value` itself stays out of
     // the deps so typing never re-seeds (which would fight the caret);
     // `externalSeed` covers the externally-driven case instead.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isView, outputFormat, unsafe, valueFormat, showSource, externalSeed],
+    [isView, outputFormat, unsafe, valueFormat, markdownLimits, showSource, externalSeed],
   );
   const initialHtml = seed.html;
   const seedSource = seed.source;
@@ -232,6 +239,7 @@ function EditorRoot({
             lineSpacing={lineSpacing}
             extensions={instanceExtensions}
             unsafe={unsafe}
+            markdownLimits={markdownLimits}
             copyButtons={copyButtons}
             clipboardWriter={clipboardWriter}
             onCopy={onCopy}

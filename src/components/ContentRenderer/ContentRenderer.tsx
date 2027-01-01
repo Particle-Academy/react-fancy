@@ -15,6 +15,7 @@ export function ContentRenderer({
   className,
   extensions: instanceExtensions,
   unsafe = false,
+  markdownLimits,
   copyButtons = true,
   onCopy,
   clipboardWriter,
@@ -80,6 +81,7 @@ export function ContentRenderer({
           format={resolvedFormat}
           extensions={extensions}
           unsafe={unsafe}
+          markdownLimits={markdownLimits}
           tail
         />
       </CopyContext.Provider>
