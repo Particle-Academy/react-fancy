@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.19.5] - 2027-01-01
+
+### Security
+
+- ReasonTag source addresses now use the existing address sanitizer before
+  becoming links, including on React 18. Refused addresses keep their source
+  labels visible. Supported addresses and all other ReasonTag behavior stay the
+  same. **Consumer action:** update within this maintenance line if source
+  addresses come from agents or other people. No dependency or platform change.
+
 ## [4.19.4] - 2027-01-01
 
 ### Security

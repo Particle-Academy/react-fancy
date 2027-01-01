@@ -1,5 +1,10 @@
 # ReasonTag
 
+Source addresses are checked with this maintenance line's existing address
+sanitizer. A refused address leaves the source label visible without a link.
+This applies to sources supplied by an agent as well as a host. No change to
+the source data or the tag's selection, confidence, or follow-up behavior is needed.
+
 Wrap any value with a small affordance that reveals the agent's reasoning, sources, and confidence on hover or click. Explainability becomes a primitive instead of an afterthought.
 
 Promoted from the dreaming sandbox on 2026-05-12.

@@ -1,5 +1,6 @@
 import { Popover } from "../Popover";
 import { Button } from "../Button";
+import { sanitizeHref } from "../../utils/sanitize";
 
 /**
  * ReasonTag — wraps any value with a small affordance that reveals the
@@ -154,10 +155,12 @@ export function ReasonTag({
                 sources
               </div>
               <ul className="mt-0.5 space-y-0.5 text-[12px]">
-                {sources.map((s, i) => (
+                {sources.map((s, i) => {
+                  const href = sanitizeHref(s.href);
+                  return (
                   <li key={i}>
-                    {s.href ? (
-                      <a className="text-violet-600 hover:underline" href={s.href}>
+                    {href ? (
+                      <a className="text-violet-600 hover:underline" href={href}>
                         {s.label}
                       </a>
                     ) : (
@@ -166,7 +169,8 @@ export function ReasonTag({
                       </span>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           )}

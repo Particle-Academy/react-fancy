@@ -1,6 +1,6 @@
 {
     "name": "@particle-academy/react-fancy",
-  "version": "4.19.4",
+  "version": "4.19.5",
     "description": "React UI component library for Human+ UX — controlled, agent-bridgeable primitives",
     "repository": {
         "type": "git",
@@ -39,7 +39,8 @@
         "dist",
         "docs",
         "README.md",
-        "CHANGELOG.md"
+        "CHANGELOG.md",
+        "AGENTS.md"
     ],
     "scripts": {
         "build": "tsup",
