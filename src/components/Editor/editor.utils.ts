@@ -64,8 +64,8 @@ export function htmlToMarkdown(html: string): string {
   if (typeof document !== "undefined" && html.includes("data-markdown-source")) {
     const template = document.createElement("template");
     template.innerHTML = html;
-    const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
-    if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
+    const refused = refusedSource(template.content);
+    if (refused !== null) return refused;
   }
   let md = html;
 
@@ -150,3 +150,25 @@ export function extensionEditorClasses(extensions: RenderExtension[]): string {
     })
     .join(" ");
 }
+
+function refusedTagOf(node: Node): string {
+  return node.nodeType === 1 ? (node as Element).tagName.toLowerCase() : "";
+}
+
+function preText(el: Element): string {
+  const copy = el.cloneNode(true) as Element;
+  let last: Node | null = copy;
+  while (last && refusedTagOf(last) !== "br" && last.lastChild) last = last.lastChild;
+  if (last && refusedTagOf(last) === "br") last.parentNode?.removeChild(last);
+  copy.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  return copy.textContent ?? "";
+}
+
+/** Markdown the parser refused, shown as its own source: it goes back as it is. */
+function refusedSource(root: DocumentFragment): string | null {
+  const parts = Array.from(root.childNodes);
+  const marked = (n: Node) => refusedTagOf(n) === "pre" && (n as Element).hasAttribute("data-markdown-source");
+  // WebKit splits the block on Enter, so there can be more than one.
+  return parts.length > 0 && parts.every(marked) ? parts.map((n) => preText(n as Element)).join("\n") : null;
+}
+

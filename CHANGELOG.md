@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `markdownLimits={{ maxDepth: 64 }}`; choose a positive safe integer to change
   the default. No new renderer feature is included.
   Inline limit settings keep the cursor in place, and editing refused source
-  preserves its text and whitespace.
+  preserves its text, whitespace and typed line breaks.
 
 ## 4.19.3 — 2026-12-24
 
