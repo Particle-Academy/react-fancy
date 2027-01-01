@@ -84,8 +84,8 @@ export function htmlToMarkdown(html: string, source?: MarkdownSource | null): st
   if (typeof document === "undefined") return legacyHtmlToMarkdown(html);
   const template = document.createElement("template");
   template.innerHTML = html;
-  const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
-  if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
+  const refused = refusedSource(template.content);
+  if (refused !== null) return refused;
   if (source) return serializeWithSource(template.content, source);
   return serializeBlocks(template.content).replace(/^\n+/, "").replace(/\s+$/, "");
 }
@@ -665,7 +665,7 @@ function serializePre(el: Element): string {
   const code = el.querySelector("code");
   const lang = /(?:^|\s)language-(\S+)/.exec(code?.getAttribute("class") ?? "")?.[1] ?? "";
   const text = (code ?? el).textContent ?? "";
-  if (el.hasAttribute("data-markdown-source")) return text;
+  if (el.hasAttribute("data-markdown-source")) return preText(el);
   return `\`\`\`${lang}\n${text.replace(/\n$/, "")}\n\`\`\``;
 }
 
@@ -862,3 +862,21 @@ export function extensionEditorClasses(extensions: RenderExtension[]): string {
     })
     .join(" ");
 }
+
+function preText(el: Element): string {
+  const copy = el.cloneNode(true) as Element;
+  let last: Node | null = copy;
+  while (last && tagOf(last) !== "br" && last.lastChild) last = last.lastChild;
+  if (last && tagOf(last) === "br") last.parentNode?.removeChild(last);
+  copy.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  return copy.textContent ?? "";
+}
+
+/** Markdown the parser refused, shown as its own source: it goes back as it is. */
+function refusedSource(root: DocumentFragment): string | null {
+  const parts = Array.from(root.childNodes);
+  const marked = (n: Node) => tagOf(n) === "pre" && (n as Element).hasAttribute("data-markdown-source");
+  // WebKit splits the block on Enter, so there can be more than one.
+  return parts.length > 0 && parts.every(marked) ? parts.map((n) => preText(n as Element)).join("\n") : null;
+}
+

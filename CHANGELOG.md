@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on those components, or the third `renderMarkdown` argument, to change the
   default 64. The helper refuses excessive nesting with `MarkdownLimitError`.
   Inline limit settings keep the cursor in place, and editing refused source
-  preserves its text and whitespace.
+  preserves its text, whitespace and typed line breaks.
 
 ## [5.72.1] - 2026-12-24
 
