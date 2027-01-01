@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.40.2] - 2027-01-01
+
 ### Fixed
 
 - **`Autocomplete` and the searchable `Select` no longer tell a screen reader that a list is open when there is none.**
