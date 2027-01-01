@@ -89,8 +89,8 @@ export function htmlToMarkdown(html: string, source?: MarkdownSource | null): st
   if (typeof document === "undefined") return legacyHtmlToMarkdown(html);
   const template = document.createElement("template");
   template.innerHTML = html;
-  const refused = template.content.childNodes.length === 1 ? template.content.firstElementChild : null;
-  if (refused?.localName === "pre" && refused.hasAttribute("data-markdown-source")) return refused.textContent ?? "";
+  const refused = refusedSource(template.content);
+  if (refused !== null) return refused;
   if (source) return serializeWithSource(template.content, source);
   return serializeBlocks(template.content).replace(/^\n+/, "").trimEnd();
 }
@@ -674,11 +674,32 @@ function serializeTable(table: Element): string {
   return lines.join("\n");
 }
 
+/**
+ * The text of a `<pre>` as it looks: Chromium writes Enter as a `<br>`, which
+ * `textContent` skips. A last `<br>` only holds the cursor's line open.
+ */
+function preText(el: Element): string {
+  const copy = el.cloneNode(true) as Element;
+  let last: Node | null = copy;
+  while (last && tagOf(last) !== "br" && last.lastChild) last = last.lastChild;
+  if (last && tagOf(last) === "br") last.parentNode?.removeChild(last);
+  copy.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  return copy.textContent ?? "";
+}
+
+/** Markdown the parser refused, shown as its own source: it goes back as it is. */
+function refusedSource(root: DocumentFragment): string | null {
+  const parts = Array.from(root.childNodes);
+  const marked = (n: Node) => tagOf(n) === "pre" && (n as Element).hasAttribute("data-markdown-source");
+  // WebKit splits the block on Enter, so there can be more than one.
+  return parts.length > 0 && parts.every(marked) ? parts.map((n) => preText(n as Element)).join("\n") : null;
+}
+
 function serializePre(el: Element): string {
   const code = el.querySelector("code");
   const lang = /(?:^|\s)language-(\S+)/.exec(code?.getAttribute("class") ?? "")?.[1] ?? "";
-  const text = (code ?? el).textContent ?? "";
-  // Markdown the parser refused is shown as its own source: hand it back as it is.
+  const text = preText(code ?? el);
+  // Refused Markdown next to other content: still its own source, never a code block.
   if (el.hasAttribute("data-markdown-source")) return text;
   // The fence must be longer than any run of backticks inside it.
   const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));

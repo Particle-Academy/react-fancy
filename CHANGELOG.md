@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`Editor`: Enter in a code block no longer joins two lines when it saves as Markdown.** Chrome writes the new line
+  as a `<br>`, which was left out. In Safari, Enter no longer splits the code block in two.
+  **Consumer action:** none.
 - `Editor`: editing Markdown shown as plain source keeps its leading, trailing
   and repeated blank lines. **Consumer action:** none.
 

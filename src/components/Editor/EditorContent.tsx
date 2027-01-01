@@ -6,6 +6,13 @@ import { proseClasses, extensionEditorClasses } from "./editor.utils";
 import { handleTokenKey, normalizeTokens, TOKEN_SURFACE_CLASSES } from "./editor.tokens";
 import type { EditorContentProps } from "./Editor.types";
 
+/** Is the cursor inside a `<pre>` of this editor? */
+function cursorInPre(editor: HTMLElement): boolean {
+  const node = window.getSelection()?.anchorNode ?? null;
+  const pre = (node instanceof Element ? node : node?.parentElement)?.closest("pre");
+  return pre != null && editor.contains(pre);
+}
+
 export function EditorContent({ className, maxHeight: maxHeightProp, sourceClassName }: EditorContentProps) {
   const {
     contentRef,
@@ -80,6 +87,11 @@ export function EditorContent({ className, maxHeight: maxHeightProp, sourceClass
       onKeyDown={(e) => {
         const el = contentRef.current;
         if (!el || e.defaultPrevented) return;
+        // WebKit would split a code block in two on Enter; keep it one block.
+        if (e.key === "Enter" && !e.nativeEvent.isComposing && cursorInPre(el)) {
+          if (document.execCommand?.("insertLineBreak")) e.preventDefault();
+          return;
+        }
         const handled = handleTokenKey(el, e.key);
         if (!handled) return;
         e.preventDefault();
