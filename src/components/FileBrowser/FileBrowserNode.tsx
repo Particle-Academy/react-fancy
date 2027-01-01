@@ -216,7 +216,7 @@ export function FileBrowserNode({ entry, depth }: FileBrowserNodeProps) {
           (entry.kind === "dir" ? <FolderIcon open={expanded} /> : <FileIcon ext={ext} />)}
         <span className="min-w-0 flex-1 truncate">{entry.name}</span>
         {entry.kind === "file" && entry.size !== undefined && (
-          <span className="shrink-0 text-[11px] text-[color:var(--fancy-text-muted,var(--color-zinc-500))] tabular-nums dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">
+          <span className="shrink-0 text-[11px] text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] tabular-nums dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]">
             {formatFileSize(entry.size)}
           </span>
         )}

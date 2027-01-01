@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Autocomplete` and the searchable `Select` no longer tell a screen reader that a list is open when there is none.**
+  With no match, or while loading, the popup holds a message instead of a list, but the field still had
+  `aria-expanded="true"` and named no list. The field now says `false` until there are options. A `Select` button stays
+  `true` while its popup is open and always names what it opened.
+  **Consumer action:** none, unless a test reads `aria-expanded` of an `Autocomplete` with no options.
+- `Select`: an option's description is readable on the highlighted row (contrast was 4.39:1, now 7:1). The same for the
+  file size in `FileBrowser`. Both use the `text-subtle` token there. **Consumer action:** none.
+
 ## [6.40.1] - 2027-01-01
 
 ### Fixed

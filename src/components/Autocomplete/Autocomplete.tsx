@@ -244,7 +244,8 @@ export const Autocomplete = forwardRef<HTMLInputElement, AutocompleteProps>(
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           {...fieldAria(inputId ?? `${listId}-input`, { error, description, describedBy: ariaDescribedBy }).aria}
-          aria-expanded={open}
+          // Loading and empty are a status message, not a list to move into.
+          aria-expanded={open && hasOptions}
           aria-autocomplete="list"
           aria-controls={open && hasOptions ? listId : undefined}
           aria-activedescendant={activeId}

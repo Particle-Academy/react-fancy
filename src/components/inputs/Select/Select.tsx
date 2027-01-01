@@ -493,7 +493,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
         role="combobox"
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-controls={open && hasOptions ? listId : undefined}
+        aria-controls={open ? (hasOptions ? listId : `${listId}-popup`) : undefined}
         aria-activedescendant={activeId}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
@@ -578,7 +578,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                   <span className="min-w-0 flex-1">
                     <span className="block truncate" {...optionLangProps(option)}>{option.label}</span>
                     {option.description && (
-                      <span className="block truncate text-xs text-[color:var(--fancy-text-muted,var(--color-zinc-500))] dark:text-[color:var(--fancy-text-muted-dark,var(--color-zinc-400))]">{option.description}</span>
+                      <span className="block truncate text-xs text-[color:var(--fancy-text-subtle,var(--color-zinc-600))] dark:text-[color:var(--fancy-text-subtle-dark,var(--color-zinc-400))]">{option.description}</span>
                     )}
                   </span>
                 </button>
@@ -589,7 +589,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
       <Portal>
         <div
           ref={listRef}
-          id={!textInputEnabled && hasOptions ? listId : undefined}
+          id={!textInputEnabled && hasOptions ? listId : `${listId}-popup`}
           role={textInputEnabled ? "dialog" : hasOptions ? "listbox" : "status"}
           {...(textInputEnabled || hasOptions ? listName : {})}
           aria-multiselectable={!textInputEnabled && hasOptions ? multiple || undefined : undefined}
@@ -608,7 +608,7 @@ const ListboxSelect = forwardRef<HTMLSelectElement, SelectProps>(
                 type="text"
                 role="combobox"
                 {...listName}
-                aria-expanded="true"
+                aria-expanded={hasOptions}
                 aria-autocomplete="list"
                 aria-controls={hasOptions ? listId : undefined}
                 aria-activedescendant={activeId}

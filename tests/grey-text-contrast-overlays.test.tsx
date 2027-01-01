@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { Autocomplete } from "../src/components/Autocomplete/Autocomplete";
 import { Select } from "../src/components/inputs/Select/Select";
+import { FileBrowser } from "../src/components/FileBrowser";
 import { Command } from "../src/components/Command";
 import { EmojiSelect } from "../src/components/EmojiSelect/EmojiSelect";
 import { Chart } from "../src/components/Chart";
@@ -76,6 +77,27 @@ describe("list popups: empty and loading states", () => {
     const none = byText(document, "No results found");
     expect(none).not.toBeNull();
     expectText("Select no results", none);
+  });
+});
+
+describe("rows with a second line, on the highlighted row (zinc-100)", () => {
+  it("Select option description", () => {
+    const { host } = mount(
+      <Select variant="listbox" list={[{ value: "a", label: "Apple", description: "A fruit" }]} />,
+    );
+    click(host.querySelector("button"));
+    const text = byText(document, "A fruit");
+    expect(text).not.toBeNull();
+    expectText("Select description, active row", text, { light: "zinc-100", dark: "zinc-800" });
+  });
+
+  it("FileBrowser file size", () => {
+    const { host } = mount(
+      <FileBrowser snapshot={[{ path: "/notes.txt", name: "notes.txt", kind: "file", size: 2048 }]} defaultPath="/" />,
+    );
+    const size = [...host.querySelectorAll<HTMLElement>("span")].find((s) => s.children.length === 0 && /KB/.test(s.textContent ?? ""));
+    expect(size).toBeTruthy();
+    expectText("FileBrowser size, hovered row", size!, { light: "zinc-100", dark: "zinc-800" });
   });
 });
 
