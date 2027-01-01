@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, useState } from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as markdown from "../src/utils/markdown";
@@ -71,5 +72,21 @@ describe("Markdown depth budget", () => {
   it("fences edited code that holds a fence of its own", () => {
     expect(htmlToMarkdown("<pre><code>a\n```\nb</code></pre>")).toBe("````\na\n```\nb\n````");
     expect(htmlToMarkdown("<pre><code>a</code></pre>")).toBe("```\na\n```");
+  });
+
+  it("keeps the edited content in place when the app writes the limits inline", () => {
+    const Page = () => {
+      const [value, setValue] = useState("one **two**");
+      return <Editor value={value} onChange={setValue} outputFormat="markdown" valueFormat="markdown" markdownLimits={{maxDepth: 32}}><Editor.Content /></Editor>;
+    };
+    const {host} = mount(<Page />);
+    const field = host.querySelector('[contenteditable="true"]')!;
+    const text = field.querySelector("strong")!.firstChild!;
+    act(() => {
+      text.textContent = "two typed";
+      field.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    expect(field.contains(text)).toBe(true);
+    expect(field.textContent).toContain("two typed");
   });
 });

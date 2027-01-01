@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Editor`: writing `markdownLimits={{ maxDepth: 32 }}` inline no longer rebuilds the text on every keystroke, which
+  moved the cursor to the start. **Consumer action:** none.
+
 ## [6.40.0] - 2027-01-01
 
 ### Security

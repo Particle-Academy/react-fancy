@@ -121,8 +121,9 @@ function EditorRoot({
     // value out from under the rich-text surface. `value` itself stays out of
     // the deps so typing never re-seeds (which would fight the caret);
     // `externalSeed` covers the externally-driven case instead.
+    // The limits count by value: an object written inline is new on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isView, outputFormat, unsafe, valueFormat, markdownLimits, showSource, externalSeed],
+    [isView, outputFormat, unsafe, valueFormat, markdownLimits?.maxDepth, showSource, externalSeed],
   );
   const initialHtml = seed.html;
   const seedSource = seed.source;
